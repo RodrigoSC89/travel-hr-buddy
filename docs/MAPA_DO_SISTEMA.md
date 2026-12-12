@@ -491,13 +491,13 @@ Rotas que renderizam página mas não entram no catálogo.
 | `/admin/templates/edit/:id` | edição de modelo (admin) |
 | `/admin/sgso/history/:vesselId` | histórico SGSO por navio (admin) |
 | `/consolidation-plan` | interno: plano de consolidação de módulos (admin) |
-| `/module-consolidation` | interno: plano de consolidação de módulos (sem proteção de admin) |
+| `/module-consolidation` | interno: plano de consolidação de módulos (protegido por AdminRoute desde 2026-12-12) |
 | `/dev-routes` | interno: lista de rotas para desenvolvedores (admin) |
 | `*` | página 404 |
 
 Observações:
 
-- `/module-consolidation` renderiza o mesmo plano interno de `/consolidation-plan`, mas sem a proteção `AdminRoute`.
+- `/module-consolidation` renderizava o plano interno sem a proteção `AdminRoute`; corrigido — agora exige perfil admin, como `/consolidation-plan`.
 - `/admin/checklists` (admin) renderiza a página de Operações marítimas, não um painel de checklists; o painel real é `/admin/checklists/dashboard`.
 - `/crew-management` e `/nautilus-people` também renderizam Operações marítimas (não a gestão de tripulação da Área de Trabalho).
 - `/flight-tracker`, `/opensky-flights`, `/noaa-weather` e `/earthquake-monitor` renderizam Meteorologia marítima.

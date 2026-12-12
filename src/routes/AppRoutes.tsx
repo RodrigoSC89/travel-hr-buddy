@@ -330,7 +330,7 @@ export const AppRoutes = () => (
       <Route path="/roadmap" element={<Pages.BusinessRoadmapPage />} />
       <Route path="/business-roadmap" element={<Pages.BusinessRoadmapPage />} />
       <Route path="/consolidation-plan" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.ModuleConsolidationPlan /></Pages.AdminRoute></Suspense>} />
-      <Route path="/module-consolidation" element={<Pages.ModuleConsolidationPlan />} />
+      <Route path="/module-consolidation" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.ModuleConsolidationPlan /></Pages.AdminRoute></Suspense>} />
       <Route path="/client-portal" element={<Pages.ClientPortalPage />} />
       <Route path="/whatsapp-bot" element={<Pages.WhatsAppBotPage />} />
       
