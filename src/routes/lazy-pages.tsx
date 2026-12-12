@@ -246,6 +246,7 @@ export const ExecutiveDashboardAdvancedPage = lazy(() => import("@/pages/advance
 // ============================================
 export const CommandMegaHub = lazy(() => import("@/pages/mega-hubs/CommandMegaHub"));
 export const ModuleCatalogPage = lazy(() => import("@/pages/ModuleCatalogPage"));
+export const PeotramIntelligencePage = lazy(() => import("@/pages/PeotramIntelligencePage"));
 export const OpsMegaHub = lazy(() => import("@/pages/mega-hubs/OpsMegaHub"));
 export const MaintenanceMegaHub = lazy(() => import("@/pages/mega-hubs/MaintenanceMegaHub"));
 export const AIMegaHub = lazy(() => import("@/pages/mega-hubs/AIMegaHub"));

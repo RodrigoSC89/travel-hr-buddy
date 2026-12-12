@@ -917,6 +917,12 @@ export const MODULE_CATALOG: CatalogEntry[] = [
     keywords: ['peotram', 'petrobras', 'transporte', 'auditoria', 'excelência'],
   },
   {
+    id: 'peotram-intelligence', title: 'PEOTRAM Intelligence', area: 'compliance',
+    description: 'A IA prepara as evidências do SGI item a item, com citação literal; o auditor decide. QA local.',
+    path: '/inteligencia-peotram',
+    keywords: ['peotram', 'evidências', 'autoavaliação', 'lista de verificação', 'lv', 'sgi', 'dossiê', 'ia'],
+  },
+  {
     id: 'auditoria-ism', title: 'Auditoria ISM Code', area: 'compliance',
     description: 'Auditoria do código internacional de gestão de segurança.',
     path: '/compliance?standard=ism',

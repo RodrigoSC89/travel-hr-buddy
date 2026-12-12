@@ -483,6 +483,7 @@ export const AppRoutes = () => (
       <Route path="/communication" element={<Navigate to="/command" replace />} />
       <Route path="/communication-command" element={<Navigate to="/command" replace />} />
       <Route path="/intelligence" element={<Navigate to="/revolutionary-features" replace />} />
+      <Route path="/inteligencia-peotram" element={<Pages.PeotramIntelligencePage />} />
       <Route path="/peotram" element={<Navigate to="/compliance?standard=peotram" replace />} />
       <Route path="/peotram-ai" element={<Navigate to="/compliance?standard=peotram" replace />} />
       <Route path="/gmud" element={<Navigate to="/compliance" replace />} />
