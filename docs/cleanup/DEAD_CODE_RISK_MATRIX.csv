@@ -1,0 +1,1344 @@
+id,arquivo,classe,risco,decisao
+DC-0001,src/ai/adaptation/contextAdapter.ts,C,moderado,REMOVER
+DC-0002,src/ai/agents/AuditBotAgent.ts,C,moderado,INVESTIGAR
+DC-0003,src/ai/agents/BaseAgent.ts,C,moderado,INVESTIGAR
+DC-0004,src/ai/agents/ESGAdvisorAgent.ts,C,moderado,INVESTIGAR
+DC-0005,src/ai/agents/RiskSentinelAgent.ts,C,moderado,INVESTIGAR
+DC-0006,src/ai/agents/index.ts,C,moderado,INVESTIGAR
+DC-0007,src/ai/agents/types.ts,C,moderado,INVESTIGAR
+DC-0008,src/ai/aiSystem.ts,C,moderado,REMOVER
+DC-0009,src/ai/anomaly/validation/Patch607Validation.tsx,C,moderado,REMOVER
+DC-0010,src/ai/auto-tuning-engine.ts,C,moderado,REMOVER
+DC-0011,src/ai/autonomy-layer.ts,C,moderado,INVESTIGAR
+DC-0012,src/ai/context/validation/Patch602Validation.tsx,C,moderado,REMOVER
+DC-0013,src/ai/decision-simulator/SimulationVisualization.tsx,C,moderado,INVESTIGAR
+DC-0014,src/ai/decisions/validation/Patch613Validation.tsx,C,moderado,REMOVER
+DC-0015,src/ai/edge/edgeAICore.ts,C,moderado,REMOVER
+DC-0016,src/ai/engine/rules.ts,C,moderado,INVESTIGAR
+DC-0017,src/ai/evolution-trigger.ts,C,moderado,REMOVER
+DC-0018,src/ai/evolution/selfMutation.ts,C,moderado,REMOVER
+DC-0019,src/ai/feedback-core.ts,C,moderado,REMOVER
+DC-0020,src/ai/feedback/validation/Patch603Validation.tsx,C,moderado,REMOVER
+DC-0021,src/ai/incident-replay-v2/index.ts,C,moderado,REMOVER
+DC-0022,src/ai/incident-replay-v2/replayer.ts,C,moderado,REMOVER
+DC-0023,src/ai/incident-replay-v2/types.ts,C,moderado,INVESTIGAR
+DC-0024,src/ai/inference/validation/Patch612Validation.tsx,C,moderado,REMOVER
+DC-0025,src/ai/lang-training/index.ts,C,moderado,REMOVER
+DC-0026,src/ai/lang-training/maritime-datasets.ts,C,moderado,REMOVER
+DC-0027,src/ai/learning-core.ts,C,moderado,INVESTIGAR
+DC-0028,src/ai/learning/validation/Patch605Validation.tsx,C,moderado,REMOVER
+DC-0029,src/ai/memory/collectiveMemory.ts,C,moderado,REMOVER
+DC-0030,src/ai/meta-modules.ts,C,moderado,REMOVER
+DC-0031,src/ai/meta/metaStrategyEngine.ts,C,moderado,INVESTIGAR
+DC-0032,src/ai/mission-core.ts,C,moderado,REMOVER
+DC-0033,src/ai/missionAutonomyEngine.ts,C,moderado,REMOVER
+DC-0034,src/ai/missionSimulationCore.ts,C,moderado,REMOVER
+DC-0035,src/ai/module-checker.ts,C,moderado,REMOVER
+DC-0036,src/ai/monitoring/performanceScanner.ts,C,moderado,INVESTIGAR
+DC-0037,src/ai/multimodal/contextualAdapter.ts,C,moderado,REMOVER
+DC-0038,src/ai/multimodal/intentEngine.ts,C,moderado,REMOVER
+DC-0039,src/ai/plugins/checklist-auto-fill.ts,C,moderado,REMOVER
+DC-0040,src/ai/plugins/metrics-summarizer.ts,C,moderado,REMOVER
+DC-0041,src/ai/plugins/types.ts,C,moderado,INVESTIGAR
+DC-0042,src/ai/reasoning/validation/Patch601Validation.tsx,C,moderado,REMOVER
+DC-0043,src/ai/security/validation/Patch614Validation.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0044,src/ai/simulation/scenarioSimulator.ts,C,moderado,REMOVER
+DC-0045,src/ai/situational-awareness/core.ts,C,moderado,INVESTIGAR
+DC-0046,src/ai/situational-awareness/index.ts,C,moderado,INVESTIGAR
+DC-0047,src/ai/situational-awareness/types.ts,C,moderado,INVESTIGAR
+DC-0048,src/ai/strategic-decision-system.ts,C,moderado,INVESTIGAR
+DC-0049,src/ai/supervisor/SupervisorAI.ts,C,moderado,REMOVER
+DC-0050,src/ai/sync/knowledgeSync.ts,C,moderado,REMOVER
+DC-0051,src/ai/tactical-response/engine.ts,C,moderado,INVESTIGAR
+DC-0052,src/ai/tactical-response/index.ts,C,moderado,INVESTIGAR
+DC-0053,src/ai/tactical-response/types.ts,C,moderado,INVESTIGAR
+DC-0054,src/ai/tactics/validation/Patch604Validation.tsx,C,moderado,REMOVER
+DC-0055,src/ai/trust-engine/TrustScoreDisplay.tsx,C,moderado,REMOVER
+DC-0056,src/ai/trust-engine/__tests__/calculateTrustScore.test.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0057,src/ai/trust-engine/calculateTrustScore.ts,C,moderado,INVESTIGAR
+DC-0058,src/ai/trust-engine/index.ts,C,moderado,REMOVER
+DC-0059,src/ai/vision/copilotVision.ts,C,moderado,REMOVER
+DC-0060,src/ai/visual/validation/Patch606Validation.tsx,C,moderado,REMOVER
+DC-0061,src/api/v1/index.ts,B,baixo,INVESTIGAR
+DC-0062,src/assistants/neuralCopilot.ts,B,baixo,REMOVER
+DC-0063,src/assistants/voice/validation/Patch608Validation.tsx,B,baixo,REMOVER
+DC-0064,src/assistants/voice/validation/Patch609Validation.tsx,B,baixo,REMOVER
+DC-0065,src/assistants/voice/validation/Patch610Validation.tsx,B,baixo,REMOVER
+DC-0066,src/components/ErrorBoundary.tsx,B,baixo,INVESTIGAR
+DC-0067,src/components/OfflineBanner.tsx,B,baixo,REMOVER
+DC-0068,src/components/admin/APIStatus.tsx,B,baixo,REMOVER
+DC-0069,src/components/admin/ModuleList.tsx,B,baixo,REMOVER
+DC-0070,src/components/admin/PainelMetricasRisco.tsx,B,baixo,INVESTIGAR
+DC-0071,src/components/admin/PromptPanel.tsx,B,baixo,REMOVER
+DC-0072,src/components/admin/RecentChangesPanel.tsx,B,baixo,REMOVER
+DC-0073,src/components/admin/SystemInfo.tsx,B,baixo,REMOVER
+DC-0074,src/components/admin/error-dashboard.tsx,B,baixo,REMOVER
+DC-0075,src/components/admin/performance-dashboard.tsx,B,baixo,REMOVER
+DC-0076,src/components/admin/super-admin-dashboard.tsx,B,baixo,REMOVER
+DC-0077,src/components/admin/user-management-multi-tenant.tsx,B,baixo,REMOVER
+DC-0078,src/components/ai/AIAdoptionScorecard.tsx,B,baixo,INVESTIGAR
+DC-0079,src/components/ai/AICopilot.tsx,B,baixo,INVESTIGAR
+DC-0080,src/components/ai/AIExplainabilityPanel.tsx,B,baixo,REMOVER
+DC-0081,src/components/ai/AILabPlayground.tsx,B,baixo,REMOVER
+DC-0082,src/components/ai/AILevel3Panel.tsx,B,baixo,INVESTIGAR
+DC-0083,src/components/ai/AILevel3Wrapper.tsx,B,baixo,REMOVER
+DC-0084,src/components/ai/AIObservabilityDashboard.tsx,B,baixo,INVESTIGAR
+DC-0085,src/components/ai/AISettingsDialog.tsx,B,baixo,REMOVER
+DC-0086,src/components/ai/AuditAgentsHub.tsx,B,baixo,REMOVER
+DC-0087,src/components/ai/AutonomousProcurementAI.tsx,B,baixo,INVESTIGAR
+DC-0088,src/components/ai/CognitiveDashboard.tsx,B,baixo,REMOVER
+DC-0089,src/components/ai/CollectiveDashboard.tsx,B,baixo,REMOVER
+DC-0090,src/components/ai/ContextualAIPanel.tsx,B,baixo,REMOVER
+DC-0091,src/components/ai/GlobalAIButton.tsx,B,baixo,REMOVER
+DC-0092,src/components/ai/GlobalAILevel3Button.tsx,B,baixo,INVESTIGAR
+DC-0093,src/components/ai/IntelligentReportsAI.tsx,B,baixo,INVESTIGAR
+DC-0094,src/components/ai/InteractiveAgentChat.tsx,B,baixo,INVESTIGAR
+DC-0095,src/components/ai/MultimodalAIInspection.tsx,B,baixo,REMOVER
+DC-0096,src/components/ai/NaturalLanguageInterface.tsx,B,baixo,REMOVER
+DC-0097,src/components/ai/PerformanceMonitor.tsx,B,baixo,REMOVER
+DC-0098,src/components/ai/PredictiveMaintenanceAI.tsx,B,baixo,INVESTIGAR
+DC-0099,src/components/ai/PredictiveRecommendationsPanel.tsx,B,baixo,REMOVER
+DC-0100,src/components/ai/ScenarioSimulator.tsx,B,baixo,INVESTIGAR
+DC-0101,src/components/ai/ScenarioSimulatorPanel.tsx,B,baixo,REMOVER
+DC-0102,src/components/ai/UniversalSearchAI.tsx,B,baixo,REMOVER
+DC-0103,src/components/ai/VoiceInput.tsx,B,baixo,INVESTIGAR
+DC-0104,src/components/ai/WeeklyFeedbackReport.tsx,B,baixo,REMOVER
+DC-0105,src/components/ai/advanced-ai-insights.tsx,B,baixo,INVESTIGAR
+DC-0106,src/components/ai/agent-chat/AgentListPanel.tsx,B,baixo,INVESTIGAR
+DC-0107,src/components/ai/agent-chat/ApprovalDialog.tsx,B,baixo,INVESTIGAR
+DC-0108,src/components/ai/agent-chat/ChatPanel.tsx,B,baixo,INVESTIGAR
+DC-0109,src/components/ai/agent-chat/ExecutionLogsPanel.tsx,B,baixo,INVESTIGAR
+DC-0110,src/components/ai/agent-chat/data.ts,B,baixo,INVESTIGAR
+DC-0111,src/components/ai/agent-chat/response-generator.ts,B,baixo,INVESTIGAR
+DC-0112,src/components/ai/agent-chat/types.ts,B,baixo,INVESTIGAR
+DC-0113,src/components/ai/ai-assistant.tsx,B,baixo,INVESTIGAR
+DC-0114,src/components/ai/ai-modules-dashboard.tsx,B,baixo,REMOVER
+DC-0115,src/components/ai/audit-agents/agent-data.ts,B,baixo,REMOVER
+DC-0116,src/components/ai/cognitive/AdjustmentsTab.tsx,B,baixo,REMOVER
+DC-0117,src/components/ai/cognitive/DecisionsTab.tsx,B,baixo,REMOVER
+DC-0118,src/components/ai/cognitive/EvolutionTab.tsx,B,baixo,REMOVER
+DC-0119,src/components/ai/cognitive/PredictionsTab.tsx,B,baixo,REMOVER
+DC-0120,src/components/ai/cognitive/types.ts,B,baixo,INVESTIGAR
+DC-0121,src/components/ai/collective/CollectiveHealthBar.tsx,B,baixo,REMOVER
+DC-0122,src/components/ai/collective/CollectiveTabs.tsx,B,baixo,REMOVER
+DC-0123,src/components/ai/evolution/BehavioralEvolutionDashboard.tsx,B,baixo,REMOVER
+DC-0124,src/components/ai/index.ts,B,baixo,INVESTIGAR
+DC-0125,src/components/ai/integrated-ai-assistant.tsx,B,baixo,REMOVER
+DC-0126,src/components/ai/integrated-ai/response-generator.ts,B,baixo,REMOVER
+DC-0127,src/components/ai/integrated-ai/types.ts,B,baixo,INVESTIGAR
+DC-0128,src/components/ai/nauti-brain-chat.tsx,B,baixo,REMOVER
+DC-0129,src/components/ai/nautilus-copilot-advanced.tsx,B,baixo,REMOVER
+DC-0130,src/components/ai/observability/AgentConfigDialog.tsx,B,baixo,INVESTIGAR
+DC-0131,src/components/ai/observability/ObservabilityStatsBar.tsx,B,baixo,INVESTIGAR
+DC-0132,src/components/ai/observability/ObservabilityTabs.tsx,B,baixo,INVESTIGAR
+DC-0133,src/components/analytics/AnalyticsDashboard.tsx,B,baixo,REMOVER
+DC-0134,src/components/analytics/MiniChart.tsx,B,baixo,REMOVER
+DC-0135,src/components/analytics/PredictiveAnalytics.tsx,B,baixo,INVESTIGAR
+DC-0136,src/components/audit/AuditDashboard.tsx,B,baixo,REMOVER
+DC-0137,src/components/auth/AuditTrailViewer.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0138,src/components/auth/AuthGuard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0139,src/components/auth/OAuthButtons.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0140,src/components/auth/RoleConfigurator.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0141,src/components/auth/SessionManagement.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0142,src/components/auth/advanced-authentication-system.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0143,src/components/auth/index.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0144,src/components/auth/login-form.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0145,src/components/auth/mfa-prompt.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0146,src/components/auth/permission-guard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0147,src/components/auth/protected-route.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0148,src/components/auth/signup-form.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0149,src/components/auth/user-profile-badge.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0150,src/components/automation/RuleConfigCard.tsx,B,baixo,REMOVER
+DC-0151,src/components/automation/ai-suggestions-panel.tsx,B,baixo,REMOVER
+DC-0152,src/components/automation/automated-reports-manager.tsx,B,baixo,REMOVER
+DC-0153,src/components/automation/automation-hub.tsx,B,baixo,REMOVER
+DC-0154,src/components/automation/automation-workflows-manager.tsx,B,baixo,REMOVER
+DC-0155,src/components/automation/smart-onboarding-wizard.tsx,B,baixo,REMOVER
+DC-0156,src/components/automation/smart-workflow-automation.tsx,B,baixo,REMOVER
+DC-0157,src/components/automation/workflow-automation-hub.tsx,B,baixo,REMOVER
+DC-0158,src/components/automation/workflow/ExecutionsTab.tsx,B,baixo,REMOVER
+DC-0159,src/components/automation/workflow/SmartWorkflowCard.tsx,B,baixo,REMOVER
+DC-0160,src/components/automation/workflow/TemplatesTab.tsx,B,baixo,REMOVER
+DC-0161,src/components/automation/workflow/WorkflowHeader.tsx,B,baixo,REMOVER
+DC-0162,src/components/automation/workflow/data.ts,B,baixo,INVESTIGAR
+DC-0163,src/components/automation/workflow/types.ts,B,baixo,INVESTIGAR
+DC-0164,src/components/calendar/CalendarSyncPanel.tsx,B,baixo,INVESTIGAR
+DC-0165,src/components/certificates/CertificateManager.tsx,B,baixo,INVESTIGAR
+DC-0166,src/components/certificates/index.ts,B,baixo,INVESTIGAR
+DC-0167,src/components/collaboration/CollaborativeChat.tsx,B,baixo,REMOVER
+DC-0168,src/components/collaboration/PresenceAvatars.tsx,B,baixo,INVESTIGAR
+DC-0169,src/components/compliance/BlockchainComplianceDashboard.tsx,B,baixo,REMOVER
+DC-0170,src/components/compliance/ComplianceAuditManager.tsx,B,baixo,REMOVER
+DC-0171,src/components/compliance/ComplianceDashboard.tsx,B,baixo,REMOVER
+DC-0172,src/components/compliance/ComplianceHubInteractive.tsx,B,baixo,INVESTIGAR
+DC-0173,src/components/compliance/ComplianceReporter.tsx,B,baixo,REMOVER
+DC-0174,src/components/compliance/ComplianceWorkflowEngine.tsx,B,baixo,INVESTIGAR
+DC-0175,src/components/compliance/IMCAIncidentAnalyzer.tsx,B,baixo,INVESTIGAR
+DC-0176,src/components/compliance/UnifiedComplianceDashboard.tsx,B,baixo,REMOVER
+DC-0177,src/components/compliance/advanced/AutomaticReportsScheduler.tsx,B,baixo,INVESTIGAR
+DC-0178,src/components/compliance/advanced/TraceabilityMatrix.tsx,B,baixo,INVESTIGAR
+DC-0179,src/components/compliance/advanced/UnifiedEvidenceGenerator.tsx,B,baixo,INVESTIGAR
+DC-0180,src/components/compliance/advanced/index.ts,B,baixo,INVESTIGAR
+DC-0181,src/components/compliance/compliance-hub/ComplianceDialogs.tsx,B,baixo,INVESTIGAR
+DC-0182,src/components/compliance/index.ts,B,baixo,INVESTIGAR
+DC-0183,src/components/compliance/mlc-compliance-report.tsx,B,baixo,REMOVER
+DC-0184,src/components/compliance/roadmap/index.ts,B,baixo,INVESTIGAR
+DC-0185,src/components/compliance/world-class/AIContractGenerator.tsx,B,baixo,INVESTIGAR
+DC-0186,src/components/compliance/world-class/BlockchainCertificateVerifier.tsx,B,baixo,INVESTIGAR
+DC-0187,src/components/compliance/world-class/CrossFrameworkMatrix.tsx,B,baixo,INVESTIGAR
+DC-0188,src/components/compliance/world-class/MonteCarloRiskSimulator.tsx,B,baixo,INVESTIGAR
+DC-0189,src/components/compliance/world-class/PSCInspectionSimulator.tsx,B,baixo,INVESTIGAR
+DC-0190,src/components/compliance/world-class/RegulatoryRadar.tsx,B,baixo,INVESTIGAR
+DC-0191,src/components/compliance/world-class/index.ts,B,baixo,INVESTIGAR
+DC-0192,src/components/conversational/AIIntentParser.ts,B,baixo,REMOVER
+DC-0193,src/components/conversational/ConversationalInput.tsx,B,baixo,REMOVER
+DC-0194,src/components/conversational/ProactiveAssistant.tsx,B,baixo,REMOVER
+DC-0195,src/components/conversational/index.ts,B,baixo,REMOVER
+DC-0196,src/components/conversational/types.ts,B,baixo,INVESTIGAR
+DC-0197,src/components/copilot/CopilotV2.tsx,B,baixo,REMOVER
+DC-0198,src/components/crew/CrewManagementHub.tsx,B,baixo,INVESTIGAR
+DC-0199,src/components/crew/CrewMemberFormDialog.tsx,B,baixo,REMOVER
+DC-0200,src/components/crew/CrewRotationManager.tsx,B,baixo,REMOVER
+DC-0201,src/components/crew/STCWComplianceChecker.tsx,B,baixo,REMOVER
+DC-0202,src/components/crew/STCWTrainingMatrix.tsx,B,baixo,REMOVER
+DC-0203,src/components/crew/advanced-crew-dossier-interaction.tsx,B,baixo,REMOVER
+DC-0204,src/components/crew/competency-heatmap.tsx,B,baixo,REMOVER
+DC-0205,src/components/crew/crew-dossier-manager.tsx,B,baixo,INVESTIGAR
+DC-0206,src/components/crew/crew-intelligence-system.tsx,B,baixo,REMOVER
+DC-0207,src/components/crew/crew-management-2.tsx,B,baixo,REMOVER
+DC-0208,src/components/crew/crew-realtime-workspace.tsx,B,baixo,INVESTIGAR
+DC-0209,src/components/crew/crew-rotation-schedule.tsx,B,baixo,INVESTIGAR
+DC-0210,src/components/crew/crew-schedule-manager.tsx,B,baixo,INVESTIGAR
+DC-0211,src/components/crew/crew-wellbeing-dashboard.tsx,B,baixo,INVESTIGAR
+DC-0212,src/components/crew/index.ts,B,baixo,INVESTIGAR
+DC-0213,src/components/dashboard/AIModulesGrid.tsx,B,baixo,REMOVER
+DC-0214,src/components/dashboard/ActionableDashboardWidget.tsx,B,baixo,INVESTIGAR
+DC-0215,src/components/dashboard/CeoCommandDashboard.tsx,B,baixo,REMOVER
+DC-0216,src/components/dashboard/DashboardActions.tsx,B,baixo,REMOVER
+DC-0217,src/components/dashboard/DashboardSkeleton.tsx,B,baixo,REMOVER
+DC-0218,src/components/dashboard/DashboardWatchdog.tsx,B,baixo,REMOVER
+DC-0219,src/components/dashboard/LayoutGrid.tsx,B,baixo,REMOVER
+DC-0220,src/components/dashboard/LiveDashboardStats.tsx,B,baixo,REMOVER
+DC-0221,src/components/dashboard/LiveMetricsBar.tsx,B,baixo,REMOVER
+DC-0222,src/components/dashboard/NetworkStatusWidget.tsx,B,baixo,REMOVER
+DC-0223,src/components/dashboard/PerformanceMonitor.tsx,B,baixo,REMOVER
+DC-0224,src/components/dashboard/QuickActionsPanel.tsx,B,baixo,REMOVER
+DC-0225,src/components/dashboard/SelfEvolvingDashboard.tsx,B,baixo,REMOVER
+DC-0226,src/components/dashboard/WelcomeHero.tsx,B,baixo,REMOVER
+DC-0227,src/components/dashboard/ai-evolution/AIEvolutionDashboard.tsx,B,baixo,REMOVER
+DC-0228,src/components/dashboard/business-kpi-dashboard.tsx,B,baixo,REMOVER
+DC-0229,src/components/dashboard/charts/FinancialChart.tsx,B,baixo,REMOVER
+DC-0230,src/components/dashboard/charts/FleetChart.tsx,B,baixo,REMOVER
+DC-0231,src/components/dashboard/charts/RevenueChart.tsx,B,baixo,REMOVER
+DC-0232,src/components/dashboard/comprehensive-executive-dashboard.tsx,B,baixo,REMOVER
+DC-0233,src/components/dashboard/dashboard-analytics.tsx,B,baixo,INVESTIGAR
+DC-0234,src/components/dashboard/dashboard-widgets.tsx,B,baixo,REMOVER
+DC-0235,src/components/dashboard/enhanced-dashboard.tsx,B,baixo,REMOVER
+DC-0236,src/components/dashboard/executive-dashboard.tsx,B,baixo,INVESTIGAR
+DC-0237,src/components/dashboard/index.ts,B,baixo,INVESTIGAR
+DC-0238,src/components/dashboard/index/DashboardDataProvider.tsx,B,baixo,REMOVER
+DC-0239,src/components/dashboard/index/FinancialTab.tsx,B,baixo,REMOVER
+DC-0240,src/components/dashboard/index/KPIGrid.tsx,B,baixo,REMOVER
+DC-0241,src/components/dashboard/index/OperationsTab.tsx,B,baixo,REMOVER
+DC-0242,src/components/dashboard/index/OverviewCharts.tsx,B,baixo,REMOVER
+DC-0243,src/components/dashboard/index/QuickStats.tsx,B,baixo,REMOVER
+DC-0244,src/components/dashboard/interactive-dashboard.tsx,B,baixo,REMOVER
+DC-0245,src/components/dashboard/kpis/ComplianceKPI.tsx,B,baixo,INVESTIGAR
+DC-0246,src/components/dashboard/kpis/EfficiencyKPI.tsx,B,baixo,INVESTIGAR
+DC-0247,src/components/dashboard/kpis/KPIErrorBoundary.tsx,B,baixo,INVESTIGAR
+DC-0248,src/components/dashboard/kpis/RevenueKPI.tsx,B,baixo,INVESTIGAR
+DC-0249,src/components/dashboard/kpis/VesselsKPI.tsx,B,baixo,INVESTIGAR
+DC-0250,src/components/dashboard/kpis/index.ts,B,baixo,INVESTIGAR
+DC-0251,src/components/dashboard/modern-executive-dashboard.tsx,B,baixo,REMOVER
+DC-0252,src/components/dashboard/modularized-executive-dashboard.tsx,B,baixo,REMOVER
+DC-0253,src/components/dashboard/organization-health-check.tsx,B,baixo,REMOVER
+DC-0254,src/components/dashboard/professional-fleet-dashboard.tsx,B,baixo,REMOVER
+DC-0255,src/components/dashboard/professional-header.tsx,B,baixo,REMOVER
+DC-0256,src/components/dashboard/professional-kpi-card.tsx,B,baixo,REMOVER
+DC-0257,src/components/dashboard/professional-weather-dashboard.tsx,B,baixo,REMOVER
+DC-0258,src/components/dashboard/responsive-dashboard.tsx,B,baixo,REMOVER
+DC-0259,src/components/dashboard/strategic-dashboard.tsx,B,baixo,REMOVER
+DC-0260,src/components/dashboard/system-overview.tsx,B,baixo,INVESTIGAR
+DC-0261,src/components/dashboard/unified-dashboard.tsx,B,baixo,INVESTIGAR
+DC-0262,src/components/dashboard/welcome-card.tsx,B,baixo,REMOVER
+DC-0263,src/components/dialogs/InsightImplementationDialog.tsx,B,baixo,INVESTIGAR
+DC-0264,src/components/dialogs/RotationPlanningDialog.tsx,B,baixo,INVESTIGAR
+DC-0265,src/components/documents/DocumentWorkflowManager.tsx,B,baixo,INVESTIGAR
+DC-0266,src/components/documents/SemanticDocumentSearch.tsx,B,baixo,REMOVER
+DC-0267,src/components/documents/advanced-document-center.tsx,B,baixo,REMOVER
+DC-0268,src/components/documents/ai-documents-analyzer.tsx,B,baixo,REMOVER
+DC-0269,src/components/documents/document-management-center.tsx,B,baixo,REMOVER
+DC-0270,src/components/documents/document-management.tsx,B,baixo,INVESTIGAR
+DC-0271,src/components/documents/enhanced-document-scanner.tsx,B,baixo,REMOVER
+DC-0272,src/components/documents/index.ts,B,baixo,INVESTIGAR
+DC-0273,src/components/documents/intelligent-document-manager.tsx,B,baixo,REMOVER
+DC-0274,src/components/error/ErrorRecovery.tsx,B,baixo,REMOVER
+DC-0275,src/components/error/ModuleErrorBoundary.tsx,B,baixo,INVESTIGAR
+DC-0276,src/components/esg/SGACompleto.tsx,B,baixo,REMOVER
+DC-0277,src/components/finance/CrewPayrollManager.tsx,B,baixo,INVESTIGAR
+DC-0278,src/components/finance/FinanceAnalyticsAI.tsx,B,baixo,REMOVER
+DC-0279,src/components/finance/FinanceCommandCenter.tsx,B,baixo,INVESTIGAR
+DC-0280,src/components/finance/index.ts,B,baixo,INVESTIGAR
+DC-0281,src/components/fleet/CTSCompliancePanel.tsx,B,baixo,INVESTIGAR
+DC-0282,src/components/fleet/DigitalTwinDashboard.tsx,B,baixo,REMOVER
+DC-0283,src/components/fleet/DigitalTwinInteractive.tsx,B,baixo,INVESTIGAR
+DC-0284,src/components/fleet/FleetCommandDashboard.tsx,B,baixo,INVESTIGAR
+DC-0285,src/components/fleet/FleetTelemetryDashboard.tsx,B,baixo,REMOVER
+DC-0286,src/components/fleet/VesselCRUDManager.tsx,B,baixo,INVESTIGAR
+DC-0287,src/components/fleet/VesselHistoryCRUD.tsx,B,baixo,INVESTIGAR
+DC-0288,src/components/fleet/VesselHistoryTimeline.tsx,B,baixo,INVESTIGAR
+DC-0289,src/components/fleet/__tests__/CTSCompliancePanel.test.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0290,src/components/fleet/compliance-center.tsx,B,baixo,INVESTIGAR
+DC-0291,src/components/fleet/documentation-center.tsx,B,baixo,REMOVER
+DC-0292,src/components/fleet/fleet-ai-insights.tsx,B,baixo,REMOVER
+DC-0293,src/components/fleet/fleet-analytics.tsx,B,baixo,INVESTIGAR
+DC-0294,src/components/fleet/fleet-management-dashboard.tsx,B,baixo,INVESTIGAR
+DC-0295,src/components/fleet/fleet-overview-dashboard.tsx,B,baixo,REMOVER
+DC-0296,src/components/fleet/index.ts,B,baixo,INVESTIGAR
+DC-0297,src/components/fleet/maintenance-management.tsx,B,baixo,INVESTIGAR
+DC-0298,src/components/fleet/real-time-tracking.tsx,B,baixo,REMOVER
+DC-0299,src/components/fleet/vessel-management-system.tsx,B,baixo,REMOVER
+DC-0300,src/components/fleet/vessel-management.tsx,B,baixo,REMOVER
+DC-0301,src/components/fleet/vessel-performance-monitor.tsx,B,baixo,REMOVER
+DC-0302,src/components/fleet/vessel-tracking-map.tsx,B,baixo,REMOVER
+DC-0303,src/components/fleet/vessel-tracking.tsx,B,baixo,INVESTIGAR
+DC-0304,src/components/hr/certificate-alerts.tsx,B,baixo,INVESTIGAR
+DC-0305,src/components/hr/certificate-manager.tsx,B,baixo,INVESTIGAR
+DC-0306,src/components/hr/employee-management.tsx,B,baixo,REMOVER
+DC-0307,src/components/hr/hr-dashboard.tsx,B,baixo,INVESTIGAR
+DC-0308,src/components/inspection/InspectionCameraCapture.tsx,B,baixo,REMOVER
+DC-0309,src/components/integrations/IntegrationStatusBadge.tsx,B,baixo,REMOVER
+DC-0310,src/components/integrations/integrations-hub-enhanced.tsx,B,baixo,REMOVER
+DC-0311,src/components/integrations/integrations-hub.tsx,B,baixo,INVESTIGAR
+DC-0312,src/components/layout/AlertsDialog.tsx,B,baixo,REMOVER
+DC-0313,src/components/layout/DynamicNavigation.tsx,B,baixo,REMOVER
+DC-0314,src/components/layout/LoadingWrapper.tsx,B,baixo,REMOVER
+DC-0315,src/components/layout/QuickCopilotDialog.tsx,B,baixo,REMOVER
+DC-0316,src/components/layout/ResponsiveContainer.tsx,B,baixo,REMOVER
+DC-0317,src/components/layout/SmartBreadcrumbs.tsx,B,baixo,REMOVER
+DC-0318,src/components/layout/SmartHeader.tsx,B,baixo,REMOVER
+DC-0319,src/components/layout/SmartLayout.tsx,B,baixo,REMOVER
+DC-0320,src/components/layout/SmartSidebar.tsx,B,baixo,REMOVER
+DC-0321,src/components/layout/app-layout.tsx,B,baixo,REMOVER
+DC-0322,src/components/layout/enterprise-layout.tsx,B,baixo,REMOVER
+DC-0323,src/components/layout/seo-wrapper.tsx,B,baixo,REMOVER
+DC-0324,src/components/maintenance/IoTSensorHistory.tsx,B,baixo,REMOVER
+DC-0325,src/components/maintenance/MaintenanceOCRWorkflow.tsx,B,baixo,INVESTIGAR
+DC-0326,src/components/maintenance/OCRPipelineManager.tsx,B,baixo,INVESTIGAR
+DC-0327,src/components/maintenance/RealtimeSensorMonitor.tsx,B,baixo,REMOVER
+DC-0328,src/components/maintenance/index.ts,B,baixo,INVESTIGAR
+DC-0329,src/components/maintenance/predictive-dashboard.tsx,B,baixo,REMOVER
+DC-0330,src/components/maritime-checklists/ai-analysis.tsx,B,baixo,INVESTIGAR
+DC-0331,src/components/maritime-checklists/evidence-manager.tsx,B,baixo,REMOVER
+DC-0332,src/components/maritime/ChecklistCRUDManager.tsx,B,baixo,INVESTIGAR
+DC-0333,src/components/maritime/CrewCertificationsPanel.tsx,B,baixo,REMOVER
+DC-0334,src/components/maritime/CrewReportsPanel.tsx,B,baixo,REMOVER
+DC-0335,src/components/maritime/PortOperationsModule.tsx,B,baixo,REMOVER
+DC-0336,src/components/maritime/carbon-tracker.tsx,B,baixo,REMOVER
+DC-0337,src/components/maritime/certification-manager.tsx,B,baixo,REMOVER
+DC-0338,src/components/maritime/checklist-dashboard.tsx,B,baixo,REMOVER
+DC-0339,src/components/maritime/checklist-reports.tsx,B,baixo,REMOVER
+DC-0340,src/components/maritime/checklist-scheduler.tsx,B,baixo,REMOVER
+DC-0341,src/components/maritime/crew-management-dashboard.tsx,B,baixo,REMOVER
+DC-0342,src/components/maritime/crew-rotation-planner.tsx,B,baixo,REMOVER
+DC-0343,src/components/maritime/crew-schedule-visualizer.tsx,B,baixo,INVESTIGAR
+DC-0344,src/components/maritime/hr-dashboard.tsx,B,baixo,INVESTIGAR
+DC-0345,src/components/maritime/index.ts,B,baixo,INVESTIGAR
+DC-0346,src/components/maritime/insight-engine.tsx,B,baixo,REMOVER
+DC-0347,src/components/maritime/iot-sensor-dashboard.tsx,B,baixo,REMOVER
+DC-0348,src/components/maritime/logistics-dashboard.tsx,B,baixo,REMOVER
+DC-0349,src/components/maritime/maritime-dashboard.tsx,B,baixo,REMOVER
+DC-0350,src/components/maritime/neural-route-optimizer.tsx,B,baixo,REMOVER
+DC-0351,src/components/maritime/pattern-recognition.tsx,B,baixo,REMOVER
+DC-0352,src/components/maritime/predictive-maintenance-revolution.tsx,B,baixo,REMOVER
+DC-0353,src/components/maritime/predictive-maintenance-system.tsx,B,baixo,REMOVER
+DC-0354,src/components/maritime/predictive-maintenance.tsx,B,baixo,INVESTIGAR
+DC-0355,src/components/maritime/qr-equipment-manager.tsx,B,baixo,REMOVER
+DC-0356,src/components/maritime/real-time-fleet-monitor.tsx,B,baixo,REMOVER
+DC-0357,src/components/maritime/route-optimizer.tsx,B,baixo,INVESTIGAR
+DC-0358,src/components/maritime/vessel-management.tsx,B,baixo,REMOVER
+DC-0359,src/components/maritime/vessel-performance-dashboard.tsx,B,baixo,REMOVER
+DC-0360,src/components/mlc/MLCInspectionDashboard.tsx,B,baixo,INVESTIGAR
+DC-0361,src/components/modules/ModulesGrid.tsx,B,baixo,REMOVER
+DC-0362,src/components/monitoring/CircuitBreakerDashboard.tsx,B,baixo,REMOVER
+DC-0363,src/components/monitoring/ConnectionStatusBadge.tsx,B,baixo,REMOVER
+DC-0364,src/components/monitoring/NOCCommandCenter.tsx,B,baixo,INVESTIGAR
+DC-0365,src/components/monitoring/PerformanceMonitor.tsx,B,baixo,REMOVER
+DC-0366,src/components/monitoring/PerformancePanel.tsx,B,baixo,REMOVER
+DC-0367,src/components/monitoring/RealTimeMonitoringDashboard.tsx,B,baixo,REMOVER
+DC-0368,src/components/monitoring/advanced-system-monitor.tsx,B,baixo,REMOVER
+DC-0369,src/components/monitoring/index.ts,B,baixo,INVESTIGAR
+DC-0370,src/components/monitoring/real-time-system-monitor.tsx,B,baixo,REMOVER
+DC-0371,src/components/monitoring/system-health-monitor.tsx,B,baixo,REMOVER
+DC-0372,src/components/monitoring/system-monitoring-dashboard.tsx,B,baixo,REMOVER
+DC-0373,src/components/monitoring/system-performance-monitor.tsx,B,baixo,REMOVER
+DC-0374,src/components/navigation/RouteMap.tsx,B,baixo,REMOVER
+DC-0375,src/components/notifications/NotificationCenter.tsx,B,baixo,REMOVER
+DC-0376,src/components/notifications/NotificationCenterProfessional.tsx,B,baixo,REMOVER
+DC-0377,src/components/notifications/NotificationPrompt.tsx,B,baixo,REMOVER
+DC-0378,src/components/notifications/NotificationSettings.tsx,B,baixo,REMOVER
+DC-0379,src/components/notifications/enhanced-notification-center.tsx,B,baixo,REMOVER
+DC-0380,src/components/notifications/intelligent-notification-system.tsx,B,baixo,REMOVER
+DC-0381,src/components/notifications/notification-center.tsx,B,baixo,INVESTIGAR
+DC-0382,src/components/offline/HealthCheckInOffline.tsx,B,baixo,INVESTIGAR
+DC-0383,src/components/offline/OfflineIndicator.tsx,B,baixo,INVESTIGAR
+DC-0384,src/components/offline/OfflineNoonReportForm.tsx,B,baixo,REMOVER
+DC-0385,src/components/offline/OfflineStatusBanner.tsx,B,baixo,INVESTIGAR
+DC-0386,src/components/offline/index.ts,B,baixo,INVESTIGAR
+DC-0387,src/components/onboarding/GuidedTour.tsx,B,baixo,REMOVER
+DC-0388,src/components/onboarding/LaunchCelebration.tsx,B,baixo,REMOVER
+DC-0389,src/components/onboarding/OnboardingProgress.tsx,B,baixo,REMOVER
+DC-0390,src/components/onboarding/OnboardingProvider.tsx,B,baixo,INVESTIGAR
+DC-0391,src/components/onboarding/OnboardingTour.tsx,B,baixo,INVESTIGAR
+DC-0392,src/components/onboarding/WelcomeOnboarding.tsx,B,baixo,REMOVER
+DC-0393,src/components/onboarding/index.ts,B,baixo,INVESTIGAR
+DC-0394,src/components/onboarding/organization-setup-wizard.tsx,B,baixo,REMOVER
+DC-0395,src/components/onboarding/user-onboarding-center.tsx,B,baixo,REMOVER
+DC-0396,src/components/operations/CargoManager.tsx,B,baixo,INVESTIGAR
+DC-0397,src/components/operations/DefectWorkRequestManager.tsx,B,baixo,REMOVER
+DC-0398,src/components/operations/HullIntegrityManager.tsx,B,baixo,REMOVER
+DC-0399,src/components/operations/NoonReportAnalytics.tsx,B,baixo,INVESTIGAR
+DC-0400,src/components/operations/OperationsCommandCenter.tsx,B,baixo,INVESTIGAR
+DC-0401,src/components/operations/OperationsDashboardRealTime.tsx,B,baixo,REMOVER
+DC-0402,src/components/operations/PortCallManager.tsx,B,baixo,INVESTIGAR
+DC-0403,src/components/operations/index.ts,B,baixo,INVESTIGAR
+DC-0404,src/components/operations/operational-command-center.tsx,B,baixo,REMOVER
+DC-0405,src/components/operations/operations-dashboard.tsx,B,baixo,INVESTIGAR
+DC-0406,src/components/operations/soc/SOCKPIRow.tsx,B,baixo,INVESTIGAR
+DC-0407,src/components/optimization/BunkerPriceIntegration.tsx,B,baixo,REMOVER
+DC-0408,src/components/optimization/RouteExportButtons.tsx,B,baixo,REMOVER
+DC-0409,src/components/optimization/intelligent-alerts-center.tsx,B,baixo,REMOVER
+DC-0410,src/components/optimization/optimization-general-hub.tsx,B,baixo,REMOVER
+DC-0411,src/components/optimization/optimization-reports-manager.tsx,B,baixo,REMOVER
+DC-0412,src/components/ovid/VoiceCommandModals.tsx,B,baixo,REMOVER
+DC-0413,src/components/peo-dp/ai-advisor-panel.tsx,B,baixo,REMOVER
+DC-0414,src/components/peo-dp/digital-twin-dp.tsx,B,baixo,REMOVER
+DC-0415,src/components/peo-dp/fleet-operations-center.tsx,B,baixo,REMOVER
+DC-0416,src/components/peo-dp/grc-module.tsx,B,baixo,REMOVER
+DC-0417,src/components/peo-dp/incident-forensics-ai.tsx,B,baixo,REMOVER
+DC-0418,src/components/performance/OptimizedImage.tsx,B,baixo,INVESTIGAR
+DC-0419,src/components/performance/index.ts,B,baixo,INVESTIGAR
+DC-0420,src/components/procurement/PurchaseRequisitionManager.tsx,B,baixo,REMOVER
+DC-0421,src/components/pwa/OfflineIndicator.tsx,B,baixo,REMOVER
+DC-0422,src/components/pwa/OfflineStatusBar.tsx,B,baixo,INVESTIGAR
+DC-0423,src/components/pwa/PWAPrompt.tsx,B,baixo,REMOVER
+DC-0424,src/components/reports/PremiumPDFGenerator.tsx,B,baixo,REMOVER
+DC-0425,src/components/reports/advanced-reports-system.tsx,B,baixo,REMOVER
+DC-0426,src/components/reports/functional-reports-dashboard.tsx,B,baixo,REMOVER
+DC-0427,src/components/safety/DrillSimulator.tsx,B,baixo,REMOVER
+DC-0428,src/components/safety/ai/SafetyAIHub.tsx,B,baixo,REMOVER
+DC-0429,src/components/security/advanced-security-center.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0430,src/components/security/ai-threat-detection.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0431,src/components/security/complete-security.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0432,src/components/security/quantum-security-shield.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0433,src/components/security/security-dashboard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0434,src/components/seo/seo-head.tsx,B,baixo,REMOVER
+DC-0435,src/components/settings/advanced-settings.tsx,B,baixo,REMOVER
+DC-0436,src/components/settings/settings-module.tsx,B,baixo,REMOVER
+DC-0437,src/components/sgso/AuditSubmissionForm.tsx,B,baixo,REMOVER
+DC-0438,src/components/sgso/AuditsList.tsx,B,baixo,REMOVER
+DC-0439,src/components/sgso/ExportarComentariosPDF.tsx,B,baixo,REMOVER
+DC-0440,src/components/sgso/FindingsManager.tsx,B,baixo,REMOVER
+DC-0441,src/components/sgso/SGSOAssistant.tsx,B,baixo,INVESTIGAR
+DC-0442,src/components/sgso/SGSOManager.tsx,B,baixo,REMOVER
+DC-0443,src/components/sgso/audit/AuditAreaSelector.tsx,B,baixo,REMOVER
+DC-0444,src/components/sgso/audit/AuditResultCard.tsx,B,baixo,REMOVER
+DC-0445,src/components/sgso/audit/audit-areas.ts,B,baixo,REMOVER
+DC-0446,src/components/sgso/audit/audit-utils.ts,B,baixo,REMOVER
+DC-0447,src/components/sgso/audit/pdf-export.ts,B,baixo,REMOVER
+DC-0448,src/components/sgso/audit/types.ts,B,baixo,INVESTIGAR
+DC-0449,src/components/sgso/audits/ActionPlanTab.tsx,B,baixo,REMOVER
+DC-0450,src/components/sgso/dialogs/SGSOAuditDialog.tsx,B,baixo,REMOVER
+DC-0451,src/components/sgso/dialogs/SGSOIncidentDialog.tsx,B,baixo,REMOVER
+DC-0452,src/components/sgso/dialogs/SGSORiskDialog.tsx,B,baixo,REMOVER
+DC-0453,src/components/sgso/dialogs/index.ts,B,baixo,REMOVER
+DC-0454,src/components/sgso/index.ts,B,baixo,INVESTIGAR
+DC-0455,src/components/sgso/sgso-audit-editor.tsx,B,baixo,REMOVER
+DC-0456,src/components/shared/AIAnalyzeButton.tsx,B,baixo,INVESTIGAR
+DC-0457,src/components/shared/AIInsightsPanel.tsx,B,baixo,INVESTIGAR
+DC-0458,src/components/shared/ActionBar.tsx,B,baixo,REMOVER
+DC-0459,src/components/shared/ActionButton.tsx,B,baixo,INVESTIGAR
+DC-0460,src/components/shared/ESGAIChat.tsx,B,baixo,INVESTIGAR
+DC-0461,src/components/shared/EmptyState.tsx,B,baixo,INVESTIGAR
+DC-0462,src/components/shared/ErrorState.tsx,B,baixo,INVESTIGAR
+DC-0463,src/components/shared/HealthPanel.tsx,B,baixo,INVESTIGAR
+DC-0464,src/components/shared/LoadingState.tsx,B,baixo,INVESTIGAR
+DC-0465,src/components/shared/PageHeader.tsx,B,baixo,INVESTIGAR
+DC-0466,src/components/shared/QuickActionsPanel.tsx,B,baixo,INVESTIGAR
+DC-0467,src/components/shared/SystemStatusWidget.tsx,B,baixo,INVESTIGAR
+DC-0468,src/components/shared/index.ts,B,baixo,INVESTIGAR
+DC-0469,src/components/templates/ApplyTemplateDialog.tsx,B,baixo,REMOVER
+DC-0470,src/components/templates/TemplateEditor.tsx,B,baixo,PRESERVAR
+DC-0471,src/components/templates/template-editor-with-rewrite.tsx,B,baixo,REMOVER
+DC-0472,src/components/templates/template-manager.tsx,B,baixo,REMOVER
+DC-0473,src/components/ui/AccessibilityPanel.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0474,src/components/ui/AccessibleButton.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0475,src/components/ui/AccessibleIcon.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0476,src/components/ui/ActionButton.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0477,src/components/ui/AdaptiveImage.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0478,src/components/ui/AnimatedPage.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0479,src/components/ui/BulkActionsBar.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0480,src/components/ui/ConnectionIndicator.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0481,src/components/ui/ContentSkeleton.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0482,src/components/ui/DataTable.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0483,src/components/ui/EnhancedCard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0484,src/components/ui/ErrorFallback.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0485,src/components/ui/ErrorState.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0486,src/components/ui/ExportButton.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0487,src/components/ui/ExportPDFButton.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0488,src/components/ui/FeedbackComponents.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0489,src/components/ui/FeedbackToast.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0490,src/components/ui/InfoCard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0491,src/components/ui/IntegrationGuard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0492,src/components/ui/KeyboardShortcutsHelp.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0493,src/components/ui/LazyImage.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0494,src/components/ui/LoadingState.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0495,src/components/ui/MetricCard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0496,src/components/ui/MicroInteractions.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0497,src/components/ui/ModuleLoader.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0498,src/components/ui/ModuleToggleCard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0499,src/components/ui/NetworkStatusIndicator.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0500,src/components/ui/NotificationCenter.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0501,src/components/ui/OfflineBanner.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0502,src/components/ui/OptimizedImagePro.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0503,src/components/ui/OptimizedSkeleton.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0504,src/components/ui/PageShell.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0505,src/components/ui/PageTransition.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0506,src/components/ui/PremiumSkeleton.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0507,src/components/ui/ProfessionalCard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0508,src/components/ui/ProgressiveLoader.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0509,src/components/ui/QuickActionFAB.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0510,src/components/ui/RetryButton.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0511,src/components/ui/SkeletonPro.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0512,src/components/ui/StatusBadge.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0513,src/components/ui/StatusPipeline.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0514,src/components/ui/UXGuard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0515,src/components/ui/WorldClassTransitions.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0516,src/components/ui/accessibility-components.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0517,src/components/ui/accessibility-helpers.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0518,src/components/ui/accessible-data-table.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0519,src/components/ui/advanced-data-table.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0520,src/components/ui/advanced-search.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0521,src/components/ui/ai-status-indicator.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0522,src/components/ui/alert-message.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0523,src/components/ui/animated-button.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0524,src/components/ui/animated-card.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0525,src/components/ui/aspect-ratio.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0526,src/components/ui/audio-waveform.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0527,src/components/ui/breadcrumb.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0528,src/components/ui/carousel.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0529,src/components/ui/chart.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0530,src/components/ui/cinematic-effects.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0531,src/components/ui/context-menu.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0532,src/components/ui/data-table.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0533,src/components/ui/document-validator.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0534,src/components/ui/drawer.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0535,src/components/ui/dropdown-test-center.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0536,src/components/ui/enhanced-loading.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0537,src/components/ui/enhanced-notifications.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0538,src/components/ui/enhanced-skeletons.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0539,src/components/ui/enhanced-status-components.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0540,src/components/ui/error-boundary-wrapper.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0541,src/components/ui/feature-gate.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0542,src/components/ui/final-system-stats.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0543,src/components/ui/form-field.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0544,src/components/ui/form.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0545,src/components/ui/global-search.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0546,src/components/ui/helpful-tip.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0547,src/components/ui/high-contrast-card.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0548,src/components/ui/high-contrast-kpi-card.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0549,src/components/ui/hover-card.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0550,src/components/ui/icon-button.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0551,src/components/ui/index.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0552,src/components/ui/input-otp.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0553,src/components/ui/interactive-kpi-card.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0554,src/components/ui/interactive-overlay.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0555,src/components/ui/live-region.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0556,src/components/ui/live-search.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0557,src/components/ui/loader.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0558,src/components/ui/menubar.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0559,src/components/ui/mobile-splash.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0560,src/components/ui/navigation-bar.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0561,src/components/ui/navigation-menu.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0562,src/components/ui/notification-system.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0563,src/components/ui/offline-indicator.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0564,src/components/ui/optimized-image.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0565,src/components/ui/page-transition.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0566,src/components/ui/pagination.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0567,src/components/ui/performance-metrics.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0568,src/components/ui/performance-optimizer.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0569,src/components/ui/premium-components/index.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0570,src/components/ui/professional-loading.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0571,src/components/ui/progress-bar.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0572,src/components/ui/quick-actions-panel.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0573,src/components/ui/quick-actions.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0574,src/components/ui/quick-load-card.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0575,src/components/ui/real-time-monitor.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0576,src/components/ui/real-time-notifications.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0577,src/components/ui/resizable.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0578,src/components/ui/search-filters.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0579,src/components/ui/skeleton-loader.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0580,src/components/ui/skeleton-loaders.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0581,src/components/ui/skeleton-variants.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0582,src/components/ui/skip-link.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0583,src/components/ui/smart-filters-panel.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0584,src/components/ui/smart-tooltip-system.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0585,src/components/ui/sonner.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0586,src/components/ui/status-timeline.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0587,src/components/ui/system-monitoring-dashboard.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0588,src/components/ui/theme-toggle.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0589,src/components/ui/toast-enhanced.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0590,src/components/ui/toaster.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0591,src/components/ui/toggle-group.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0592,src/components/ui/toggle.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0593,src/components/ui/use-toast.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0594,src/components/ui/ux-system/CRUDDrawer.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0595,src/components/ui/ux-system/ConfirmDialog.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0596,src/components/ui/ux-system/MapPanel.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0597,src/components/ui/ux-system/PageTemplate.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0598,src/components/ui/ux-system/UploadPanel.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0599,src/components/ui/ux-system/index.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0600,src/components/ui/virtual-table.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0601,src/components/ui/visually-hidden.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0602,src/components/ui/world-class/SmartEmptyState.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-0603,src/components/ui/world-class/index.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0604,src/components/voyage/ECDISIntegration.tsx,B,baixo,REMOVER
+DC-0605,src/components/voyage/VoyageIntelligenceAI.tsx,B,baixo,REMOVER
+DC-0606,src/components/workflows/ExportSuggestionsPDF.tsx,B,baixo,INVESTIGAR
+DC-0607,src/components/workflows/KanbanAISuggestions.tsx,B,baixo,INVESTIGAR
+DC-0608,src/components/workflows/WorkflowAIScoreCard.tsx,B,baixo,INVESTIGAR
+DC-0609,src/components/workflows/WorkflowAIStub.tsx,B,baixo,REMOVER
+DC-0610,src/components/workflows/WorkflowEngine.tsx,B,baixo,REMOVER
+DC-0611,src/components/workflows/examples.tsx,B,baixo,INVESTIGAR
+DC-0612,src/components/workflows/index.ts,B,baixo,INVESTIGAR
+DC-0613,src/components/workflows/types.ts,B,baixo,INVESTIGAR
+DC-0614,src/contexts/UserProfileContext.tsx,B,baixo,REMOVER
+DC-0615,src/contexts/index.ts,B,baixo,INVESTIGAR
+DC-0616,src/contracts/error-normalization.ts,B,baixo,INVESTIGAR
+DC-0617,src/contracts/index.ts,B,baixo,INVESTIGAR
+DC-0618,src/core/MQTTClient.ts,B,baixo,INVESTIGAR
+DC-0619,src/core/adaptiveUI.ts,B,baixo,REMOVER
+DC-0620,src/core/clones/cognitiveClone.ts,B,baixo,REMOVER
+DC-0621,src/core/i18n/index.ts,B,baixo,INVESTIGAR
+DC-0622,src/core/i18n/localized-messages.ts,B,baixo,REMOVER
+DC-0623,src/core/i18n/translator.ts,B,baixo,INVESTIGAR
+DC-0624,src/core/i18n/ui-hooks.tsx,B,baixo,INVESTIGAR
+DC-0625,src/core/index.ts,B,baixo,INVESTIGAR
+DC-0626,src/core/mirrors/instanceController.ts,B,baixo,REMOVER
+DC-0627,src/core/prioritization/autoBalancer.ts,B,baixo,REMOVER
+DC-0628,src/core/telemetry/index.ts,B,baixo,INVESTIGAR
+DC-0629,src/core/telemetry/telemetryService.ts,B,baixo,INVESTIGAR
+DC-0630,src/data/imca-dp-checklist.ts,B,baixo,REMOVER
+DC-0631,src/data/mlc-checklist.ts,B,baixo,INVESTIGAR
+DC-0632,src/data/peotram-2024-elements.ts,B,baixo,REMOVER
+DC-0633,src/hooks/ai/index.ts,B,baixo,INVESTIGAR
+DC-0634,src/hooks/ai/useAILevel3.ts,B,baixo,INVESTIGAR
+DC-0635,src/hooks/data-hooks.ts,B,baixo,REMOVER
+DC-0636,src/hooks/performance/usePerformanceLog.ts,B,baixo,REMOVER
+DC-0637,src/hooks/unified/index.ts,B,baixo,INVESTIGAR
+DC-0638,src/hooks/unified/notifications.index.ts,B,baixo,REMOVER
+DC-0639,src/hooks/unified/useDebounceThrottle.unified.ts,B,baixo,INVESTIGAR
+DC-0640,src/hooks/unified/useNetworkStatus.unified.ts,B,baixo,REMOVER
+DC-0641,src/hooks/unified/useNotifications.unified.ts,B,baixo,REMOVER
+DC-0642,src/hooks/unified/useOffline.ts,B,baixo,INVESTIGAR
+DC-0643,src/hooks/unified/usePerformance.unified.ts,B,baixo,REMOVER
+DC-0644,src/hooks/unified/usePerformanceMetrics.ts,B,baixo,INVESTIGAR
+DC-0645,src/hooks/unified/useProfile.unified.ts,B,baixo,REMOVER
+DC-0646,src/hooks/use-ai-modules-status.ts,B,baixo,REMOVER
+DC-0647,src/hooks/use-circuit-breaker.ts,B,baixo,REMOVER
+DC-0648,src/hooks/use-compliance-realtime-alerts.ts,B,baixo,REMOVER
+DC-0649,src/hooks/use-error-tracker.ts,B,baixo,REMOVER
+DC-0650,src/hooks/use-fleet-ai.ts,B,baixo,REMOVER
+DC-0651,src/hooks/use-offline-sync.ts,B,baixo,REMOVER
+DC-0652,src/hooks/use-session-manager.ts,B,baixo,INVESTIGAR
+DC-0653,src/hooks/use-sidebar-badges.ts,B,baixo,REMOVER
+DC-0654,src/hooks/use-vessels-crud.ts,B,baixo,INVESTIGAR
+DC-0655,src/hooks/use-voice-conversation.ts,B,baixo,REMOVER
+DC-0656,src/hooks/useAccessLogsRealData.ts,B,baixo,REMOVER
+DC-0657,src/hooks/useActionFeedback.ts,B,baixo,REMOVER
+DC-0658,src/hooks/useAgentOrchestratorData.ts,B,baixo,PRESERVAR
+DC-0659,src/hooks/useAlertsRealData.ts,B,baixo,REMOVER
+DC-0660,src/hooks/useAuditTrail.ts,B,baixo,REMOVER
+DC-0661,src/hooks/useCommunicationData.ts,B,baixo,PRESERVAR
+DC-0662,src/hooks/useComplianceHubData.ts,B,baixo,REMOVER
+DC-0663,src/hooks/useConnectionSpeed.ts,B,baixo,INVESTIGAR
+DC-0664,src/hooks/useCrewHealthData.ts,B,baixo,INVESTIGAR
+DC-0665,src/hooks/useCrewQueries.ts,B,baixo,REMOVER
+DC-0666,src/hooks/useCrewRealData.ts,B,baixo,INVESTIGAR
+DC-0667,src/hooks/useCrossModuleIntegration.ts,B,baixo,REMOVER
+DC-0668,src/hooks/useDocumentCenterData.ts,B,baixo,REMOVER
+DC-0669,src/hooks/useDomainQueries.ts,B,baixo,REMOVER
+DC-0670,src/hooks/useESGWasteAI.ts,B,baixo,INVESTIGAR
+DC-0671,src/hooks/useFinanceCommandData.ts,B,baixo,REMOVER
+DC-0672,src/hooks/useFleetMonitorData.ts,B,baixo,PRESERVAR
+DC-0673,src/hooks/useFleetTrackingData.ts,B,baixo,REMOVER
+DC-0674,src/hooks/useGlobalShortcuts.tsx,B,baixo,REMOVER
+DC-0675,src/hooks/useGuidedTour.ts,B,baixo,REMOVER
+DC-0676,src/hooks/useHRDashboardData.ts,B,baixo,INVESTIGAR
+DC-0677,src/hooks/useInfirmaryRealData.ts,B,baixo,REMOVER
+DC-0678,src/hooks/useIoTSimulator.ts,B,baixo,REMOVER
+DC-0679,src/hooks/useMaintenanceDashboardData.ts,B,baixo,INVESTIGAR
+DC-0680,src/hooks/useMaintenancePredictionsData.ts,B,baixo,INVESTIGAR
+DC-0681,src/hooks/useMedicalInfirmaryData.ts,B,baixo,REMOVER
+DC-0682,src/hooks/useMedicalReportsData.ts,B,baixo,INVESTIGAR
+DC-0683,src/hooks/useMoodDashboardData.ts,B,baixo,REMOVER
+DC-0684,src/hooks/useNavigationStructure.ts,B,baixo,INVESTIGAR
+DC-0685,src/hooks/useNotificationsData.ts,B,baixo,INVESTIGAR
+DC-0686,src/hooks/useOnboardingTour.ts,B,baixo,REMOVER
+DC-0687,src/hooks/useOperationalContext.ts,B,baixo,REMOVER
+DC-0688,src/hooks/usePMSScheduling.ts,B,baixo,REMOVER
+DC-0689,src/hooks/usePeopleDashboardData.ts,B,baixo,INVESTIGAR
+DC-0690,src/hooks/usePeopleHubData.ts,B,baixo,REMOVER
+DC-0691,src/hooks/usePharmacyData.ts,B,baixo,REMOVER
+DC-0692,src/hooks/usePredictiveData.ts,B,baixo,INVESTIGAR
+DC-0693,src/hooks/useProcurementData.ts,B,baixo,INVESTIGAR
+DC-0694,src/hooks/useQueryWithRetry.ts,B,baixo,REMOVER
+DC-0695,src/hooks/useRealtimeSync.ts,B,baixo,REMOVER
+DC-0696,src/hooks/useRecruitmentData.ts,B,baixo,INVESTIGAR
+DC-0697,src/hooks/useReportExport.ts,B,baixo,REMOVER
+DC-0698,src/hooks/useResilientQuery.ts,B,baixo,INVESTIGAR
+DC-0699,src/hooks/useSGSOMaturityData.ts,B,baixo,INVESTIGAR
+DC-0700,src/hooks/useSafetyRealData.ts,B,baixo,REMOVER
+DC-0701,src/hooks/useScrollRestoration.ts,B,baixo,REMOVER
+DC-0702,src/hooks/useSuppliersRealData.ts,B,baixo,INVESTIGAR
+DC-0703,src/hooks/useSystemHubData.ts,B,baixo,REMOVER
+DC-0704,src/hooks/useTrackingTelemetryData.ts,B,baixo,REMOVER
+DC-0705,src/hooks/useTrackingVesselsData.ts,B,baixo,INVESTIGAR
+DC-0706,src/hooks/useTrainingAI.ts,B,baixo,INVESTIGAR
+DC-0707,src/hooks/useTrainingAcademy.ts,B,baixo,INVESTIGAR
+DC-0708,src/hooks/useUniversalSearch.ts,B,baixo,REMOVER
+DC-0709,src/hooks/useUserRole.ts,B,baixo,REMOVER
+DC-0710,src/hooks/useVesselPerformanceData.ts,B,baixo,REMOVER
+DC-0711,src/hooks/useVesselQueries.ts,B,baixo,REMOVER
+DC-0712,src/hooks/useVesselTrackingData.ts,B,baixo,PRESERVAR
+DC-0713,src/hooks/useVesselsData.ts,B,baixo,INVESTIGAR
+DC-0714,src/hooks/useVesselsRealData.ts,B,baixo,INVESTIGAR
+DC-0715,src/hooks/useVirtualList.ts,B,baixo,REMOVER
+DC-0716,src/hooks/useWasteManagementData.ts,B,baixo,REMOVER
+DC-0717,src/hooks/useWeatherRouting.ts,B,baixo,REMOVER
+DC-0718,src/integrations/interop/agentSwarm.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0719,src/integrations/interop/jointTasking.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0720,src/integrations/interop/protocolAdapter.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0721,src/integrations/interop/trustCompliance.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0722,src/lib/accessibility/a11y-utils.ts,B,baixo,REMOVER
+DC-0723,src/lib/accessibility/contrast-utils.ts,B,baixo,REMOVER
+DC-0724,src/lib/accessibility/index.ts,B,baixo,INVESTIGAR
+DC-0725,src/lib/actions/action-handler.ts,B,baixo,INVESTIGAR
+DC-0726,src/lib/actions/index.ts,B,baixo,INVESTIGAR
+DC-0727,src/lib/ai-prompts/crew-wellness-ai-prompt.ts,C,moderado,REMOVER
+DC-0728,src/lib/ai-prompts/fleet-intelligence-ai-prompt.ts,C,moderado,REMOVER
+DC-0729,src/lib/ai-prompts/maintenance-prediction-ai-prompt.ts,C,moderado,REMOVER
+DC-0730,src/lib/ai-prompts/recruitment-ai-prompt.ts,C,moderado,REMOVER
+DC-0731,src/lib/ai/ai-logger.ts,C,moderado,INVESTIGAR
+DC-0732,src/lib/ai/anomaly-detection.ts,C,moderado,INVESTIGAR
+DC-0733,src/lib/ai/circuit-breaker.ts,C,moderado,REMOVER
+DC-0734,src/lib/ai/compliance-checker.ts,C,moderado,INVESTIGAR
+DC-0735,src/lib/ai/contextMemory.ts,C,moderado,REMOVER
+DC-0736,src/lib/ai/continuous-improvement.ts,C,moderado,REMOVER
+DC-0737,src/lib/ai/copilot-cache.ts,C,moderado,REMOVER
+DC-0738,src/lib/ai/copilot-client.ts,C,moderado,REMOVER
+DC-0739,src/lib/ai/copilot/index.ts,C,moderado,INVESTIGAR
+DC-0740,src/lib/ai/cost-tracker.ts,C,moderado,REMOVER
+DC-0741,src/lib/ai/crew-wellness.ts,C,moderado,INVESTIGAR
+DC-0742,src/lib/ai/diagnostic-assistant.ts,C,moderado,INVESTIGAR
+DC-0743,src/lib/ai/embedded-llm.ts,C,moderado,REMOVER
+DC-0744,src/lib/ai/embedding/seedJobsForTraining.ts,C,moderado,REMOVER
+DC-0745,src/lib/ai/forecast-engine.ts,C,moderado,REMOVER
+DC-0746,src/lib/ai/icp-compliance.ts,C,moderado,REMOVER
+DC-0747,src/lib/ai/incident-response-core.ts,C,moderado,REMOVER
+DC-0748,src/lib/ai/index.ts,C,moderado,INVESTIGAR
+DC-0749,src/lib/ai/journey-orchestrator.ts,C,moderado,REMOVER
+DC-0750,src/lib/ai/llmChainEngine.ts,C,moderado,REMOVER
+DC-0751,src/lib/ai/maritime-prompts.ts,C,moderado,REMOVER
+DC-0752,src/lib/ai/mini-wiki.ts,C,moderado,INVESTIGAR
+DC-0753,src/lib/ai/model-registry.ts,C,moderado,REMOVER
+DC-0754,src/lib/ai/nautilus-command.ts,C,moderado,INVESTIGAR
+DC-0755,src/lib/ai/nautilus-intelligence.ts,C,moderado,REMOVER
+DC-0756,src/lib/ai/nautilusLLM.ts,C,moderado,INVESTIGAR
+DC-0757,src/lib/ai/openai-client.ts,C,moderado,REMOVER
+DC-0758,src/lib/ai/openai/createEmbedding.ts,C,moderado,REMOVER
+DC-0759,src/lib/ai/operational-efficiency.ts,C,moderado,INVESTIGAR
+DC-0760,src/lib/ai/predictive-engine.ts,C,moderado,INVESTIGAR
+DC-0761,src/lib/ai/rag-engine.ts,C,moderado,REMOVER
+DC-0762,src/lib/ai/rag-maritime-knowledge.ts,C,moderado,REMOVER
+DC-0763,src/lib/ai/rate-limiter.ts,C,moderado,INVESTIGAR
+DC-0764,src/lib/ai/reporter.ts,C,moderado,REMOVER
+DC-0765,src/lib/ai/response-cache.ts,C,moderado,REMOVER
+DC-0766,src/lib/ai/route-optimizer.ts,C,moderado,INVESTIGAR
+DC-0767,src/lib/ai/scenario-simulator.ts,C,moderado,REMOVER
+DC-0768,src/lib/ai/self-adjusting-system.ts,C,moderado,INVESTIGAR
+DC-0769,src/lib/ai/session-memory-service.ts,C,moderado,REMOVER
+DC-0770,src/lib/ai/sevi-learning.ts,C,moderado,REMOVER
+DC-0771,src/lib/ai/smart-assistant.ts,C,moderado,INVESTIGAR
+DC-0772,src/lib/analytics/analytics-client.ts,B,baixo,INVESTIGAR
+DC-0773,src/lib/analytics/index.ts,B,baixo,INVESTIGAR
+DC-0774,src/lib/analytics/kpis.ts,B,baixo,INVESTIGAR
+DC-0775,src/lib/analytics/workflowAIMetrics.ts,B,baixo,REMOVER
+DC-0776,src/lib/api/nauti-one-sdk.ts,B,baixo,INVESTIGAR
+DC-0777,src/lib/cache/cache-manager.ts,B,baixo,REMOVER
+DC-0778,src/lib/calendar/calendar-sync.ts,B,baixo,INVESTIGAR
+DC-0779,src/lib/collaboration/index.ts,B,baixo,INVESTIGAR
+DC-0780,src/lib/compliance/ai-compliance-engine.ts,B,baixo,REMOVER
+DC-0781,src/lib/compliance/realtime-compliance.ts,B,baixo,REMOVER
+DC-0782,src/lib/env-config.ts,B,baixo,REMOVER
+DC-0783,src/lib/error-tracker.ts,B,baixo,INVESTIGAR
+DC-0784,src/lib/events/event-catalog.ts,B,baixo,REMOVER
+DC-0785,src/lib/feature-flags/default-flags.ts,B,baixo,REMOVER
+DC-0786,src/lib/feature-flags/hooks.ts,B,baixo,INVESTIGAR
+DC-0787,src/lib/feature-flags/index.ts,B,baixo,INVESTIGAR
+DC-0788,src/lib/feature-flags/manager.ts,B,baixo,INVESTIGAR
+DC-0789,src/lib/feature-flags/types.ts,B,baixo,INVESTIGAR
+DC-0790,src/lib/i18n.ts,B,baixo,INVESTIGAR
+DC-0791,src/lib/i18n/config.ts,B,baixo,INVESTIGAR
+DC-0792,src/lib/i18n/index.ts,B,baixo,INVESTIGAR
+DC-0793,src/lib/i18n/multilingual.ts,B,baixo,REMOVER
+DC-0794,src/lib/images/cdn-config.ts,B,baixo,REMOVER
+DC-0795,src/lib/images/image-optimizer.ts,B,baixo,INVESTIGAR
+DC-0796,src/lib/integration/index.ts,B,baixo,INVESTIGAR
+DC-0797,src/lib/integrations/enterprise-erp.ts,B,baixo,REMOVER
+DC-0798,src/lib/integrations/webhook-manager.ts,B,baixo,REMOVER
+DC-0799,src/lib/llm/hybrid-engine.ts,B,baixo,INVESTIGAR
+DC-0800,src/lib/llm/index.ts,B,baixo,INVESTIGAR
+DC-0801,src/lib/llm/ismAssistant.ts,B,baixo,INVESTIGAR
+DC-0802,src/lib/llm/local-fallback.ts,B,baixo,REMOVER
+DC-0803,src/lib/logger/index.ts,B,baixo,INVESTIGAR
+DC-0804,src/lib/maritime/offline-sync.ts,B,baixo,INVESTIGAR
+DC-0805,src/lib/mobile/capacitor-build-guide.ts,B,baixo,REMOVER
+DC-0806,src/lib/mobile/capacitor-native-features.ts,B,baixo,REMOVER
+DC-0807,src/lib/mobile/capacitor-service.ts,B,baixo,REMOVER
+DC-0808,src/lib/mobile/capacitor-utils.ts,B,baixo,REMOVER
+DC-0809,src/lib/mobile/deep-linking.ts,B,baixo,REMOVER
+DC-0810,src/lib/mobile/firebase-push.ts,B,baixo,REMOVER
+DC-0811,src/lib/mobile/geolocation-service.ts,B,baixo,REMOVER
+DC-0812,src/lib/mobile/mobile-sync-manager.ts,B,baixo,REMOVER
+DC-0813,src/lib/mobile/nfc-service.ts,B,baixo,REMOVER
+DC-0814,src/lib/mobile/push-notifications.ts,B,baixo,INVESTIGAR
+DC-0815,src/lib/monitoring/MetricsDaemon.ts,B,baixo,REMOVER
+DC-0816,src/lib/monitoring/SystemWatchdog.ts,B,baixo,INVESTIGAR
+DC-0817,src/lib/monitoring/apm.ts,B,baixo,INVESTIGAR
+DC-0818,src/lib/monitoring/button-error-tracker.ts,B,baixo,INVESTIGAR
+DC-0819,src/lib/monitoring/error-tracker.ts,B,baixo,INVESTIGAR
+DC-0820,src/lib/monitoring/index.ts,B,baixo,INVESTIGAR
+DC-0821,src/lib/monitoring/performance-monitor.ts,B,baixo,INVESTIGAR
+DC-0822,src/lib/monitoring/user-analytics.ts,B,baixo,REMOVER
+DC-0823,src/lib/notifications/alertWebhooks.ts,B,baixo,REMOVER
+DC-0824,src/lib/notifications/bunker-savings-notification-service.ts,B,baixo,REMOVER
+DC-0825,src/lib/notifications/email-templates.ts,B,baixo,REMOVER
+DC-0826,src/lib/notifications/index.ts,B,baixo,INVESTIGAR
+DC-0827,src/lib/notifications/push-notification-service.ts,B,baixo,REMOVER
+DC-0828,src/lib/notifications/weather-alert-service.ts,B,baixo,REMOVER
+DC-0829,src/lib/ocr/pdfToISMChecklist.ts,B,baixo,REMOVER
+DC-0830,src/lib/offline/OfflineManager.ts,B,baixo,REMOVER
+DC-0831,src/lib/offline/audit-protocol.ts,B,baixo,REMOVER
+DC-0832,src/lib/offline/chunked-sync.ts,B,baixo,REMOVER
+DC-0833,src/lib/offline/circuit-breaker.ts,B,baixo,INVESTIGAR
+DC-0834,src/lib/offline/conflict-resolution.ts,B,baixo,INVESTIGAR
+DC-0835,src/lib/offline/connection-resilience.ts,B,baixo,INVESTIGAR
+DC-0836,src/lib/offline/data-integrity.ts,B,baixo,INVESTIGAR
+DC-0837,src/lib/offline/index.ts,B,baixo,INVESTIGAR
+DC-0838,src/lib/offline/indexeddb-sync.ts,B,baixo,INVESTIGAR
+DC-0839,src/lib/offline/local-permissions.ts,B,baixo,REMOVER
+DC-0840,src/lib/offline/optimizations.ts,B,baixo,INVESTIGAR
+DC-0841,src/lib/offline/payload-compression.ts,B,baixo,INVESTIGAR
+DC-0842,src/lib/offline/request-batcher.ts,B,baixo,INVESTIGAR
+DC-0843,src/lib/offline/request-queue.ts,B,baixo,INVESTIGAR
+DC-0844,src/lib/offline/smart-sync.ts,B,baixo,INVESTIGAR
+DC-0845,src/lib/offline/storage-quota.ts,B,baixo,INVESTIGAR
+DC-0846,src/lib/offline/sync-engine.ts,B,baixo,REMOVER
+DC-0847,src/lib/offline/sync-manager.ts,B,baixo,INVESTIGAR
+DC-0848,src/lib/optimization/energy-optimizer.ts,B,baixo,REMOVER
+DC-0849,src/lib/optimization/monte-carlo-simulator.ts,B,baixo,REMOVER
+DC-0850,src/lib/optimization/quantum-router.ts,B,baixo,REMOVER
+DC-0851,src/lib/pdf/generateOrderPDF.ts,B,baixo,REMOVER
+DC-0852,src/lib/pdf/performance-report.ts,B,baixo,REMOVER
+DC-0853,src/lib/pdf/preOvidPdfGenerator.ts,B,baixo,REMOVER
+DC-0854,src/lib/pdf/premium-report-template.ts,B,baixo,INVESTIGAR
+DC-0855,src/lib/performance/bundle-optimizer.ts,B,baixo,REMOVER
+DC-0856,src/lib/performance/cpu-benchmark.ts,B,baixo,REMOVER
+DC-0857,src/lib/performance/image-optimizer.ts,B,baixo,INVESTIGAR
+DC-0858,src/lib/performance/memory-monitor.ts,B,baixo,REMOVER
+DC-0859,src/lib/performance/resource-hints.ts,B,baixo,REMOVER
+DC-0860,src/lib/query-client-config.ts,B,baixo,REMOVER
+DC-0861,src/lib/rbac.ts,B,baixo,REMOVER
+DC-0862,src/lib/reports/executive-pdf-generator.ts,B,baixo,REMOVER
+DC-0863,src/lib/reports/pdf-generator.ts,B,baixo,INVESTIGAR
+DC-0864,src/lib/resilience/circuit-breaker.ts,B,baixo,REMOVER
+DC-0865,src/lib/resilience/resilient-fetch.ts,B,baixo,REMOVER
+DC-0866,src/lib/roles.ts,B,baixo,INVESTIGAR
+DC-0867,src/lib/routing/route-export.ts,B,baixo,REMOVER
+DC-0868,src/lib/routing/weather-routing.ts,B,baixo,INVESTIGAR
+DC-0869,src/lib/security.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0870,src/lib/security/csrf-protection.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0871,src/lib/security/fail2ban.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0872,src/lib/security/input-validation.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0873,src/lib/security/input-validator.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0874,src/lib/security/iso27001-controls.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0875,src/lib/security/local-crypto.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0876,src/lib/security/rls-validator.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0877,src/lib/security/security-audit-service.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0878,src/lib/security/soc2-controls.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0879,src/lib/security/webhook-signatures.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0880,src/lib/status-utils.ts,B,baixo,INVESTIGAR
+DC-0881,src/lib/storage/index.ts,B,baixo,INVESTIGAR
+DC-0882,src/lib/storage/opfs-manager.ts,B,baixo,INVESTIGAR
+DC-0883,src/lib/supabase/client.ts,B,baixo,INVESTIGAR
+DC-0884,src/lib/supabase/dynamic-tables.ts,B,baixo,INVESTIGAR
+DC-0885,src/lib/supabase/safe-query-builder.ts,B,baixo,REMOVER
+DC-0886,src/lib/supabase/server.ts,B,baixo,INVESTIGAR
+DC-0887,src/lib/sync/delta-sync-service.ts,B,baixo,REMOVER
+DC-0888,src/lib/telemetry.ts,B,baixo,INVESTIGAR
+DC-0889,src/lib/telemetry/index.ts,B,baixo,INVESTIGAR
+DC-0890,src/lib/telemetry/otel-config.ts,B,baixo,REMOVER
+DC-0891,src/lib/telemetry/performance-monitor.ts,B,baixo,INVESTIGAR
+DC-0892,src/lib/theme/nautilus-theme.ts,B,baixo,REMOVER
+DC-0893,src/lib/theme/theme-utils.ts,B,baixo,REMOVER
+DC-0894,src/lib/theme/tokens.ts,B,baixo,INVESTIGAR
+DC-0895,src/lib/ui/semantic-colors.ts,B,baixo,REMOVER
+DC-0896,src/lib/uploads/resumable-upload-service.ts,B,baixo,REMOVER
+DC-0897,src/lib/utils/accessibility.ts,B,baixo,INVESTIGAR
+DC-0898,src/lib/utils/error-handling.ts,B,baixo,REMOVER
+DC-0899,src/lib/utils/index.ts,B,baixo,INVESTIGAR
+DC-0900,src/lib/utils/logger-enhanced.ts,B,baixo,INVESTIGAR
+DC-0901,src/lib/utils/module-actions.ts,B,baixo,INVESTIGAR
+DC-0902,src/lib/utils/modulePromptGenerator.ts,B,baixo,REMOVER
+DC-0903,src/lib/utils/pdf-exporter.ts,B,baixo,REMOVER
+DC-0904,src/lib/utils/perf.ts,B,baixo,INVESTIGAR
+DC-0905,src/lib/utils/status-colors.ts,B,baixo,REMOVER
+DC-0906,src/lib/validation/auto-validator.ts,B,baixo,REMOVER
+DC-0907,src/lib/validation/conformity-validator.ts,B,baixo,INVESTIGAR
+DC-0908,src/lib/validation/form-validation.ts,B,baixo,INVESTIGAR
+DC-0909,src/lib/validation/index.ts,B,baixo,INVESTIGAR
+DC-0910,src/lib/validation/production-readiness.ts,B,baixo,REMOVER
+DC-0911,src/lib/validation/rls-tester.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0912,src/lib/vesselContext.tsx,B,baixo,REMOVER
+DC-0913,src/lib/workflows/exampleIntegration.ts,B,baixo,REMOVER
+DC-0914,src/lib/workflows/seedSuggestions.ts,B,baixo,REMOVER
+DC-0915,src/lib/workflows/suggestionTemplates.ts,B,baixo,REMOVER
+DC-0916,src/middleware/security.middleware.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-0917,src/mobile/ai/index.ts,B,baixo,INVESTIGAR
+DC-0918,src/mobile/ai/intentParser.ts,B,baixo,INVESTIGAR
+DC-0919,src/mobile/ai/localMemory.ts,B,baixo,INVESTIGAR
+DC-0920,src/mobile/ai/offline-ai-processor.ts,B,baixo,REMOVER
+DC-0921,src/mobile/components/MissionDashboard.tsx,B,baixo,INVESTIGAR
+DC-0922,src/mobile/components/MobileLayout.tsx,B,baixo,INVESTIGAR
+DC-0923,src/mobile/components/NetworkAwareImage.tsx,B,baixo,INVESTIGAR
+DC-0924,src/mobile/components/OfflineChecklist.tsx,B,baixo,INVESTIGAR
+DC-0925,src/mobile/components/OfflineIndicator.tsx,B,baixo,INVESTIGAR
+DC-0926,src/mobile/components/VirtualizedList.tsx,B,baixo,INVESTIGAR
+DC-0927,src/mobile/components/VoiceInterface.tsx,B,baixo,INVESTIGAR
+DC-0928,src/mobile/hooks/useMobileOptimization.ts,B,baixo,INVESTIGAR
+DC-0929,src/mobile/hooks/useNetworkAware.ts,B,baixo,INVESTIGAR
+DC-0930,src/mobile/hooks/usePushNotifications.ts,B,baixo,INVESTIGAR
+DC-0931,src/mobile/hooks/useSyncManager.ts,B,baixo,INVESTIGAR
+DC-0932,src/mobile/index.ts,B,baixo,INVESTIGAR
+DC-0933,src/mobile/providers/OfflineDataProvider.tsx,B,baixo,INVESTIGAR
+DC-0934,src/mobile/screens/MobileHome.tsx,B,baixo,INVESTIGAR
+DC-0935,src/mobile/screens/MobileLogs.tsx,B,baixo,INVESTIGAR
+DC-0936,src/mobile/screens/MobileMissions.tsx,B,baixo,INVESTIGAR
+DC-0937,src/mobile/screens/index.ts,B,baixo,INVESTIGAR
+DC-0938,src/mobile/services/SyncEngine.ts,B,baixo,INVESTIGAR
+DC-0939,src/mobile/services/background-sync.ts,B,baixo,INVESTIGAR
+DC-0940,src/mobile/services/biometric-auth.ts,B,baixo,INVESTIGAR
+DC-0941,src/mobile/services/compression-service.ts,B,baixo,REMOVER
+DC-0942,src/mobile/services/data-compression.ts,B,baixo,INVESTIGAR
+DC-0943,src/mobile/services/delta-sync.ts,B,baixo,REMOVER
+DC-0944,src/mobile/services/mission-recovery-engine.ts,B,baixo,REMOVER
+DC-0945,src/mobile/services/offline-storage.ts,B,baixo,INVESTIGAR
+DC-0946,src/modules/admin/experimental/validation/ExperimentalModulesValidation.tsx,B,baixo,REMOVER
+DC-0947,src/modules/ai/coordination/validation/CoordinationAIValidation.tsx,B,baixo,REMOVER
+DC-0948,src/modules/analytics/AnalyticsCore.tsx,B,baixo,REMOVER
+DC-0949,src/modules/analytics/AnalyticsCoreProfessional.tsx,B,baixo,INVESTIGAR
+DC-0950,src/modules/analytics/components/AnalyticsDashboard.tsx,B,baixo,REMOVER
+DC-0951,src/modules/analytics/components/AnalyticsQueryBuilder.tsx,B,baixo,REMOVER
+DC-0952,src/modules/analytics/hooks/useRealtimeAnalytics.ts,B,baixo,REMOVER
+DC-0953,src/modules/analytics/index.tsx,B,baixo,INVESTIGAR
+DC-0954,src/modules/analytics/services/ai-insights.ts,B,baixo,INVESTIGAR
+DC-0955,src/modules/analytics/services/analytics-dashboard-service.ts,B,baixo,REMOVER
+DC-0956,src/modules/analytics/services/data-collector.ts,B,baixo,REMOVER
+DC-0957,src/modules/analytics/services/event-tracking.ts,B,baixo,REMOVER
+DC-0958,src/modules/analytics/services/export-service.ts,B,baixo,REMOVER
+DC-0959,src/modules/analytics/types.ts,B,baixo,INVESTIGAR
+DC-0960,src/modules/analytics/validation/AnalyticsCoreValidation.tsx,B,baixo,REMOVER
+DC-0961,src/modules/compliance-hub/ComplianceHubPremium.tsx,B,baixo,INVESTIGAR
+DC-0962,src/modules/compliance-hub/components/AuditSchedulePanel.tsx,B,baixo,REMOVER
+DC-0963,src/modules/compliance-hub/components/AuditWorkflow.tsx,B,baixo,REMOVER
+DC-0964,src/modules/compliance-hub/components/ComplianceCommandDashboard.tsx,B,baixo,REMOVER
+DC-0965,src/modules/compliance-hub/components/EnhancedComplianceCenter.tsx,B,baixo,REMOVER
+DC-0966,src/modules/compliance-hub/components/InspectionReadinessPanel.tsx,B,baixo,REMOVER
+DC-0967,src/modules/compliance-hub/components/InspectionScheduler.tsx,B,baixo,REMOVER
+DC-0968,src/modules/compliance-hub/index.tsx,B,baixo,INVESTIGAR
+DC-0969,src/modules/compliance/audit-center/ai-evaluator.ts,B,baixo,INVESTIGAR
+DC-0970,src/modules/compliance/audit-center/checklist.ts,B,baixo,INVESTIGAR
+DC-0971,src/modules/compliance/audit-center/config.ts,B,baixo,INVESTIGAR
+DC-0972,src/modules/compliance/audit-center/index.tsx,B,baixo,INVESTIGAR
+DC-0973,src/modules/compliance/audit-center/types.ts,B,baixo,INVESTIGAR
+DC-0974,src/modules/compliance/audit-center/uploads.ts,B,baixo,INVESTIGAR
+DC-0975,src/modules/compliance/compliance-checklist/index.tsx,B,baixo,REMOVER
+DC-0976,src/modules/compliance/compliance-hub/index.tsx,B,baixo,INVESTIGAR
+DC-0977,src/modules/compliance/compliance-reports/components/ScheduledReports.tsx,B,baixo,REMOVER
+DC-0978,src/modules/compliance/compliance-reports/index.tsx,B,baixo,REMOVER
+DC-0979,src/modules/compliance/hooks/useAICompliance.ts,B,baixo,REMOVER
+DC-0980,src/modules/compliance/hooks/useComplianceData.ts,B,baixo,INVESTIGAR
+DC-0981,src/modules/compliance/index.tsx,B,baixo,INVESTIGAR
+DC-0982,src/modules/compliance/ism-audit/checklist.ts,B,baixo,INVESTIGAR
+DC-0983,src/modules/compliance/ism-audit/export-service.ts,B,baixo,REMOVER
+DC-0984,src/modules/compliance/ism-audit/llm-integration.ts,B,baixo,REMOVER
+DC-0985,src/modules/compliance/ism-audit/types.ts,B,baixo,INVESTIGAR
+DC-0986,src/modules/compliance/mlc-inspection/MLCInspectionDashboard.tsx,B,baixo,INVESTIGAR
+DC-0987,src/modules/compliance/mlc-inspection/components/ChecklistInterface.tsx,B,baixo,INVESTIGAR
+DC-0988,src/modules/compliance/mlc-inspection/components/CreateInspectionDialog.tsx,B,baixo,INVESTIGAR
+DC-0989,src/modules/compliance/mlc-inspection/components/InspectionsList.tsx,B,baixo,INVESTIGAR
+DC-0990,src/modules/compliance/mlc-inspection/components/InspectorChatbot.tsx,B,baixo,INVESTIGAR
+DC-0991,src/modules/compliance/mlc-inspection/index.ts,B,baixo,INVESTIGAR
+DC-0992,src/modules/compliance/pages/ComplianceCenter.tsx,B,baixo,REMOVER
+DC-0993,src/modules/compliance/pages/ComplianceDashboard.tsx,B,baixo,REMOVER
+DC-0994,src/modules/compliance/pages/ComplianceDenuncias.tsx,B,baixo,REMOVER
+DC-0995,src/modules/compliance/pages/ComplianceEvidencias.tsx,B,baixo,REMOVER
+DC-0996,src/modules/compliance/pages/ComplianceIARecommendations.tsx,B,baixo,REMOVER
+DC-0997,src/modules/compliance/pages/ComplianceRegulamentos.tsx,B,baixo,REMOVER
+DC-0998,src/modules/compliance/pages/ComplianceRelatorios.tsx,B,baixo,REMOVER
+DC-0999,src/modules/compliance/pages/ComplianceRiscos.tsx,B,baixo,REMOVER
+DC-1000,src/modules/compliance/pages/ComplianceTerceiros.tsx,B,baixo,REMOVER
+DC-1001,src/modules/compliance/pages/ComplianceWorkflows.tsx,B,baixo,REMOVER
+DC-1002,src/modules/compliance/pre-psc/index.ts,B,baixo,INVESTIGAR
+DC-1003,src/modules/compliance/reports/index.tsx,B,baixo,INVESTIGAR
+DC-1004,src/modules/compliance/sgso/SGSOSystem.tsx,B,baixo,INVESTIGAR
+DC-1005,src/modules/compliance/sgso/components/ActionsList.tsx,B,baixo,INVESTIGAR
+DC-1006,src/modules/compliance/sgso/components/CreatePlanDialog.tsx,B,baixo,INVESTIGAR
+DC-1007,src/modules/compliance/sgso/components/PlansList.tsx,B,baixo,INVESTIGAR
+DC-1008,src/modules/compliance/sgso/components/SGSOAuditTrail.tsx,B,baixo,INVESTIGAR
+DC-1009,src/modules/compliance/sgso/components/SGSOEvidenceManager.tsx,B,baixo,INVESTIGAR
+DC-1010,src/modules/compliance/sgso/components/SGSOKnowledgeBase.tsx,B,baixo,INVESTIGAR
+DC-1011,src/modules/compliance/sgso/components/SGSOMaturityCurve.tsx,B,baixo,INVESTIGAR
+DC-1012,src/modules/compliance/sgso/components/VersionHistory.tsx,B,baixo,INVESTIGAR
+DC-1013,src/modules/compliance/sgso/index.tsx,B,baixo,INVESTIGAR
+DC-1014,src/modules/compliance/sgso/services/generateSgsoReportPDF.ts,B,baixo,INVESTIGAR
+DC-1015,src/modules/compliance/types/index.ts,B,baixo,INVESTIGAR
+DC-1016,src/modules/control/control-hub/ControlHubPanel.tsx,B,baixo,REMOVER
+DC-1017,src/modules/control/control-hub/hub_ui.tsx,B,baixo,REMOVER
+DC-1018,src/modules/crew-management/components/AddCrewDialog.tsx,B,baixo,INVESTIGAR
+DC-1019,src/modules/crew-management/components/CertificationsPanel.tsx,B,baixo,INVESTIGAR
+DC-1020,src/modules/crew-management/components/CrewAICopilot.tsx,B,baixo,INVESTIGAR
+DC-1021,src/modules/crew-management/components/CrewList.tsx,B,baixo,INVESTIGAR
+DC-1022,src/modules/crew-management/components/CrewMetrics.tsx,B,baixo,INVESTIGAR
+DC-1023,src/modules/crew-management/components/InsightsPanel.tsx,B,baixo,INVESTIGAR
+DC-1024,src/modules/crew-management/index.tsx,B,baixo,INVESTIGAR
+DC-1025,src/modules/domain-index.ts,B,baixo,INVESTIGAR
+DC-1026,src/modules/esg-emissions/components/ComplianceManagement.tsx,B,baixo,INVESTIGAR
+DC-1027,src/modules/esg-emissions/components/EmissionsDashboard.tsx,B,baixo,INVESTIGAR
+DC-1028,src/modules/esg-emissions/components/EmissionsRegistry.tsx,B,baixo,INVESTIGAR
+DC-1029,src/modules/esg-emissions/index.tsx,B,baixo,INVESTIGAR
+DC-1030,src/modules/esg-emissions/services/esg-service.ts,B,baixo,REMOVER
+DC-1031,src/modules/esg-emissions/types/esg-types.ts,B,baixo,REMOVER
+DC-1032,src/modules/finance/FinanceHub.tsx,B,baixo,INVESTIGAR
+DC-1033,src/modules/finance/FinancePremium.tsx,B,baixo,INVESTIGAR
+DC-1034,src/modules/finance/components/AddTransactionDialog.tsx,B,baixo,REMOVER
+DC-1035,src/modules/finance/components/BudgetOverview.tsx,B,baixo,REMOVER
+DC-1036,src/modules/finance/components/ContractsManager.tsx,B,baixo,REMOVER
+DC-1037,src/modules/finance/components/EnhancedFinanceCenter.tsx,B,baixo,INVESTIGAR
+DC-1038,src/modules/finance/components/ExpenseChart.tsx,B,baixo,REMOVER
+DC-1039,src/modules/finance/components/FinanceAIPanel.tsx,B,baixo,REMOVER
+DC-1040,src/modules/finance/components/FinanceHubEnhanced.tsx,B,baixo,REMOVER
+DC-1041,src/modules/finance/components/FinancialDashboard.tsx,B,baixo,INVESTIGAR
+DC-1042,src/modules/finance/components/InvoiceManager.tsx,B,baixo,REMOVER
+DC-1043,src/modules/finance/components/TransactionList.tsx,B,baixo,REMOVER
+DC-1044,src/modules/finance/components/TransactionsManager.tsx,B,baixo,REMOVER
+DC-1045,src/modules/finance/hooks/useFinanceData.ts,B,baixo,REMOVER
+DC-1046,src/modules/finance/index.tsx,B,baixo,INVESTIGAR
+DC-1047,src/modules/fleet-operations/index.tsx,B,baixo,INVESTIGAR
+DC-1048,src/modules/fleet/components/FleetAICopilot.tsx,B,baixo,INVESTIGAR
+DC-1049,src/modules/fleet/components/FleetMetrics.tsx,B,baixo,INVESTIGAR
+DC-1050,src/modules/fleet/components/MaintenancePanel.tsx,B,baixo,INVESTIGAR
+DC-1051,src/modules/fleet/components/VesselGrid.tsx,B,baixo,INVESTIGAR
+DC-1052,src/modules/fleet/index.tsx,B,baixo,INVESTIGAR
+DC-1053,src/modules/index.ts,B,baixo,INVESTIGAR
+DC-1054,src/modules/integration-validator.ts,B,baixo,INVESTIGAR
+DC-1055,src/modules/loader.ts,B,baixo,INVESTIGAR
+DC-1056,src/modules/maintenance-planner/MaintenancePlannerEnhanced.tsx,B,baixo,REMOVER
+DC-1057,src/modules/maintenance-planner/MaintenancePlannerPremium.tsx,B,baixo,INVESTIGAR
+DC-1058,src/modules/maintenance-planner/components/EnhancedMaintenanceCenter.tsx,B,baixo,REMOVER
+DC-1059,src/modules/maintenance-planner/components/MMICopilot.tsx,B,baixo,REMOVER
+DC-1060,src/modules/maintenance-planner/components/MMIIntegration.tsx,B,baixo,REMOVER
+DC-1061,src/modules/maintenance-planner/components/MaintenanceDashboard.tsx,B,baixo,INVESTIGAR
+DC-1062,src/modules/maintenance-planner/components/PredictiveMaintenanceAI.tsx,B,baixo,INVESTIGAR
+DC-1063,src/modules/maintenance-planner/components/PredictiveMaintenancePanel.tsx,B,baixo,INVESTIGAR
+DC-1064,src/modules/maintenance-planner/components/SmartMaintenancePlanner.tsx,B,baixo,REMOVER
+DC-1065,src/modules/maintenance-planner/components/SmartMaintenanceScheduler.tsx,B,baixo,REMOVER
+DC-1066,src/modules/maintenance-planner/hooks/useMaintenanceData.ts,B,baixo,REMOVER
+DC-1067,src/modules/maintenance-planner/index.ts,B,baixo,INVESTIGAR
+DC-1068,src/modules/maintenance-planner/index.tsx,B,baixo,INVESTIGAR
+DC-1069,src/modules/medical-infirmary/components/ConsultationWizard.tsx,B,baixo,INVESTIGAR
+DC-1070,src/modules/medical-infirmary/components/CrewHealthTab.tsx,B,baixo,INVESTIGAR
+DC-1071,src/modules/medical-infirmary/components/DispensationHistoryDialog.tsx,B,baixo,REMOVER
+DC-1072,src/modules/medical-infirmary/components/EmergencyProtocolsPanel.tsx,B,baixo,REMOVER
+DC-1073,src/modules/medical-infirmary/components/InfirmaryDashboard.tsx,B,baixo,REMOVER
+DC-1074,src/modules/medical-infirmary/components/MedicalConsultationsTab.tsx,B,baixo,INVESTIGAR
+DC-1075,src/modules/medical-infirmary/components/MedicationDispensationDialog.tsx,B,baixo,REMOVER
+DC-1076,src/modules/medical-infirmary/components/MedicationInventory.tsx,B,baixo,REMOVER
+DC-1077,src/modules/medical-infirmary/components/PharmacyManagementPanel.tsx,B,baixo,REMOVER
+DC-1078,src/modules/medical-infirmary/components/RecordsTab.tsx,B,baixo,INVESTIGAR
+DC-1079,src/modules/medical-infirmary/components/ReportsTab.tsx,B,baixo,INVESTIGAR
+DC-1080,src/modules/medical-infirmary/components/RestockDialog.tsx,B,baixo,REMOVER
+DC-1081,src/modules/medical-infirmary/components/SuppliesTab.tsx,B,baixo,INVESTIGAR
+DC-1082,src/modules/medical-infirmary/components/TelemedicinePanel.tsx,B,baixo,REMOVER
+DC-1083,src/modules/medical-infirmary/hooks/useMedicalAI.ts,B,baixo,INVESTIGAR
+DC-1084,src/modules/medical-infirmary/hooks/useMedicalConsultations.ts,B,baixo,INVESTIGAR
+DC-1085,src/modules/medical-infirmary/hooks/useMedicalData.ts,B,baixo,INVESTIGAR
+DC-1086,src/modules/medical-infirmary/hooks/useMedicalRecords.ts,B,baixo,REMOVER
+DC-1087,src/modules/medical-infirmary/hooks/useMedicationDispensation.ts,B,baixo,REMOVER
+DC-1088,src/modules/medical-infirmary/index.tsx,B,baixo,INVESTIGAR
+DC-1089,src/modules/medical-infirmary/types.ts,B,baixo,INVESTIGAR
+DC-1090,src/modules/nauti-academy/components/AcademyDashboard.tsx,B,baixo,INVESTIGAR
+DC-1091,src/modules/nauti-academy/index.tsx,B,baixo,INVESTIGAR
+DC-1092,src/modules/nauti-ai-hub/AIControlTowerPremium.tsx,B,baixo,REMOVER
+DC-1093,src/modules/nauti-ai-hub/components/EnhancedAIControlTower.tsx,B,baixo,REMOVER
+DC-1094,src/modules/nauti-ai-hub/index.tsx,B,baixo,INVESTIGAR
+DC-1095,src/modules/nauti-assistant/index.tsx,B,baixo,INVESTIGAR
+DC-1096,src/modules/nauti-automation/index.tsx,B,baixo,INVESTIGAR
+DC-1097,src/modules/nauti-documents/NautiDocumentsPremium.tsx,B,baixo,REMOVER
+DC-1098,src/modules/nauti-documents/index.tsx,B,baixo,INVESTIGAR
+DC-1099,src/modules/nauti-maintenance/index.tsx,B,baixo,INVESTIGAR
+DC-1100,src/modules/nauti-people/NautiPeoplePremium.tsx,B,baixo,REMOVER
+DC-1101,src/modules/nauti-people/NautilusPeopleDashboard.tsx,B,baixo,REMOVER
+DC-1102,src/modules/nauti-people/components/CareerDevelopment.tsx,B,baixo,INVESTIGAR
+DC-1103,src/modules/nauti-people/components/ClimateEngagement.tsx,B,baixo,INVESTIGAR
+DC-1104,src/modules/nauti-people/components/CollaboratorRegistry.tsx,B,baixo,INVESTIGAR
+DC-1105,src/modules/nauti-people/components/EnhancedPeopleHub.tsx,B,baixo,REMOVER
+DC-1106,src/modules/nauti-people/components/HRChatbot.tsx,B,baixo,INVESTIGAR
+DC-1107,src/modules/nauti-people/components/OnboardingFlow.tsx,B,baixo,INVESTIGAR
+DC-1108,src/modules/nauti-people/components/PeopleAnalytics.tsx,B,baixo,INVESTIGAR
+DC-1109,src/modules/nauti-people/components/PeopleDashboard.tsx,B,baixo,INVESTIGAR
+DC-1110,src/modules/nauti-people/components/PerformanceCenter.tsx,B,baixo,INVESTIGAR
+DC-1111,src/modules/nauti-people/components/RecruitmentPipeline.tsx,B,baixo,INVESTIGAR
+DC-1112,src/modules/nauti-people/components/TimeAttendance.tsx,B,baixo,INVESTIGAR
+DC-1113,src/modules/nauti-people/data/mockData.ts,B,baixo,REMOVER
+DC-1114,src/modules/nauti-people/hooks/useEmployeesDB.ts,B,baixo,REMOVER
+DC-1115,src/modules/nauti-people/hooks/useNautilusPeopleAI.ts,B,baixo,INVESTIGAR
+DC-1116,src/modules/nauti-people/hooks/useNautilusPeopleData.ts,B,baixo,INVESTIGAR
+DC-1117,src/modules/nauti-people/hooks/usePeopleData.ts,B,baixo,REMOVER
+DC-1118,src/modules/nauti-people/index.tsx,B,baixo,INVESTIGAR
+DC-1119,src/modules/nauti-people/types/index.ts,B,baixo,INVESTIGAR
+DC-1120,src/modules/operations/OperationsPremium.tsx,B,baixo,INVESTIGAR
+DC-1121,src/modules/operations/components/EnhancedOperationsCenter.tsx,B,baixo,REMOVER
+DC-1122,src/modules/operations/crew-rotation/index.tsx,B,baixo,INVESTIGAR
+DC-1123,src/modules/operations/crew-wellbeing/components/AIInsights.tsx,B,baixo,INVESTIGAR
+DC-1124,src/modules/operations/crew-wellbeing/components/HealthCheckIn.tsx,B,baixo,REMOVER
+DC-1125,src/modules/operations/crew-wellbeing/components/HealthCheckInForm.tsx,B,baixo,REMOVER
+DC-1126,src/modules/operations/crew-wellbeing/components/HealthMetricsDashboard.tsx,B,baixo,INVESTIGAR
+DC-1127,src/modules/operations/crew-wellbeing/components/MoodDashboard.tsx,B,baixo,REMOVER
+DC-1128,src/modules/operations/crew-wellbeing/index.tsx,B,baixo,INVESTIGAR
+DC-1129,src/modules/operations/feedback/index.tsx,B,baixo,INVESTIGAR
+DC-1130,src/modules/operations/fleet-telemetry/index.tsx,B,baixo,REMOVER
+DC-1131,src/modules/operations/fuel-optimizer/index.tsx,B,baixo,INVESTIGAR
+DC-1132,src/modules/operations/hooks/useOperationsData.ts,B,baixo,REMOVER
+DC-1133,src/modules/operations/incidents/validation/IncidentsConsolidationValidation.tsx,B,baixo,REMOVER
+DC-1134,src/modules/operations/index.tsx,B,baixo,INVESTIGAR
+DC-1135,src/modules/operations/marine-ar-overlay/index.tsx,B,baixo,REMOVER
+DC-1136,src/modules/operations/price-alerts/validation/PriceAlertsFinalizadoValidation.tsx,B,baixo,REMOVER
+DC-1137,src/modules/operations/price-alerts/validation/PriceAlertsNotificationValidation.tsx,B,baixo,REMOVER
+DC-1138,src/modules/operations/price-alerts/validation/PriceAlertsValidation.tsx,B,baixo,REMOVER
+DC-1139,src/modules/operations/types/index.ts,B,baixo,INVESTIGAR
+DC-1140,src/modules/procurement-inventory/components/AIAssistantPanel.tsx,B,baixo,INVESTIGAR
+DC-1141,src/modules/procurement-inventory/components/FiltersDialog.tsx,B,baixo,INVESTIGAR
+DC-1142,src/modules/procurement-inventory/components/InventorySection.tsx,B,baixo,INVESTIGAR
+DC-1143,src/modules/procurement-inventory/components/NotificationsDialog.tsx,B,baixo,INVESTIGAR
+DC-1144,src/modules/procurement-inventory/components/ProcurementDashboard.tsx,B,baixo,INVESTIGAR
+DC-1145,src/modules/procurement-inventory/components/PurchaseOrdersSection.tsx,B,baixo,INVESTIGAR
+DC-1146,src/modules/procurement-inventory/components/PurchaseRequisitionWorkflow.tsx,B,baixo,REMOVER
+DC-1147,src/modules/procurement-inventory/components/ReportsSection.tsx,B,baixo,INVESTIGAR
+DC-1148,src/modules/procurement-inventory/components/RequisitionsSection.tsx,B,baixo,INVESTIGAR
+DC-1149,src/modules/procurement-inventory/components/SettingsDialog.tsx,B,baixo,INVESTIGAR
+DC-1150,src/modules/procurement-inventory/components/SpendControlTower.tsx,B,baixo,REMOVER
+DC-1151,src/modules/procurement-inventory/components/SupplierPerformanceDashboard.tsx,B,baixo,INVESTIGAR
+DC-1152,src/modules/procurement-inventory/components/SuppliersSection.tsx,B,baixo,INVESTIGAR
+DC-1153,src/modules/procurement-inventory/index.tsx,B,baixo,INVESTIGAR
+DC-1154,src/modules/safety-guardian/components/AIAlertsPanel.tsx,B,baixo,INVESTIGAR
+DC-1155,src/modules/safety-guardian/components/AIPredictivePanel.tsx,B,baixo,INVESTIGAR
+DC-1156,src/modules/safety-guardian/components/DDSPanel.tsx,B,baixo,INVESTIGAR
+DC-1157,src/modules/safety-guardian/components/IncidentDetailsDialog.tsx,B,baixo,INVESTIGAR
+DC-1158,src/modules/safety-guardian/components/IncidentReportDialog.tsx,B,baixo,INVESTIGAR
+DC-1159,src/modules/safety-guardian/components/IncidentsList.tsx,B,baixo,INVESTIGAR
+DC-1160,src/modules/safety-guardian/components/LTICounterBanner.tsx,B,baixo,INVESTIGAR
+DC-1161,src/modules/safety-guardian/components/SafetyCommandCenter.tsx,B,baixo,INVESTIGAR
+DC-1162,src/modules/safety-guardian/components/SafetyDashboard.tsx,B,baixo,REMOVER
+DC-1163,src/modules/safety-guardian/components/SafetyDashboardComplete.tsx,B,baixo,INVESTIGAR
+DC-1164,src/modules/safety-guardian/components/SafetyDashboardNew.tsx,B,baixo,REMOVER
+DC-1165,src/modules/safety-guardian/components/SafetyKPICards.tsx,B,baixo,INVESTIGAR
+DC-1166,src/modules/safety-guardian/components/SettingsPanel.tsx,B,baixo,INVESTIGAR
+DC-1167,src/modules/safety-guardian/components/TrainingPanel.tsx,B,baixo,INVESTIGAR
+DC-1168,src/modules/safety-guardian/exports.ts,B,baixo,REMOVER
+DC-1169,src/modules/safety-guardian/hooks/useSafetyAI.ts,B,baixo,INVESTIGAR
+DC-1170,src/modules/safety-guardian/hooks/useSafetyData.ts,B,baixo,INVESTIGAR
+DC-1171,src/modules/safety-guardian/index.ts,B,baixo,INVESTIGAR
+DC-1172,src/modules/safety-guardian/index.tsx,B,baixo,INVESTIGAR
+DC-1173,src/modules/safety-guardian/types/index.ts,B,baixo,INVESTIGAR
+DC-1174,src/modules/subsea-operations/components/BathymetricVisualization.tsx,B,baixo,INVESTIGAR
+DC-1175,src/modules/subsea-operations/index.tsx,B,baixo,INVESTIGAR
+DC-1176,src/modules/system-watchdog/SystemWatchdog.tsx,B,baixo,INVESTIGAR
+DC-1177,src/modules/system-watchdog/index.ts,B,baixo,INVESTIGAR
+DC-1178,src/modules/tracking-telemetry/components/FleetPositionMap.tsx,B,baixo,REMOVER
+DC-1179,src/modules/tracking-telemetry/components/RealtimeTrackingMap.tsx,B,baixo,REMOVER
+DC-1180,src/modules/tracking-telemetry/components/TrackingCommandCenter.tsx,B,baixo,INVESTIGAR
+DC-1181,src/modules/tracking-telemetry/components/VesselTrackingMap.tsx,B,baixo,INVESTIGAR
+DC-1182,src/modules/tracking-telemetry/index.ts,B,baixo,INVESTIGAR
+DC-1183,src/providers/OfflineStatusProvider.tsx,B,baixo,INVESTIGAR
+DC-1184,src/routes/index.tsx,B,baixo,INVESTIGAR
+DC-1185,src/routes/legacy-redirects.tsx,B,baixo,INVESTIGAR
+DC-1186,src/routes/types.ts,B,baixo,INVESTIGAR
+DC-1187,src/scripts/auditEventConsumers.ts,B,baixo,REMOVER
+DC-1188,src/scripts/auditForeignKeys.ts,B,baixo,REMOVER
+DC-1189,src/scripts/auditIntegration.ts,B,baixo,REMOVER
+DC-1190,src/scripts/auditNavConsistency.ts,B,baixo,REMOVER
+DC-1191,src/services/ai-feedback-service.ts,C,moderado,REMOVER
+DC-1192,src/services/ai-memory-service.ts,C,moderado,REMOVER
+DC-1193,src/services/ai/adaptive-weights.service.ts,C,moderado,INVESTIGAR
+DC-1194,src/services/ai/agent-hierarchy.service.ts,C,moderado,INVESTIGAR
+DC-1195,src/services/ai/agent-memory.service.ts,C,moderado,INVESTIGAR
+DC-1196,src/services/ai/ai-control-tower.service.ts,C,moderado,REMOVER
+DC-1197,src/services/ai/distributed-ai.service.ts,C,moderado,REMOVER
+DC-1198,src/services/ai/index.ts,C,moderado,INVESTIGAR
+DC-1199,src/services/ai/mission-coordination.service.ts,C,moderado,REMOVER
+DC-1200,src/services/ai/self-healing-engine.ts,C,moderado,REMOVER
+DC-1201,src/services/ai/swarm-formation.service.ts,C,moderado,INVESTIGAR
+DC-1202,src/services/aiDocumentService.ts,C,moderado,REMOVER
+DC-1203,src/services/analytics.service.ts,C,moderado,REMOVER
+DC-1204,src/services/api-service.ts,C,moderado,REMOVER
+DC-1205,src/services/api/starfix/starfix.service.ts,C,moderado,REMOVER
+DC-1206,src/services/api/terrastar/terrastar.service.ts,C,moderado,REMOVER
+DC-1207,src/services/compliance/compliance-intelligence.service.ts,C,moderado,INVESTIGAR
+DC-1208,src/services/compliance/index.ts,C,moderado,INVESTIGAR
+DC-1209,src/services/coordinationAIService.ts,C,moderado,REMOVER
+DC-1210,src/services/cross-module/cross-module-intelligence.service.ts,C,moderado,REMOVER
+DC-1211,src/services/cross-module/index.ts,C,moderado,REMOVER
+DC-1212,src/services/deepRiskAIService.ts,C,moderado,REMOVER
+DC-1213,src/services/dgnss-service.ts,C,moderado,REMOVER
+DC-1214,src/services/documents/document-intelligence.service.ts,C,moderado,INVESTIGAR
+DC-1215,src/services/documents/index.ts,C,moderado,INVESTIGAR
+DC-1216,src/services/esg/esg-intelligence.service.ts,C,moderado,INVESTIGAR
+DC-1217,src/services/esg/index.ts,C,moderado,INVESTIGAR
+DC-1218,src/services/finance-hub.service.ts,C,moderado,REMOVER
+DC-1219,src/services/finance/finance-intelligence.service.ts,C,moderado,INVESTIGAR
+DC-1220,src/services/finance/index.ts,C,moderado,INVESTIGAR
+DC-1221,src/services/fuel-optimization-service.ts,C,moderado,REMOVER
+DC-1222,src/services/imca-audit-service.ts,C,moderado,REMOVER
+DC-1223,src/services/integration/index.ts,C,moderado,INVESTIGAR
+DC-1224,src/services/integration/nautilus-integration.service.ts,C,moderado,INVESTIGAR
+DC-1225,src/services/integrations.service.ts,C,moderado,REMOVER
+DC-1226,src/services/integrations/index.ts,C,moderado,INVESTIGAR
+DC-1227,src/services/integrations/marine-traffic.service.ts,C,moderado,INVESTIGAR
+DC-1228,src/services/integrations/telemedicine.service.ts,C,moderado,INVESTIGAR
+DC-1229,src/services/maintenance/index.ts,C,moderado,INVESTIGAR
+DC-1230,src/services/maintenance/maintenance-intelligence.service.ts,C,moderado,INVESTIGAR
+DC-1231,src/services/mmi/copilotApi.ts,C,moderado,REMOVER
+DC-1232,src/services/mmi/forecastService.ts,C,moderado,REMOVER
+DC-1233,src/services/mmi/forecastStorageService.ts,C,moderado,REMOVER
+DC-1234,src/services/mmi/historyService.ts,C,moderado,REMOVER
+DC-1235,src/services/mmi/jobsApi.ts,C,moderado,REMOVER
+DC-1236,src/services/mmi/ordersService.ts,C,moderado,REMOVER
+DC-1237,src/services/mmi/pdfReportService.ts,C,moderado,REMOVER
+DC-1238,src/services/mmi/resolvedWorkOrdersService.ts,C,moderado,REMOVER
+DC-1239,src/services/mmi/similaritySearch.ts,C,moderado,REMOVER
+DC-1240,src/services/mmi/taskService.ts,C,moderado,REMOVER
+DC-1241,src/services/oauth-service.ts,C,moderado,REMOVER
+DC-1242,src/services/ocr-service.ts,C,moderado,REMOVER
+DC-1243,src/services/operations/index.ts,C,moderado,INVESTIGAR
+DC-1244,src/services/operations/voyage-optimizer.service.ts,C,moderado,INVESTIGAR
+DC-1245,src/services/people/index.ts,C,moderado,INVESTIGAR
+DC-1246,src/services/people/people-intelligence.service.ts,C,moderado,INVESTIGAR
+DC-1247,src/services/price-alerts-service.ts,C,moderado,REMOVER
+DC-1248,src/services/realtime-subscriptions.ts,C,moderado,REMOVER
+DC-1249,src/services/satellite.service.ts,C,moderado,REMOVER
+DC-1250,src/services/sgso-audit-service.ts,C,moderado,REMOVER
+DC-1251,src/services/template-application.service.ts,C,moderado,REMOVER
+DC-1252,src/services/tracking/index.ts,C,moderado,INVESTIGAR
+DC-1253,src/services/tracking/tracking-intelligence.service.ts,C,moderado,INVESTIGAR
+DC-1254,src/services/travel-price-service.ts,C,moderado,REMOVER
+DC-1255,src/services/unified/ai-engines.service.ts,C,moderado,INVESTIGAR
+DC-1256,src/services/unified/index.ts,C,moderado,INVESTIGAR
+DC-1257,src/services/unified/offline-cache.service.ts,C,moderado,INVESTIGAR
+DC-1258,src/services/unified/offline-cache.unified.ts,C,moderado,REMOVER
+DC-1259,src/services/unified/reporting-engine.unified.ts,C,moderado,REMOVER
+DC-1260,src/services/unified/smart-drills.unified.ts,C,moderado,REMOVER
+DC-1261,src/services/voice.service.ts,C,moderado,REMOVER
+DC-1262,src/services/weather.ts,C,moderado,INVESTIGAR
+DC-1263,src/services/weather/cptec-inpe.service.ts,C,moderado,REMOVER
+DC-1264,src/services/weather/index.ts,C,moderado,INVESTIGAR
+DC-1265,src/services/weather/marinha-brasil.service.ts,C,moderado,REMOVER
+DC-1266,src/services/weather/multi-source-weather.service.ts,C,moderado,REMOVER
+DC-1267,src/services/weather/open-meteo.service.ts,C,moderado,REMOVER
+DC-1268,src/services/weather/tide-alerts.service.ts,C,moderado,REMOVER
+DC-1269,src/services/weather/unified-weather.service.ts,C,moderado,INVESTIGAR
+DC-1270,src/services/weather/weather-fallback.service.ts,C,moderado,REMOVER
+DC-1271,src/services/weatherService.ts,C,moderado,REMOVER
+DC-1272,src/services/workflow-api.ts,C,moderado,REMOVER
+DC-1273,src/styles/mobile-ui-kit.ts,B,baixo,REMOVER
+DC-1274,src/templates/CompleteComponentTemplate.tsx,B,baixo,REMOVER
+DC-1275,src/test/accessibility.test.tsx,D,alto,REQUER AUTORIZAÇÃO
+DC-1276,src/test/setup.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1277,src/tests/setup-tests.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1278,src/tests/setup.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1279,src/theme/colors.ts,B,baixo,INVESTIGAR
+DC-1280,src/theme/index.ts,B,baixo,INVESTIGAR
+DC-1281,src/theme/spacing.ts,B,baixo,INVESTIGAR
+DC-1282,src/theme/typography.ts,B,baixo,INVESTIGAR
+DC-1283,src/types/access-control.ts,B,baixo,INVESTIGAR
+DC-1284,src/types/ai-core/agents.ts,B,baixo,INVESTIGAR
+DC-1285,src/types/ai-core/cognitive-pipeline.ts,B,baixo,INVESTIGAR
+DC-1286,src/types/ai-core/external-deps.ts,B,baixo,INVESTIGAR
+DC-1287,src/types/ai-core/feedback-engine.ts,B,baixo,INVESTIGAR
+DC-1288,src/types/ai-core/index.ts,B,baixo,INVESTIGAR
+DC-1289,src/types/ai-core/mission-coordination.ts,B,baixo,INVESTIGAR
+DC-1290,src/types/ai-core/performance-logs.ts,B,baixo,INVESTIGAR
+DC-1291,src/types/analytics.ts,B,baixo,INVESTIGAR
+DC-1292,src/types/audit-protocol.types.ts,B,baixo,REMOVER
+DC-1293,src/types/autonomy.ts,B,baixo,REMOVER
+DC-1294,src/types/common.ts,B,baixo,INVESTIGAR
+DC-1295,src/types/controlhub.ts,B,baixo,INVESTIGAR
+DC-1296,src/types/crew.ts,B,baixo,INVESTIGAR
+DC-1297,src/types/dashboard.ts,B,baixo,INVESTIGAR
+DC-1298,src/types/database.ts,B,baixo,INVESTIGAR
+DC-1299,src/types/dexie-override.d.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1300,src/types/edge-ai.types.ts,B,baixo,REMOVER
+DC-1301,src/types/external-audit.ts,B,baixo,INVESTIGAR
+DC-1302,src/types/forecast-ml.types.ts,B,baixo,REMOVER
+DC-1303,src/types/forecast.ts,B,baixo,INVESTIGAR
+DC-1304,src/types/global.d.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1305,src/types/html2pdf.d.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1306,src/types/imca-audit.ts,B,baixo,INVESTIGAR
+DC-1307,src/types/index.ts,B,baixo,INVESTIGAR
+DC-1308,src/types/integration-status.ts,B,baixo,INVESTIGAR
+DC-1309,src/types/integrations.ts,B,baixo,INVESTIGAR
+DC-1310,src/types/iot-sensor.types.ts,B,baixo,REMOVER
+DC-1311,src/types/ism-audit.ts,B,baixo,INVESTIGAR
+DC-1312,src/types/learning-core.types.ts,B,baixo,INVESTIGAR
+DC-1313,src/types/maintenance.ts,B,baixo,INVESTIGAR
+DC-1314,src/types/mmi.ts,B,baixo,INVESTIGAR
+DC-1315,src/types/modules.ts,B,baixo,INVESTIGAR
+DC-1316,src/types/mqtt.d.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1317,src/types/offline.ts,B,baixo,INVESTIGAR
+DC-1318,src/types/patches-536-540.ts,B,baixo,REMOVER
+DC-1319,src/types/peodp-audit.ts,B,baixo,INVESTIGAR
+DC-1320,src/types/reporting-engine.ts,B,baixo,INVESTIGAR
+DC-1321,src/types/rpc-types.ts,B,baixo,REMOVER
+DC-1322,src/types/satellite.ts,B,baixo,INVESTIGAR
+DC-1323,src/types/training.ts,B,baixo,INVESTIGAR
+DC-1324,src/types/voice.ts,B,baixo,INVESTIGAR
+DC-1325,src/types/web-speech.ts,B,baixo,REMOVER
+DC-1326,src/types/webhook.types.ts,B,baixo,REMOVER
+DC-1327,src/types/webrtc.d.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1328,src/types/webrtc.ts,B,baixo,REMOVER
+DC-1329,src/types/workflow.ts,B,baixo,INVESTIGAR
+DC-1330,src/typescript-overrides.d.ts,D,alto,REQUER AUTORIZAÇÃO
+DC-1331,src/ui/reaction-mapper/ReactionMapper.tsx,B,baixo,INVESTIGAR
+DC-1332,src/ui/reaction-mapper/index.ts,B,baixo,REMOVER
+DC-1333,src/ui/reaction-mapper/types.ts,B,baixo,INVESTIGAR
+DC-1334,src/utils/code-analyzer.ts,B,baixo,REMOVER
+DC-1335,src/utils/error-handler.ts,B,baixo,INVESTIGAR
+DC-1336,src/utils/format-utils.ts,B,baixo,INVESTIGAR
+DC-1337,src/utils/system-validator.ts,B,baixo,REMOVER
+DC-1338,src/utils/templates/applyTemplate.ts,B,baixo,INVESTIGAR
+DC-1339,src/utils/templates/exportToPDF.ts,B,baixo,INVESTIGAR
+DC-1340,src/utils/templates/generateWithAI.ts,B,baixo,INVESTIGAR
+DC-1341,src/utils/templates/index.ts,B,baixo,INVESTIGAR
+DC-1342,src/validations/patches/606.ts,B,baixo,REMOVER
+DC-1343,src/validations/registry.ts,B,baixo,INVESTIGAR

@@ -1,0 +1,734 @@
+id,arquivo,classe,motivo
+DC-0002,src/ai/agents/AuditBotAgent.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0003,src/ai/agents/BaseAgent.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0004,src/ai/agents/ESGAdvisorAgent.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0005,src/ai/agents/RiskSentinelAgent.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0006,src/ai/agents/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0007,src/ai/agents/types.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0011,src/ai/autonomy-layer.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0013,src/ai/decision-simulator/SimulationVisualization.tsx,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0016,src/ai/engine/rules.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0023,src/ai/incident-replay-v2/types.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0027,src/ai/learning-core.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0031,src/ai/meta/metaStrategyEngine.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0036,src/ai/monitoring/performanceScanner.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0041,src/ai/plugins/types.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0043,src/ai/security/validation/Patch614Validation.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0045,src/ai/situational-awareness/core.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0046,src/ai/situational-awareness/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0047,src/ai/situational-awareness/types.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0048,src/ai/strategic-decision-system.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0051,src/ai/tactical-response/engine.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0052,src/ai/tactical-response/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0053,src/ai/tactical-response/types.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0056,src/ai/trust-engine/__tests__/calculateTrustScore.test.ts,D,Área protegida: Teste existente
+DC-0057,src/ai/trust-engine/calculateTrustScore.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0061,src/api/v1/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0066,src/components/ErrorBoundary.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0070,src/components/admin/PainelMetricasRisco.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0078,src/components/ai/AIAdoptionScorecard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0079,src/components/ai/AICopilot.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0082,src/components/ai/AILevel3Panel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0084,src/components/ai/AIObservabilityDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0087,src/components/ai/AutonomousProcurementAI.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0092,src/components/ai/GlobalAILevel3Button.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0093,src/components/ai/IntelligentReportsAI.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0094,src/components/ai/InteractiveAgentChat.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0098,src/components/ai/PredictiveMaintenanceAI.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0100,src/components/ai/ScenarioSimulator.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0103,src/components/ai/VoiceInput.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0105,src/components/ai/advanced-ai-insights.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0106,src/components/ai/agent-chat/AgentListPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0107,src/components/ai/agent-chat/ApprovalDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0108,src/components/ai/agent-chat/ChatPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0109,src/components/ai/agent-chat/ExecutionLogsPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0110,src/components/ai/agent-chat/data.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0111,src/components/ai/agent-chat/response-generator.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0112,src/components/ai/agent-chat/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0113,src/components/ai/ai-assistant.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0120,src/components/ai/cognitive/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0124,src/components/ai/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0127,src/components/ai/integrated-ai/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0130,src/components/ai/observability/AgentConfigDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0131,src/components/ai/observability/ObservabilityStatsBar.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0132,src/components/ai/observability/ObservabilityTabs.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0135,src/components/analytics/PredictiveAnalytics.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0137,src/components/auth/AuditTrailViewer.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0138,src/components/auth/AuthGuard.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0139,src/components/auth/OAuthButtons.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0140,src/components/auth/RoleConfigurator.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0141,src/components/auth/SessionManagement.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0142,src/components/auth/advanced-authentication-system.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0143,src/components/auth/index.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0144,src/components/auth/login-form.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0145,src/components/auth/mfa-prompt.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0146,src/components/auth/permission-guard.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0147,src/components/auth/protected-route.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0148,src/components/auth/signup-form.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0149,src/components/auth/user-profile-badge.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0162,src/components/automation/workflow/data.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0163,src/components/automation/workflow/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0164,src/components/calendar/CalendarSyncPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0165,src/components/certificates/CertificateManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0166,src/components/certificates/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0168,src/components/collaboration/PresenceAvatars.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0172,src/components/compliance/ComplianceHubInteractive.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0174,src/components/compliance/ComplianceWorkflowEngine.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0175,src/components/compliance/IMCAIncidentAnalyzer.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0177,src/components/compliance/advanced/AutomaticReportsScheduler.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0178,src/components/compliance/advanced/TraceabilityMatrix.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0179,src/components/compliance/advanced/UnifiedEvidenceGenerator.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0180,src/components/compliance/advanced/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0181,src/components/compliance/compliance-hub/ComplianceDialogs.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0182,src/components/compliance/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0184,src/components/compliance/roadmap/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0185,src/components/compliance/world-class/AIContractGenerator.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0186,src/components/compliance/world-class/BlockchainCertificateVerifier.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0187,src/components/compliance/world-class/CrossFrameworkMatrix.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0188,src/components/compliance/world-class/MonteCarloRiskSimulator.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0189,src/components/compliance/world-class/PSCInspectionSimulator.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0190,src/components/compliance/world-class/RegulatoryRadar.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0191,src/components/compliance/world-class/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0196,src/components/conversational/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0198,src/components/crew/CrewManagementHub.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0205,src/components/crew/crew-dossier-manager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0208,src/components/crew/crew-realtime-workspace.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0209,src/components/crew/crew-rotation-schedule.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0210,src/components/crew/crew-schedule-manager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0211,src/components/crew/crew-wellbeing-dashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0212,src/components/crew/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0214,src/components/dashboard/ActionableDashboardWidget.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0233,src/components/dashboard/dashboard-analytics.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0236,src/components/dashboard/executive-dashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0237,src/components/dashboard/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0245,src/components/dashboard/kpis/ComplianceKPI.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0246,src/components/dashboard/kpis/EfficiencyKPI.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0247,src/components/dashboard/kpis/KPIErrorBoundary.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0248,src/components/dashboard/kpis/RevenueKPI.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0249,src/components/dashboard/kpis/VesselsKPI.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0250,src/components/dashboard/kpis/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0260,src/components/dashboard/system-overview.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0261,src/components/dashboard/unified-dashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0263,src/components/dialogs/InsightImplementationDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0264,src/components/dialogs/RotationPlanningDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0265,src/components/documents/DocumentWorkflowManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0270,src/components/documents/document-management.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0272,src/components/documents/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0275,src/components/error/ModuleErrorBoundary.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0277,src/components/finance/CrewPayrollManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0279,src/components/finance/FinanceCommandCenter.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0280,src/components/finance/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0281,src/components/fleet/CTSCompliancePanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0283,src/components/fleet/DigitalTwinInteractive.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0284,src/components/fleet/FleetCommandDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0286,src/components/fleet/VesselCRUDManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0287,src/components/fleet/VesselHistoryCRUD.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0288,src/components/fleet/VesselHistoryTimeline.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0289,src/components/fleet/__tests__/CTSCompliancePanel.test.tsx,D,Área protegida: Teste existente
+DC-0290,src/components/fleet/compliance-center.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0293,src/components/fleet/fleet-analytics.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0294,src/components/fleet/fleet-management-dashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0296,src/components/fleet/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0297,src/components/fleet/maintenance-management.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0303,src/components/fleet/vessel-tracking.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0304,src/components/hr/certificate-alerts.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0305,src/components/hr/certificate-manager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0307,src/components/hr/hr-dashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0311,src/components/integrations/integrations-hub.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0325,src/components/maintenance/MaintenanceOCRWorkflow.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0326,src/components/maintenance/OCRPipelineManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0328,src/components/maintenance/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0330,src/components/maritime-checklists/ai-analysis.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0332,src/components/maritime/ChecklistCRUDManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0343,src/components/maritime/crew-schedule-visualizer.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0344,src/components/maritime/hr-dashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0345,src/components/maritime/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0354,src/components/maritime/predictive-maintenance.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0357,src/components/maritime/route-optimizer.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0360,src/components/mlc/MLCInspectionDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0364,src/components/monitoring/NOCCommandCenter.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0369,src/components/monitoring/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0381,src/components/notifications/notification-center.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0382,src/components/offline/HealthCheckInOffline.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0383,src/components/offline/OfflineIndicator.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0385,src/components/offline/OfflineStatusBanner.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0386,src/components/offline/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0390,src/components/onboarding/OnboardingProvider.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0391,src/components/onboarding/OnboardingTour.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0393,src/components/onboarding/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0396,src/components/operations/CargoManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0399,src/components/operations/NoonReportAnalytics.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0400,src/components/operations/OperationsCommandCenter.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0402,src/components/operations/PortCallManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0403,src/components/operations/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0405,src/components/operations/operations-dashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0406,src/components/operations/soc/SOCKPIRow.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0418,src/components/performance/OptimizedImage.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0419,src/components/performance/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0422,src/components/pwa/OfflineStatusBar.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0429,src/components/security/advanced-security-center.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0430,src/components/security/ai-threat-detection.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0431,src/components/security/complete-security.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0432,src/components/security/quantum-security-shield.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0433,src/components/security/security-dashboard.tsx,D,Área protegida: Segurança / contingência / recuperação
+DC-0441,src/components/sgso/SGSOAssistant.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0448,src/components/sgso/audit/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0454,src/components/sgso/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0456,src/components/shared/AIAnalyzeButton.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0457,src/components/shared/AIInsightsPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0459,src/components/shared/ActionButton.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0460,src/components/shared/ESGAIChat.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0461,src/components/shared/EmptyState.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0462,src/components/shared/ErrorState.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0463,src/components/shared/HealthPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0464,src/components/shared/LoadingState.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0465,src/components/shared/PageHeader.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0466,src/components/shared/QuickActionsPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0467,src/components/shared/SystemStatusWidget.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0468,src/components/shared/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0470,src/components/templates/TemplateEditor.tsx,B,Citado em allowlist de src/tests/security-standards.test.ts
+DC-0473,src/components/ui/AccessibilityPanel.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0474,src/components/ui/AccessibleButton.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0475,src/components/ui/AccessibleIcon.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0476,src/components/ui/ActionButton.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0477,src/components/ui/AdaptiveImage.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0478,src/components/ui/AnimatedPage.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0479,src/components/ui/BulkActionsBar.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0480,src/components/ui/ConnectionIndicator.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0481,src/components/ui/ContentSkeleton.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0482,src/components/ui/DataTable.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0483,src/components/ui/EnhancedCard.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0484,src/components/ui/ErrorFallback.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0485,src/components/ui/ErrorState.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0486,src/components/ui/ExportButton.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0487,src/components/ui/ExportPDFButton.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0488,src/components/ui/FeedbackComponents.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0489,src/components/ui/FeedbackToast.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0490,src/components/ui/InfoCard.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0491,src/components/ui/IntegrationGuard.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0492,src/components/ui/KeyboardShortcutsHelp.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0493,src/components/ui/LazyImage.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0494,src/components/ui/LoadingState.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0495,src/components/ui/MetricCard.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0496,src/components/ui/MicroInteractions.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0497,src/components/ui/ModuleLoader.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0498,src/components/ui/ModuleToggleCard.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0499,src/components/ui/NetworkStatusIndicator.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0500,src/components/ui/NotificationCenter.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0501,src/components/ui/OfflineBanner.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0502,src/components/ui/OptimizedImagePro.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0503,src/components/ui/OptimizedSkeleton.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0504,src/components/ui/PageShell.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0505,src/components/ui/PageTransition.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0506,src/components/ui/PremiumSkeleton.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0507,src/components/ui/ProfessionalCard.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0508,src/components/ui/ProgressiveLoader.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0509,src/components/ui/QuickActionFAB.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0510,src/components/ui/RetryButton.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0511,src/components/ui/SkeletonPro.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0512,src/components/ui/StatusBadge.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0513,src/components/ui/StatusPipeline.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0514,src/components/ui/UXGuard.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0515,src/components/ui/WorldClassTransitions.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0516,src/components/ui/accessibility-components.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0517,src/components/ui/accessibility-helpers.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0518,src/components/ui/accessible-data-table.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0519,src/components/ui/advanced-data-table.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0520,src/components/ui/advanced-search.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0521,src/components/ui/ai-status-indicator.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0522,src/components/ui/alert-message.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0523,src/components/ui/animated-button.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0524,src/components/ui/animated-card.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0525,src/components/ui/aspect-ratio.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0526,src/components/ui/audio-waveform.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0527,src/components/ui/breadcrumb.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0528,src/components/ui/carousel.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0529,src/components/ui/chart.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0530,src/components/ui/cinematic-effects.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0531,src/components/ui/context-menu.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0532,src/components/ui/data-table.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0533,src/components/ui/document-validator.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0534,src/components/ui/drawer.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0535,src/components/ui/dropdown-test-center.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0536,src/components/ui/enhanced-loading.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0537,src/components/ui/enhanced-notifications.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0538,src/components/ui/enhanced-skeletons.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0539,src/components/ui/enhanced-status-components.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0540,src/components/ui/error-boundary-wrapper.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0541,src/components/ui/feature-gate.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0542,src/components/ui/final-system-stats.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0543,src/components/ui/form-field.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0544,src/components/ui/form.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0545,src/components/ui/global-search.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0546,src/components/ui/helpful-tip.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0547,src/components/ui/high-contrast-card.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0548,src/components/ui/high-contrast-kpi-card.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0549,src/components/ui/hover-card.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0550,src/components/ui/icon-button.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0551,src/components/ui/index.ts,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0552,src/components/ui/input-otp.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0553,src/components/ui/interactive-kpi-card.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0554,src/components/ui/interactive-overlay.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0555,src/components/ui/live-region.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0556,src/components/ui/live-search.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0557,src/components/ui/loader.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0558,src/components/ui/menubar.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0559,src/components/ui/mobile-splash.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0560,src/components/ui/navigation-bar.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0561,src/components/ui/navigation-menu.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0562,src/components/ui/notification-system.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0563,src/components/ui/offline-indicator.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0564,src/components/ui/optimized-image.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0565,src/components/ui/page-transition.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0566,src/components/ui/pagination.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0567,src/components/ui/performance-metrics.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0568,src/components/ui/performance-optimizer.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0569,src/components/ui/premium-components/index.ts,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0570,src/components/ui/professional-loading.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0571,src/components/ui/progress-bar.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0572,src/components/ui/quick-actions-panel.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0573,src/components/ui/quick-actions.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0574,src/components/ui/quick-load-card.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0575,src/components/ui/real-time-monitor.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0576,src/components/ui/real-time-notifications.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0577,src/components/ui/resizable.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0578,src/components/ui/search-filters.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0579,src/components/ui/skeleton-loader.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0580,src/components/ui/skeleton-loaders.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0581,src/components/ui/skeleton-variants.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0582,src/components/ui/skip-link.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0583,src/components/ui/smart-filters-panel.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0584,src/components/ui/smart-tooltip-system.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0585,src/components/ui/sonner.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0586,src/components/ui/status-timeline.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0587,src/components/ui/system-monitoring-dashboard.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0588,src/components/ui/theme-toggle.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0589,src/components/ui/toast-enhanced.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0590,src/components/ui/toaster.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0591,src/components/ui/toggle-group.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0592,src/components/ui/toggle.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0593,src/components/ui/use-toast.ts,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0594,src/components/ui/ux-system/CRUDDrawer.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0595,src/components/ui/ux-system/ConfirmDialog.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0596,src/components/ui/ux-system/MapPanel.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0597,src/components/ui/ux-system/PageTemplate.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0598,src/components/ui/ux-system/UploadPanel.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0599,src/components/ui/ux-system/index.ts,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0600,src/components/ui/virtual-table.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0601,src/components/ui/visually-hidden.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0602,src/components/ui/world-class/SmartEmptyState.tsx,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0603,src/components/ui/world-class/index.ts,D,Área protegida: Kit shadcn/ui usado pelo agente Lovable (gerado)
+DC-0606,src/components/workflows/ExportSuggestionsPDF.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0607,src/components/workflows/KanbanAISuggestions.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0608,src/components/workflows/WorkflowAIScoreCard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0611,src/components/workflows/examples.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0612,src/components/workflows/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0613,src/components/workflows/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0615,src/contexts/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0616,src/contracts/error-normalization.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0617,src/contracts/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0618,src/core/MQTTClient.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0621,src/core/i18n/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0623,src/core/i18n/translator.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0624,src/core/i18n/ui-hooks.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0625,src/core/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0628,src/core/telemetry/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0629,src/core/telemetry/telemetryService.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0631,src/data/mlc-checklist.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0633,src/hooks/ai/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0634,src/hooks/ai/useAILevel3.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0637,src/hooks/unified/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0639,src/hooks/unified/useDebounceThrottle.unified.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0642,src/hooks/unified/useOffline.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0644,src/hooks/unified/usePerformanceMetrics.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0652,src/hooks/use-session-manager.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0654,src/hooks/use-vessels-crud.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0658,src/hooks/useAgentOrchestratorData.ts,B,FALSO POSITIVO: lido por nome via fs em src/tests/production-hooks.test.ts
+DC-0661,src/hooks/useCommunicationData.ts,B,FALSO POSITIVO: lido por nome via fs em src/tests/production-hooks.test.ts
+DC-0663,src/hooks/useConnectionSpeed.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0664,src/hooks/useCrewHealthData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0666,src/hooks/useCrewRealData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0670,src/hooks/useESGWasteAI.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0672,src/hooks/useFleetMonitorData.ts,B,FALSO POSITIVO: lido por nome via fs em src/tests/production-hooks.test.ts
+DC-0676,src/hooks/useHRDashboardData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0679,src/hooks/useMaintenanceDashboardData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0680,src/hooks/useMaintenancePredictionsData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0682,src/hooks/useMedicalReportsData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0684,src/hooks/useNavigationStructure.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0685,src/hooks/useNotificationsData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0689,src/hooks/usePeopleDashboardData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0692,src/hooks/usePredictiveData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0693,src/hooks/useProcurementData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0696,src/hooks/useRecruitmentData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0698,src/hooks/useResilientQuery.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0699,src/hooks/useSGSOMaturityData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0702,src/hooks/useSuppliersRealData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0705,src/hooks/useTrackingVesselsData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0706,src/hooks/useTrainingAI.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0707,src/hooks/useTrainingAcademy.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0712,src/hooks/useVesselTrackingData.ts,B,FALSO POSITIVO: lido por nome via fs em src/tests/production-hooks.test.ts
+DC-0713,src/hooks/useVesselsData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0714,src/hooks/useVesselsRealData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0718,src/integrations/interop/agentSwarm.ts,D,Área protegida: Integração Supabase gerada
+DC-0719,src/integrations/interop/jointTasking.ts,D,Área protegida: Integração Supabase gerada
+DC-0720,src/integrations/interop/protocolAdapter.ts,D,Área protegida: Integração Supabase gerada
+DC-0721,src/integrations/interop/trustCompliance.ts,D,Área protegida: Integração Supabase gerada
+DC-0724,src/lib/accessibility/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0725,src/lib/actions/action-handler.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0726,src/lib/actions/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0731,src/lib/ai/ai-logger.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0732,src/lib/ai/anomaly-detection.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0734,src/lib/ai/compliance-checker.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0739,src/lib/ai/copilot/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0741,src/lib/ai/crew-wellness.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0742,src/lib/ai/diagnostic-assistant.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0748,src/lib/ai/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0752,src/lib/ai/mini-wiki.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0754,src/lib/ai/nautilus-command.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0756,src/lib/ai/nautilusLLM.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0759,src/lib/ai/operational-efficiency.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0760,src/lib/ai/predictive-engine.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0763,src/lib/ai/rate-limiter.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0766,src/lib/ai/route-optimizer.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0768,src/lib/ai/self-adjusting-system.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0771,src/lib/ai/smart-assistant.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0772,src/lib/analytics/analytics-client.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0773,src/lib/analytics/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0774,src/lib/analytics/kpis.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0776,src/lib/api/nauti-one-sdk.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0778,src/lib/calendar/calendar-sync.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0779,src/lib/collaboration/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0783,src/lib/error-tracker.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0786,src/lib/feature-flags/hooks.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0787,src/lib/feature-flags/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0788,src/lib/feature-flags/manager.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0789,src/lib/feature-flags/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0790,src/lib/i18n.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0791,src/lib/i18n/config.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0792,src/lib/i18n/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0795,src/lib/images/image-optimizer.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0796,src/lib/integration/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0799,src/lib/llm/hybrid-engine.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0800,src/lib/llm/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0801,src/lib/llm/ismAssistant.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0803,src/lib/logger/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0804,src/lib/maritime/offline-sync.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0814,src/lib/mobile/push-notifications.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0816,src/lib/monitoring/SystemWatchdog.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0817,src/lib/monitoring/apm.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0818,src/lib/monitoring/button-error-tracker.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0819,src/lib/monitoring/error-tracker.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0820,src/lib/monitoring/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0821,src/lib/monitoring/performance-monitor.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0826,src/lib/notifications/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0833,src/lib/offline/circuit-breaker.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0834,src/lib/offline/conflict-resolution.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0835,src/lib/offline/connection-resilience.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0836,src/lib/offline/data-integrity.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0837,src/lib/offline/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0838,src/lib/offline/indexeddb-sync.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0840,src/lib/offline/optimizations.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0841,src/lib/offline/payload-compression.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0842,src/lib/offline/request-batcher.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0843,src/lib/offline/request-queue.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0844,src/lib/offline/smart-sync.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0845,src/lib/offline/storage-quota.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0847,src/lib/offline/sync-manager.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0854,src/lib/pdf/premium-report-template.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0857,src/lib/performance/image-optimizer.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0863,src/lib/reports/pdf-generator.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0866,src/lib/roles.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0868,src/lib/routing/weather-routing.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0869,src/lib/security.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0870,src/lib/security/csrf-protection.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0871,src/lib/security/fail2ban.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0872,src/lib/security/input-validation.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0873,src/lib/security/input-validator.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0874,src/lib/security/iso27001-controls.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0875,src/lib/security/local-crypto.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0876,src/lib/security/rls-validator.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0877,src/lib/security/security-audit-service.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0878,src/lib/security/soc2-controls.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0879,src/lib/security/webhook-signatures.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0880,src/lib/status-utils.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0881,src/lib/storage/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0882,src/lib/storage/opfs-manager.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0883,src/lib/supabase/client.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0884,src/lib/supabase/dynamic-tables.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0886,src/lib/supabase/server.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0888,src/lib/telemetry.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0889,src/lib/telemetry/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0891,src/lib/telemetry/performance-monitor.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0894,src/lib/theme/tokens.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0897,src/lib/utils/accessibility.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0899,src/lib/utils/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0900,src/lib/utils/logger-enhanced.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0901,src/lib/utils/module-actions.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0904,src/lib/utils/perf.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0907,src/lib/validation/conformity-validator.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0908,src/lib/validation/form-validation.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0909,src/lib/validation/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0911,src/lib/validation/rls-tester.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0916,src/middleware/security.middleware.ts,D,Área protegida: Segurança / contingência / recuperação
+DC-0917,src/mobile/ai/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0918,src/mobile/ai/intentParser.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0919,src/mobile/ai/localMemory.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0921,src/mobile/components/MissionDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0922,src/mobile/components/MobileLayout.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0923,src/mobile/components/NetworkAwareImage.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0924,src/mobile/components/OfflineChecklist.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0925,src/mobile/components/OfflineIndicator.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0926,src/mobile/components/VirtualizedList.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0927,src/mobile/components/VoiceInterface.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0928,src/mobile/hooks/useMobileOptimization.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0929,src/mobile/hooks/useNetworkAware.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0930,src/mobile/hooks/usePushNotifications.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0931,src/mobile/hooks/useSyncManager.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0932,src/mobile/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0933,src/mobile/providers/OfflineDataProvider.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0934,src/mobile/screens/MobileHome.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0935,src/mobile/screens/MobileLogs.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0936,src/mobile/screens/MobileMissions.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0937,src/mobile/screens/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0938,src/mobile/services/SyncEngine.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0939,src/mobile/services/background-sync.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0940,src/mobile/services/biometric-auth.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0942,src/mobile/services/data-compression.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0945,src/mobile/services/offline-storage.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0949,src/modules/analytics/AnalyticsCoreProfessional.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0953,src/modules/analytics/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0954,src/modules/analytics/services/ai-insights.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0959,src/modules/analytics/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0961,src/modules/compliance-hub/ComplianceHubPremium.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0968,src/modules/compliance-hub/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0969,src/modules/compliance/audit-center/ai-evaluator.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0970,src/modules/compliance/audit-center/checklist.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0971,src/modules/compliance/audit-center/config.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0972,src/modules/compliance/audit-center/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0973,src/modules/compliance/audit-center/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0974,src/modules/compliance/audit-center/uploads.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0976,src/modules/compliance/compliance-hub/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0980,src/modules/compliance/hooks/useComplianceData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0981,src/modules/compliance/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0982,src/modules/compliance/ism-audit/checklist.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0985,src/modules/compliance/ism-audit/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0986,src/modules/compliance/mlc-inspection/MLCInspectionDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0987,src/modules/compliance/mlc-inspection/components/ChecklistInterface.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0988,src/modules/compliance/mlc-inspection/components/CreateInspectionDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0989,src/modules/compliance/mlc-inspection/components/InspectionsList.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0990,src/modules/compliance/mlc-inspection/components/InspectorChatbot.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-0991,src/modules/compliance/mlc-inspection/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1002,src/modules/compliance/pre-psc/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1003,src/modules/compliance/reports/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1004,src/modules/compliance/sgso/SGSOSystem.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1005,src/modules/compliance/sgso/components/ActionsList.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1006,src/modules/compliance/sgso/components/CreatePlanDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1007,src/modules/compliance/sgso/components/PlansList.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1008,src/modules/compliance/sgso/components/SGSOAuditTrail.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1009,src/modules/compliance/sgso/components/SGSOEvidenceManager.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1010,src/modules/compliance/sgso/components/SGSOKnowledgeBase.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1011,src/modules/compliance/sgso/components/SGSOMaturityCurve.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1012,src/modules/compliance/sgso/components/VersionHistory.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1013,src/modules/compliance/sgso/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1014,src/modules/compliance/sgso/services/generateSgsoReportPDF.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1015,src/modules/compliance/types/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1018,src/modules/crew-management/components/AddCrewDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1019,src/modules/crew-management/components/CertificationsPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1020,src/modules/crew-management/components/CrewAICopilot.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1021,src/modules/crew-management/components/CrewList.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1022,src/modules/crew-management/components/CrewMetrics.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1023,src/modules/crew-management/components/InsightsPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1024,src/modules/crew-management/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1025,src/modules/domain-index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1026,src/modules/esg-emissions/components/ComplianceManagement.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1027,src/modules/esg-emissions/components/EmissionsDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1028,src/modules/esg-emissions/components/EmissionsRegistry.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1029,src/modules/esg-emissions/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1032,src/modules/finance/FinanceHub.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1033,src/modules/finance/FinancePremium.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1037,src/modules/finance/components/EnhancedFinanceCenter.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1041,src/modules/finance/components/FinancialDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1046,src/modules/finance/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1047,src/modules/fleet-operations/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1048,src/modules/fleet/components/FleetAICopilot.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1049,src/modules/fleet/components/FleetMetrics.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1050,src/modules/fleet/components/MaintenancePanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1051,src/modules/fleet/components/VesselGrid.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1052,src/modules/fleet/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1053,src/modules/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1054,src/modules/integration-validator.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1055,src/modules/loader.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1057,src/modules/maintenance-planner/MaintenancePlannerPremium.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1061,src/modules/maintenance-planner/components/MaintenanceDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1062,src/modules/maintenance-planner/components/PredictiveMaintenanceAI.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1063,src/modules/maintenance-planner/components/PredictiveMaintenancePanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1067,src/modules/maintenance-planner/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1068,src/modules/maintenance-planner/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1069,src/modules/medical-infirmary/components/ConsultationWizard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1070,src/modules/medical-infirmary/components/CrewHealthTab.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1074,src/modules/medical-infirmary/components/MedicalConsultationsTab.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1078,src/modules/medical-infirmary/components/RecordsTab.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1079,src/modules/medical-infirmary/components/ReportsTab.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1081,src/modules/medical-infirmary/components/SuppliesTab.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1083,src/modules/medical-infirmary/hooks/useMedicalAI.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1084,src/modules/medical-infirmary/hooks/useMedicalConsultations.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1085,src/modules/medical-infirmary/hooks/useMedicalData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1088,src/modules/medical-infirmary/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1089,src/modules/medical-infirmary/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1090,src/modules/nauti-academy/components/AcademyDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1091,src/modules/nauti-academy/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1094,src/modules/nauti-ai-hub/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1095,src/modules/nauti-assistant/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1096,src/modules/nauti-automation/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1098,src/modules/nauti-documents/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1099,src/modules/nauti-maintenance/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1102,src/modules/nauti-people/components/CareerDevelopment.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1103,src/modules/nauti-people/components/ClimateEngagement.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1104,src/modules/nauti-people/components/CollaboratorRegistry.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1106,src/modules/nauti-people/components/HRChatbot.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1107,src/modules/nauti-people/components/OnboardingFlow.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1108,src/modules/nauti-people/components/PeopleAnalytics.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1109,src/modules/nauti-people/components/PeopleDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1110,src/modules/nauti-people/components/PerformanceCenter.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1111,src/modules/nauti-people/components/RecruitmentPipeline.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1112,src/modules/nauti-people/components/TimeAttendance.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1115,src/modules/nauti-people/hooks/useNautilusPeopleAI.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1116,src/modules/nauti-people/hooks/useNautilusPeopleData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1118,src/modules/nauti-people/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1119,src/modules/nauti-people/types/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1120,src/modules/operations/OperationsPremium.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1122,src/modules/operations/crew-rotation/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1123,src/modules/operations/crew-wellbeing/components/AIInsights.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1126,src/modules/operations/crew-wellbeing/components/HealthMetricsDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1128,src/modules/operations/crew-wellbeing/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1129,src/modules/operations/feedback/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1131,src/modules/operations/fuel-optimizer/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1134,src/modules/operations/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1139,src/modules/operations/types/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1140,src/modules/procurement-inventory/components/AIAssistantPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1141,src/modules/procurement-inventory/components/FiltersDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1142,src/modules/procurement-inventory/components/InventorySection.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1143,src/modules/procurement-inventory/components/NotificationsDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1144,src/modules/procurement-inventory/components/ProcurementDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1145,src/modules/procurement-inventory/components/PurchaseOrdersSection.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1147,src/modules/procurement-inventory/components/ReportsSection.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1148,src/modules/procurement-inventory/components/RequisitionsSection.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1149,src/modules/procurement-inventory/components/SettingsDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1151,src/modules/procurement-inventory/components/SupplierPerformanceDashboard.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1152,src/modules/procurement-inventory/components/SuppliersSection.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1153,src/modules/procurement-inventory/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1154,src/modules/safety-guardian/components/AIAlertsPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1155,src/modules/safety-guardian/components/AIPredictivePanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1156,src/modules/safety-guardian/components/DDSPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1157,src/modules/safety-guardian/components/IncidentDetailsDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1158,src/modules/safety-guardian/components/IncidentReportDialog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1159,src/modules/safety-guardian/components/IncidentsList.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1160,src/modules/safety-guardian/components/LTICounterBanner.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1161,src/modules/safety-guardian/components/SafetyCommandCenter.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1163,src/modules/safety-guardian/components/SafetyDashboardComplete.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1165,src/modules/safety-guardian/components/SafetyKPICards.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1166,src/modules/safety-guardian/components/SettingsPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1167,src/modules/safety-guardian/components/TrainingPanel.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1169,src/modules/safety-guardian/hooks/useSafetyAI.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1170,src/modules/safety-guardian/hooks/useSafetyData.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1171,src/modules/safety-guardian/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1172,src/modules/safety-guardian/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1173,src/modules/safety-guardian/types/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1174,src/modules/subsea-operations/components/BathymetricVisualization.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1175,src/modules/subsea-operations/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1176,src/modules/system-watchdog/SystemWatchdog.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1177,src/modules/system-watchdog/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1180,src/modules/tracking-telemetry/components/TrackingCommandCenter.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1181,src/modules/tracking-telemetry/components/VesselTrackingMap.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1182,src/modules/tracking-telemetry/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1183,src/providers/OfflineStatusProvider.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1184,src/routes/index.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1185,src/routes/legacy-redirects.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1186,src/routes/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1193,src/services/ai/adaptive-weights.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1194,src/services/ai/agent-hierarchy.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1195,src/services/ai/agent-memory.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1198,src/services/ai/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1201,src/services/ai/swarm-formation.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1207,src/services/compliance/compliance-intelligence.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1208,src/services/compliance/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1214,src/services/documents/document-intelligence.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1215,src/services/documents/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1216,src/services/esg/esg-intelligence.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1217,src/services/esg/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1219,src/services/finance/finance-intelligence.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1220,src/services/finance/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1223,src/services/integration/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1224,src/services/integration/nautilus-integration.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1226,src/services/integrations/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1227,src/services/integrations/marine-traffic.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1228,src/services/integrations/telemedicine.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1229,src/services/maintenance/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1230,src/services/maintenance/maintenance-intelligence.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1243,src/services/operations/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1244,src/services/operations/voyage-optimizer.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1245,src/services/people/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1246,src/services/people/people-intelligence.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1252,src/services/tracking/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1253,src/services/tracking/tracking-intelligence.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1255,src/services/unified/ai-engines.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1256,src/services/unified/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1257,src/services/unified/offline-cache.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1262,src/services/weather.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1264,src/services/weather/index.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1269,src/services/weather/unified-weather.service.ts,C,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1275,src/test/accessibility.test.tsx,D,Área protegida: Teste existente
+DC-1276,src/test/setup.ts,D,Área protegida: Teste existente
+DC-1277,src/tests/setup-tests.ts,D,Área protegida: Teste existente
+DC-1278,src/tests/setup.ts,D,Área protegida: Teste existente
+DC-1279,src/theme/colors.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1280,src/theme/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1281,src/theme/spacing.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1282,src/theme/typography.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1283,src/types/access-control.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1284,src/types/ai-core/agents.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1285,src/types/ai-core/cognitive-pipeline.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1286,src/types/ai-core/external-deps.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1287,src/types/ai-core/feedback-engine.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1288,src/types/ai-core/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1289,src/types/ai-core/mission-coordination.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1290,src/types/ai-core/performance-logs.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1291,src/types/analytics.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1294,src/types/common.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1295,src/types/controlhub.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1296,src/types/crew.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1297,src/types/dashboard.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1298,src/types/database.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1299,src/types/dexie-override.d.ts,D,Área protegida: Declaração de tipos global
+DC-1301,src/types/external-audit.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1303,src/types/forecast.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1304,src/types/global.d.ts,D,Área protegida: Declaração de tipos global
+DC-1305,src/types/html2pdf.d.ts,D,Área protegida: Declaração de tipos global
+DC-1306,src/types/imca-audit.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1307,src/types/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1308,src/types/integration-status.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1309,src/types/integrations.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1311,src/types/ism-audit.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1312,src/types/learning-core.types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1313,src/types/maintenance.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1314,src/types/mmi.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1315,src/types/modules.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1316,src/types/mqtt.d.ts,D,Área protegida: Declaração de tipos global
+DC-1317,src/types/offline.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1319,src/types/peodp-audit.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1320,src/types/reporting-engine.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1322,src/types/satellite.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1323,src/types/training.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1324,src/types/voice.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1327,src/types/webrtc.d.ts,D,Área protegida: Declaração de tipos global
+DC-1329,src/types/workflow.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1330,src/typescript-overrides.d.ts,D,Área protegida: Declaração de tipos global
+DC-1331,src/ui/reaction-mapper/ReactionMapper.tsx,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1333,src/ui/reaction-mapper/types.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1335,src/utils/error-handler.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1336,src/utils/format-utils.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1338,src/utils/templates/applyTemplate.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1339,src/utils/templates/exportToPDF.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1340,src/utils/templates/generateWithAI.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1341,src/utils/templates/index.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
+DC-1343,src/validations/registry.ts,B,"Sem importador estático, mas com referência textual em código vivo (rotas, registry, i18n, CommandPalette) ou alcançável por testes"
