@@ -1,21 +1,18 @@
+# DESATIVADO EM PUSH/SCHEDULE (só manual) — ver docs/mission/AUDITORIA_CI.md.
+# Motivo: scripts/audit-routes.ts não existe (o diretório scripts/ inteiro não existe no repo); falharia sempre.
 name: Route Audit
 
 on:
-  push:
-    branches: [main, develop]
-    paths:
-      - 'src/**/*.tsx'
-      - 'src/**/*.ts'
-  pull_request:
-    branches: [main, develop]
-    paths:
-      - 'src/**/*.tsx'
-      - 'src/**/*.ts'
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   route-audit:
     name: Audit Navigation Routes
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     
     steps:
       - name: Checkout repository
@@ -24,7 +21,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies

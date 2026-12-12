@@ -1,163 +1,283 @@
-name: Nautilus CI - Core Pipeline
+# CI canônico do repositório.
+#
+# Regra: este workflow NUNCA reporta sucesso se uma verificação obrigatória
+# falhou, foi pulada, cancelada ou não rodou. O job final `ci-gate` é o ÚNICO
+# check que deve ser marcado como obrigatório na proteção de branch.
+#
+# Verificações obrigatórias (entram no ci-gate):
+#   typecheck, lint (catraca vs baseline), unit-tests, build (+ orçamento de bundle), e2e
+# Relatórios informativos (NÃO entram no ci-gate, aparecem em vermelho se falharem):
+#   lint-report (total de erros de ESLint), coverage (artefato, sem limiar)
+#
+# Detalhes e pendências: docs/mission/AUDITORIA_CI.md
+name: CI
 
 on:
   push:
     branches: [main, develop]
   pull_request:
-    branches: [main, develop]
+  workflow_dispatch:
 
-env:
-  NODE_VERSION: '18'
-  PLAYWRIGHT_BROWSERS: chromium
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+defaults:
+  run:
+    # `shell: bash` explícito => GitHub usa `bash -eo pipefail`: um pipe não engole exit code.
+    shell: bash
 
 jobs:
-  # Job 1: Lint and Type Check (fast feedback)
-  lint:
-    name: Lint & Type Check
-    runs-on: ubuntu-latest
+  typecheck:
+    name: Typecheck (tsc)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Run ESLint
-        run: npm run lint || true
-
-      - name: Run TypeScript Check
-        run: npm run type-check || true
-
-  # Job 2: Build (ensures project compiles)
-  build:
-    name: Build
-    runs-on: ubuntu-latest
-    needs: lint
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Build Project
-        run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
-
-      - name: Upload Build Artifacts
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # ATENÇÃO: `npm run type-check`/`typecheck` executam `tsc --noEmit` no tsconfig.json raiz,
+      # que tem "files": [] + references => não verifica NENHUM arquivo e sai 0.
+      # Por isso o CI chama tsc diretamente em cada projeto.
+      - name: tsc -p tsconfig.app.json
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          npx tsc --noEmit -p tsconfig.app.json 2>&1 | tee reports/tsc-app.txt
+      - name: tsc -p tsconfig.node.json
+        run: |
+          set -o pipefail
+          npx tsc --noEmit -p tsconfig.node.json 2>&1 | tee reports/tsc-node.txt
+      - name: Upload relatório tsc
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: build-output
-          path: dist/
-          retention-days: 7
+          name: tsc-report
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
 
-  # Job 3: E2E Tests (Playwright)
-  e2e-tests:
-    name: E2E Tests
-    runs-on: ubuntu-latest
-    needs: build
+  lint:
+    name: Lint (sem erros novos vs baseline)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: ESLint (relatório JSON)
+        run: |
+          mkdir -p reports
+          # Exit 1 = há erros de lint (esperado: passivo pré-existente, avaliado na catraca abaixo).
+          # Exit >= 2 = ESLint quebrou (config/crash) => falha imediata.
+          set +e
+          npx eslint . -f json -o reports/eslint-report.json
+          code=$?
+          set -e
+          echo "eslint exit code: $code"
+          if [ "$code" -ge 2 ]; then
+            echo "::error::ESLint não executou corretamente (exit $code)."
+            exit "$code"
+          fi
+          test -s reports/eslint-report.json
+      - name: Catraca — nenhum erro novo em relação a .github/eslint-baseline.json
+        run: node .github/scripts/eslint-baseline.cjs compare reports/eslint-report.json .github/eslint-baseline.json
+      - name: Upload relatório ESLint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-report
+          path: reports/eslint-report.json
+          if-no-files-found: warn
+          retention-days: 14
 
-      - name: Install Dependencies
-        run: npm ci
+  lint-report:
+    # INFORMATIVO: mostra o total real de erros de ESLint (passivo de ~445).
+    # Fica vermelho enquanto houver erros, mas NÃO bloqueia (não entra no ci-gate).
+    name: Lint report (informativo, não bloqueante)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: ESLint completo
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          npx eslint . 2>&1 | tee reports/eslint.txt
+      - name: Upload saída ESLint
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-full-output
+          path: reports/eslint.txt
+          if-no-files-found: warn
+          retention-days: 14
 
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Run Playwright Tests
-        run: npm run test:e2e
+  unit-tests:
+    name: Unit tests (vitest)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # bundle-limits.test.ts passa "em branco" quando dist/ não existe; por isso ele roda
+      # no job `build` (depois do vite build) e é excluído aqui.
+      - name: vitest run (com cobertura, sem limiar)
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          npx vitest run \
+            --exclude 'tests/performance/bundle-limits.test.ts' \
+            --coverage \
+            --reporter=default --reporter=junit --outputFile.junit=reports/vitest-junit.xml \
+            2>&1 | tee reports/vitest.txt
+      - name: Upload resultados vitest
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vitest-results
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Upload cobertura (informativo)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: coverage/
+          if-no-files-found: warn
+          retention-days: 14
+      # Upload para Codecov é só publicação de relatório (herdado dos antigos test.yml /
+      # test-coverage.yml). Não decide nada: não há limiar de cobertura definido.
+      - name: Codecov (informativo)
+        if: always() && hashFiles('coverage/lcov.info') != ''
         continue-on-error: true
-        env:
-          CI: true
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ./coverage/lcov.info
+          flags: unittests
 
-      - name: Upload Playwright Report
+  build:
+    name: Build (vite) + orçamento de bundle
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: vite build
+        run: npm run build
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+      - name: Verifica saída do build
+        run: |
+          test -f dist/index.html
+          test -d dist/assets
+          du -sh dist
+      - name: Orçamento de bundle (tests/performance/bundle-limits.test.ts)
+        run: |
+          set -o pipefail
+          mkdir -p reports
+          npx vitest run tests/performance/bundle-limits.test.ts \
+            --reporter=default --reporter=junit --outputFile.junit=reports/bundle-limits-junit.xml \
+            2>&1 | tee reports/bundle-limits.txt
+      - name: Upload dist
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: warn
+          retention-days: 7
+      - name: Upload relatório de bundle
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bundle-limits-report
+          path: reports/
+          if-no-files-found: warn
+          retention-days: 14
+
+  e2e:
+    name: E2E (Playwright, chromium)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # `npx playwright` usa o binário de node_modules (versão travada no package-lock),
+      # então o navegador instalado bate com @playwright/test.
+      - name: Instala Chromium do Playwright
+        run: |
+          npx playwright --version
+          npx playwright install --with-deps chromium
+      # Só o projeto "Desktop Chrome" de playwright.config.ts: o projeto "Mobile Safari"
+      # exige WebKit, que não é instalado aqui.
+      - name: playwright test
+        run: npx playwright test --project="Desktop Chrome"
+        env:
+          CI: 'true'
+      - name: Upload relatório Playwright
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report
-          path: playwright-report/
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: warn
           retention-days: 14
 
-  # Job 4: Unit Tests
-  unit-tests:
-    name: Unit Tests
-    runs-on: ubuntu-latest
-    needs: lint
+  ci-gate:
+    # ÚNICO check a marcar como obrigatório. Roda sempre e falha se QUALQUER
+    # verificação obrigatória não terminou em `success` (failure, cancelled ou skipped).
+    name: ci-gate (verificações obrigatórias)
+    if: always()
+    needs: [typecheck, lint, unit-tests, build, e2e]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Install Dependencies
-        run: npm ci
-
-      - name: Run Unit Tests
-        run: npm run test || true
-
-  # Job 5: Security Audit
-  security:
-    name: Security Audit
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: 'npm'
-
-      - name: Run npm audit
-        run: npm audit --audit-level=high || true
-
-  # Notify on failure
-  notify-failure:
-    name: Notify on Failure
-    runs-on: ubuntu-latest
-    needs: [lint, build, e2e-tests, unit-tests]
-    if: failure()
-    steps:
-      - name: Send Slack Notification
-        if: ${{ secrets.SLACK_WEBHOOK }}
-        uses: 8398a7/action-slack@v3
-        with:
-          status: failure
-          author_name: Nautilus CI
-          fields: repo,message,commit,author
+      - name: Confere resultado de cada job obrigatório
         env:
-          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK }}
-
-      - name: Send Discord Notification
-        if: ${{ secrets.DISCORD_WEBHOOK }}
-        uses: Ilshidur/action-discord@master
-        with:
-          webhook: ${{ secrets.DISCORD_WEBHOOK }}
-          message: "❌ CI Pipeline falhou no Nautilus One - verifique os testes e build."
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          expected=5
+          count=$(echo "$NEEDS" | jq 'length')
+          if [ "$count" -ne "$expected" ]; then
+            echo "::error::Esperava $expected jobs obrigatórios, recebi $count."
+            exit 1
+          fi
+          bad=$(echo "$NEEDS" | jq -r '[to_entries[] | select(.value.result != "success") | .key] | join(", ")')
+          if [ -n "$bad" ]; then
+            echo "::error::Verificações obrigatórias sem sucesso: $bad"
+            exit 1
+          fi
+          echo "Todas as verificações obrigatórias passaram."

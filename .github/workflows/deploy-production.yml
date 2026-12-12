@@ -20,8 +20,9 @@ concurrency:
   group: production-deployment
   cancel-in-progress: false
 
-env:
-  NODE_VERSION: '20'
+defaults:
+  run:
+    shell: bash
 
 jobs:
   # ========================================
@@ -29,7 +30,7 @@ jobs:
   # ========================================
   quality-gates:
     name: 🔒 Quality Gates
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     
     steps:
@@ -39,27 +40,42 @@ jobs:
       - name: 📦 Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: 'npm'
           
       - name: 📥 Install dependencies
         run: npm ci
         
-      - name: 🔍 Lint check
-        run: npm run lint
+      # Passivo de ~445 erros de ESLint: aplica a catraca (nenhum erro novo vs baseline).
+      - name: 🔍 Lint check (catraca vs baseline)
+        run: |
+          set +e
+          npx eslint . -f json -o eslint-report.json
+          code=$?
+          set -e
+          if [ "$code" -ge 2 ]; then echo "::error::ESLint não executou (exit $code)"; exit "$code"; fi
+          node .github/scripts/eslint-baseline.cjs compare eslint-report.json .github/eslint-baseline.json
         
       - name: 📝 TypeScript check
-        run: npx tsc --noEmit
+        # `npx tsc --noEmit` no tsconfig.json raiz não verifica nenhum arquivo ("files": []).
+        run: npx tsc --noEmit -p tsconfig.app.json
         
       - name: 🧪 Unit tests
         if: ${{ !inputs.skip_tests }}
-        run: npm run test:unit -- --run
+        run: npx vitest run --exclude 'tests/performance/bundle-limits.test.ts'
+
+      - name: ⚠️ Testes PULADOS (skip_tests=true)
+        if: ${{ inputs.skip_tests }}
+        run: echo "::warning::Deploy manual com skip_tests=true — testes unitários NÃO rodaram."
         
       - name: 🏗️ Build verification
         run: npm run build
         env:
           NODE_OPTIONS: "--max-old-space-size=4096"
-          
+
+      - name: 📦 Orçamento de bundle
+        run: npx vitest run tests/performance/bundle-limits.test.ts
+
       - name: 📊 Bundle analysis
         run: |
           echo "📦 Production build analysis:"
@@ -76,7 +92,7 @@ jobs:
   # ========================================
   deploy-production:
     name: 🚀 Deploy Production
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     needs: quality-gates
     environment:
@@ -90,7 +106,7 @@ jobs:
       - name: 📦 Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: 'npm'
           
       - name: 📥 Install dependencies
@@ -104,13 +120,12 @@ jobs:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}
           
-      - name: 🚀 Deploy to Production
+      # ATENÇÃO: este workflow NÃO implanta nada. O Lovable publica a partir da main por conta
+      # própria; aqui só se valida o build e, depois, a saúde da URL publicada.
+      - name: ℹ️ Deploy (feito pelo Lovable, fora deste workflow)
         run: |
-          echo "🚀 Deploying to Lovable production..."
-          echo "📍 URL: https://travel-hr-buddy.lovable.app"
-          echo "📅 Timestamp: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
-          echo ""
-          echo "✅ Deployment triggered via Lovable platform"
+          echo "Este job não executa deploy: o Lovable publica a main automaticamente."
+          echo "URL monitorada: https://travel-hr-buddy.lovable.app"
           
       - name: 🏷️ Create release tag
         if: startsWith(github.ref, 'refs/tags/v')
@@ -123,7 +138,7 @@ jobs:
   # ========================================
   post-deploy-validation:
     name: ✅ Post-Deploy Validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     needs: deploy-production
     
@@ -141,21 +156,20 @@ jobs:
           if [ "$HTTP_STATUS" = "200" ]; then
             echo "✅ Production site is live (HTTP $HTTP_STATUS)"
           else
-            echo "⚠️ Health check returned HTTP $HTTP_STATUS"
+            echo "::error::Health check retornou HTTP $HTTP_STATUS"
+            exit 1
           fi
           
       - name: 📊 Deployment summary
         run: |
           echo "========================================"
-          echo "🎉 PRODUCTION DEPLOYMENT COMPLETE"
+          echo "PRODUCTION HEALTH CHECK OK"
           echo "========================================"
           echo ""
           echo "📍 URL: https://travel-hr-buddy.lovable.app"
           echo "📅 Deployed: $(date -u +"%Y-%m-%dT%H:%M:%SZ")"
           echo "🔖 Commit: ${{ github.sha }}"
           echo "👤 Triggered by: ${{ github.actor }}"
-          echo ""
-          echo "✅ All systems operational"
           echo "========================================"
 
   # ========================================
@@ -163,7 +177,7 @@ jobs:
   # ========================================
   notify:
     name: 📢 Notify Team
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: post-deploy-validation
     if: always()
     
@@ -171,7 +185,8 @@ jobs:
       - name: 📢 Deployment notification
         run: |
           if [ "${{ needs.post-deploy-validation.result }}" = "success" ]; then
-            echo "✅ Deployment successful - team notified"
+            echo "✅ Health check de produção OK"
           else
-            echo "❌ Deployment failed - alerting team"
+            echo "::error::Validação pós-deploy: ${{ needs.post-deploy-validation.result }}"
+            exit 1
           fi

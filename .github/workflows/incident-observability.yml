@@ -1,13 +1,17 @@
+# DESATIVADO EM PUSH/SCHEDULE (só manual) — ver docs/mission/AUDITORIA_CI.md.
+# Motivo: rodava a cada 30 min chamando src/lib/ai/insight-reporter.js e src/lib/mqtt/secure-client.js, que não existem; falha garantida 48x/dia.
 name: "Nautilus One - Observability and Incident Response"
 
 on:
-  schedule:
-    - cron: "*/30 * * * *" # a cada 30 minutos
   workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   observability:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -15,7 +19,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version-file: .nvmrc
 
       - name: Install dependencies
         run: npm ci

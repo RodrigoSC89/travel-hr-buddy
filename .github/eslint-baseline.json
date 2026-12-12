@@ -1,0 +1,634 @@
+{
+  "generatedAt": "2026-12-12T21:42:23.283Z",
+  "totalErrors": 445,
+  "errors": {
+    "e2e/PATCH603_SchedulerAI.spec.ts": {
+      "no-console": 3
+    },
+    "e2e/PATCH605_ESG.spec.ts": {
+      "no-console": 6
+    },
+    "e2e/PATCH606_RemoteAudit.spec.ts": {
+      "no-console": 8
+    },
+    "e2e/accessibility.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/ai-insights.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/api-center.spec.ts": {
+      "no-console": 7
+    },
+    "e2e/audit-modules.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/contrast-accessibility.spec.ts": {
+      "no-console": 4
+    },
+    "e2e/critical-routes.spec.ts": {
+      "no-console": 2
+    },
+    "e2e/hr-chatbot-integration.spec.ts": {
+      "no-console": 9
+    },
+    "e2e/hr-modules.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/integracoes.spec.ts": {
+      "no-console": 2
+    },
+    "e2e/mega-hub-smoke.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/observability.spec.ts": {
+      "no-console": 9
+    },
+    "e2e/performance-pwa.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/performance.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/preview/routes.spec.ts": {
+      "no-console": 2
+    },
+    "e2e/pwa-offline.spec.ts": {
+      "no-console": 11
+    },
+    "e2e/sidebar-structure.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/staging/full-qa-suite.spec.ts": {
+      "no-console": 7
+    },
+    "e2e/training-modules.spec.ts": {
+      "no-console": 1
+    },
+    "e2e/voice-assistant.spec.ts": {
+      "no-console": 3
+    },
+    "src/ai/adaptiveMetrics.ts": {
+      "no-case-declarations": 2
+    },
+    "src/ai/agents/consensus-builder.ts": {
+      "no-case-declarations": 2
+    },
+    "src/ai/decision-simulator/SimulationVisualization.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/ai/evoAIConnector.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/components/admin/user-management/HierarchicalGroups.tsx": {
+      "@typescript-eslint/no-unused-expressions": 1
+    },
+    "src/components/ai/GlobalAIAssistant.tsx": {
+      "no-constant-condition": 1
+    },
+    "src/components/ai/GlobalAICopilot.tsx": {
+      "no-constant-condition": 1
+    },
+    "src/components/ai/agent-chat/AgentListPanel.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/audit-ai-chat/AuditAIChatPage.tsx": {
+      "no-constant-condition": 1
+    },
+    "src/components/audit-ai-chat/ChatHistory.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/commercial/FixtureNegotiationWorkflow.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/compliance/ComplianceAlertHistory.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/compliance/SIREMockSimulator.tsx": {
+      "prefer-const": 1
+    },
+    "src/components/compliance/ai/ComplianceAutoChecklistGenerator.tsx": {
+      "no-useless-escape": 2
+    },
+    "src/components/compliance/ai/ComplianceGapAnalyzer.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/compliance/ai/CompliancePhotoEvidenceAI.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/components/compliance/ai/ComplianceRegulatoryChangeTracker.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/compliance/roadmap/ComplianceRoadmapDashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/components/compliance/smart-evidence-organizer/AutoEvidenceGenerator.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/compliance/smart-evidence-organizer/DocumentLibrarySidebar.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/compliance/smart-evidence-organizer/EvidenceCollaboration.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/compliance/smart-evidence-organizer/EvidenceValidityTimeline.tsx": {
+      "no-useless-escape": 10
+    },
+    "src/components/compliance/smart-evidence-organizer/PackHistoryComparison.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/compliance/smart-evidence-organizer/SmartEvidenceOrganizer.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/components/compliance/world-class/AIContractGenerator.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/crew/CrewDocumentVault.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/crew/CrewFatiguePredictorDashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/crew/CrewWellnessDashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/crew/crew-wellbeing-dashboard.tsx": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/components/dashboard/enhanced-dashboard-filters.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/documents/WorldClassDocumentCenter.tsx": {
+      "jsx-a11y/no-static-element-interactions": 3
+    },
+    "src/components/documents/document-management.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/esg/SustainabilityScore.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/fleet/DigitalTwinInteractive.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/fleet/FleetCommandDashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/fleet/FleetMapBox.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/fleet/vessel-tracking.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/hr/RecruitmentPipeline.tsx": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/components/hr/VacationCalendarView.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/lvs-aceitacao/LVSAcceptanceDashboard.tsx": {
+      "@typescript-eslint/no-unused-expressions": 2,
+      "prefer-const": 1
+    },
+    "src/components/lvs-aceitacao/LVSNotificationCenter.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/maintenance/MaintenanceOCRWorkflow.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/maintenance/PMSEquipmentTree.tsx": {
+      "@typescript-eslint/no-unused-expressions": 1
+    },
+    "src/components/maintenance/PredictiveMaintenanceDashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/maritime-checklists/WorldClassChecklistSystem.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/maritime/hr-dashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/mlc/MLCComplianceByTitle.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/mlc/MLCInspectionDashboard.tsx": {
+      "no-constant-condition": 1
+    },
+    "src/components/mlc/MLCVoiceChat.tsx": {
+      "no-constant-condition": 1,
+      "prefer-const": 1
+    },
+    "src/components/mlc/MLCWorkRestEntry.tsx": {
+      "prefer-const": 1
+    },
+    "src/components/mlc/TelemedicineTab.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/notifications/real-time-notification-center.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/onboarding/OnboardingTour.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/operations/BunkerManager.tsx": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/components/operations/ClauseLibraryTab.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/operations/FreightInvoiceManager.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/operations/NoonReportManager.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/operations/PortCallManager.tsx": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/components/operations/PortCallTimeline.tsx": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/components/operations/QuickActionDialogs.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/ovid/OVIDInspectionDashboard.tsx": {
+      "prefer-const": 1
+    },
+    "src/components/ovid/OVIDInspectionHistory.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/ovid/OVIDPhotoEvidence.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/peo-dp/PeoDPOperationalWindow.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/peo-dp/PeoDPSCEManager.tsx": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/components/peo-dp/ais-simops-integration.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/components/peo-dp/computer-vision-inspector.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/peo-dp/dp-replay-system.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/peo-dp/fmea-dp-trials-integration.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/peo-dp/peo-dp-manager.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/peo-dp/pops-library.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/peo-dp/simops-manager.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/components/peotram/PeotramAuditManager.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/peotram/PeotramAuditWizard.tsx": {
+      "@typescript-eslint/no-unused-expressions": 1
+    },
+    "src/components/peotram/PeotramElementChecklist.tsx": {
+      "@typescript-eslint/no-unused-expressions": 2,
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/components/peotram/PeotramNCEscalation.tsx": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/components/procurement/PurchaseOrdersManager.tsx": {
+      "prefer-const": 1
+    },
+    "src/components/psc/PSCPackagePanel.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/settings/enhanced-settings-hub.tsx": {
+      "no-empty": 1
+    },
+    "src/components/sgso/ANPDossierExport.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/sgso/SGSOAuditTrail.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/sgso/SgsoDashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/components/ui/EnhancedCard.tsx": {
+      "jsx-a11y/heading-has-content": 1
+    },
+    "src/components/ui/MicroInteractions.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/ui/NotificationCenter.tsx": {
+      "no-empty": 3
+    },
+    "src/components/ui/advanced-search.tsx": {
+      "jsx-a11y/no-static-element-interactions": 3
+    },
+    "src/components/ui/alert.tsx": {
+      "jsx-a11y/heading-has-content": 1
+    },
+    "src/components/ui/card.tsx": {
+      "jsx-a11y/heading-has-content": 1
+    },
+    "src/components/ui/chart.tsx": {
+      "react/no-danger": 1
+    },
+    "src/components/ui/interactive-kpi-card.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/ui/notification-system.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/components/ui/pagination.tsx": {
+      "jsx-a11y/anchor-has-content": 1
+    },
+    "src/components/ui/premium-module-kit/SmartKPIGrid.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/ui/real-time-monitor.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/ui/real-time-notifications.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/components/ui/virtual-table.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/core/interop/protocolAdapter.ts": {
+      "no-case-declarations": 9
+    },
+    "src/hooks/useAuditAgentChat.ts": {
+      "no-constant-condition": 1
+    },
+    "src/hooks/useClassSurveys.ts": {
+      "prefer-const": 2
+    },
+    "src/hooks/useRecentlyVisited.ts": {
+      "prefer-const": 1
+    },
+    "src/hooks/useUniversalExport.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/integrations/interop/protocolAdapter.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/lib/ai-prompts/__tests__/ai-prompts.test.ts": {
+      "no-misleading-character-class": 2,
+      "no-useless-escape": 1
+    },
+    "src/lib/integration/install-auto-integration.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/lib/logger.ts": {
+      "no-console": 5
+    },
+    "src/lib/logger/structured-logger.ts": {
+      "no-console": 2
+    },
+    "src/lib/mapbox-shim.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 2
+    },
+    "src/lib/maritime/offline-sync.ts": {
+      "no-constant-condition": 1
+    },
+    "src/lib/monitoring/structured-logging.ts": {
+      "no-console": 2
+    },
+    "src/lib/offline/conflict-resolution.ts": {
+      "no-case-declarations": 1
+    },
+    "src/lib/offline/db.ts": {
+      "@typescript-eslint/no-this-alias": 1
+    },
+    "src/lib/offline/request-batcher.ts": {
+      "prefer-const": 1
+    },
+    "src/lib/pdf/generatePayslipPDF.ts": {
+      "prefer-const": 1
+    },
+    "src/lib/peotram-intelligence/lv-import.ts": {
+      "no-irregular-whitespace": 1
+    },
+    "src/lib/security/csp-config.ts": {
+      "no-useless-escape": 1
+    },
+    "src/lib/security/input-validation.ts": {
+      "no-useless-escape": 1
+    },
+    "src/lib/security/input-validator.ts": {
+      "no-useless-escape": 3
+    },
+    "src/lib/security/iso27001-controls.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/lib/syncEngine.ts": {
+      "no-case-declarations": 2
+    },
+    "src/lib/unified/logger.unified.ts": {
+      "no-console": 3
+    },
+    "src/lib/utils/logger-enhanced.ts": {
+      "no-console": 2
+    },
+    "src/lib/utils/logger.ts": {
+      "no-console": 4
+    },
+    "src/lib/utils/production-logger.ts": {
+      "no-console": 2
+    },
+    "src/lib/validation/form-validation.ts": {
+      "no-useless-escape": 3
+    },
+    "src/main.tsx": {
+      "no-console": 1
+    },
+    "src/middleware/security.middleware.ts": {
+      "no-useless-escape": 2
+    },
+    "src/mobile/ai/index.ts": {
+      "no-case-declarations": 1
+    },
+    "src/mobile/hooks/useRuntimeOptimization.ts": {
+      "react-hooks/rules-of-hooks": 1
+    },
+    "src/mobile/services/data-compression.ts": {
+      "no-constant-condition": 2
+    },
+    "src/mobile/services/enhanced-sync-engine.ts": {
+      "no-case-declarations": 2
+    },
+    "src/mobile/services/syncQueue.ts": {
+      "no-case-declarations": 4
+    },
+    "src/mobile/workers/heavy-computation.worker.ts": {
+      "no-useless-escape": 1
+    },
+    "src/modules/analytics/AnalyticsCoreProfessional.tsx": {
+      "prefer-const": 1
+    },
+    "src/modules/compliance-hub/components/ComplianceAlertsPanel.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/modules/compliance-hub/hooks/useComplianceData.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/modules/crew-management/components/CrewAICopilot.tsx": {
+      "no-constant-condition": 1
+    },
+    "src/modules/medical-infirmary/components/CrewHealthTab.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/modules/operations/components/MissionControlCenter.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/modules/procurement-inventory/components/NotificationsDialog.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/modules/procurement-inventory/components/SupplierPerformanceDashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/modules/system-watchdog/watchdog-service.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 2
+    },
+    "src/pages/APIDeveloperPortalPage.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/CommercialOperationsHub.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2
+    },
+    "src/pages/ComputerVisionInspectorPage.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/CrewMarketplacePage.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/DemoLauncher.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/DevRoutesDashboard.tsx": {
+      "jsx-a11y/no-static-element-interactions": 2,
+      "react-hooks/rules-of-hooks": 3
+    },
+    "src/pages/FlagStateCompliancePage.tsx": {
+      "@typescript-eslint/no-unused-expressions": 1
+    },
+    "src/pages/IoTWearablesDashboardPage.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/admin/dashboard.tsx": {
+      "@typescript-eslint/no-unsafe-function-type": 2
+    },
+    "src/pages/admin/documents/templates-dynamic.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/advanced/marpol/MARPOLTabs.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/calendar/CalendarGrid.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/enterprise/CrewMatchingPage.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/enterprise/FormsBuilderPage.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/enterprise/OCIMFAssessmentPage.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/enterprise/rag/ConversationSidebar.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/landing/LandingHero.tsx": {
+      "jsx-a11y/anchor-is-valid": 3
+    },
+    "src/pages/tracking/RealTimeTrackingPage.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/pages/workflow/WorkflowTabs.tsx": {
+      "jsx-a11y/no-static-element-interactions": 1
+    },
+    "src/services/ai/agent-hierarchy.service.ts": {
+      "prefer-const": 1
+    },
+    "src/tests/accessibility-audit.test.tsx": {
+      "no-console": 3
+    },
+    "src/tests/aria-label-coverage.test.ts": {
+      "no-console": 5
+    },
+    "src/tests/design-system.test.ts": {
+      "@typescript-eslint/no-require-imports": 2
+    },
+    "src/tests/ghost-button-audit.test.ts": {
+      "no-console": 3
+    },
+    "src/tests/navigation-spa.test.ts": {
+      "no-console": 3
+    },
+    "src/tests/production-readiness.test.ts": {
+      "no-console": 2
+    },
+    "src/tests/supabase-hooks-integration.test.ts": {
+      "no-console": 8
+    },
+    "src/types/mqtt.d.ts": {
+      "@typescript-eslint/no-unsafe-function-type": 1
+    },
+    "src/types/webrtc.d.ts": {
+      "@typescript-eslint/no-empty-object-type": 3
+    },
+    "tests/critical/critical-features.spec.ts": {
+      "no-console": 1
+    },
+    "tests/e2e-crew-management.spec.ts": {
+      "no-console": 1
+    },
+    "tests/e2e-dashboard.spec.ts": {
+      "no-console": 3
+    },
+    "tests/e2e-document-hub.spec.ts": {
+      "no-console": 3
+    },
+    "tests/e2e/control-hub-patch549.spec.ts": {
+      "no-console": 1
+    },
+    "tests/e2e/crew-patch549.spec.ts": {
+      "no-console": 1
+    },
+    "tests/e2e/dashboard-patch549.spec.ts": {
+      "no-console": 2
+    },
+    "tests/e2e/maritime-connectivity.spec.ts": {
+      "no-console": 2
+    },
+    "tests/e2e/smoke-routes.spec.ts": {
+      "no-console": 1
+    },
+    "tests/e2e/voyages.spec.ts": {
+      "no-console": 1
+    },
+    "tests/integration/mobile-offline.test.ts": {
+      "@typescript-eslint/no-unused-expressions": 1
+    },
+    "tests/load-tests/stress-core.ts": {
+      "no-console": 37
+    },
+    "tests/performance/bundle-limits.test.ts": {
+      "no-console": 3,
+      "no-empty": 2
+    },
+    "tests/performance/lighthouse-v4.spec.ts": {
+      "no-console": 17,
+      "prefer-const": 1
+    },
+    "tests/regression-suite.test.tsx": {
+      "no-console": 19
+    }
+  }
+}

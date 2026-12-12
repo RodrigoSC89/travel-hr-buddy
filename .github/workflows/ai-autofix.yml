@@ -2,7 +2,9 @@ name: Nautilus Intelligence Core
 
 on:
   workflow_run:
-    workflows: ["Build Nautilus One", "Test Coverage & Summary", "Validate Buttons and Accessibility"]
+    # Os workflows antigos ("Build Nautilus One", "Test Coverage & Summary", "Validate Buttons and Accessibility")
+    # foram consolidados no workflow "CI" (ci.yml).
+    workflows: ["CI"]
     types:
       - completed
 
@@ -11,10 +13,14 @@ permissions:
   pull-requests: write
   issues: write
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   ai-autofix:
     name: 🤖 AI-Powered Analysis & Auto-Fix
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Only run if the workflow failed
     if: ${{ github.event.workflow_run.conclusion == 'failure' }}
     
@@ -27,7 +33,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies

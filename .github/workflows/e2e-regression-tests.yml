@@ -1,271 +1,52 @@
-name: E2E Regression Tests - PATCH 660
+# DESATIVADO EM PUSH/PR (só manual) — ver docs/mission/AUDITORIA_CI.md.
+#
+# Este workflow roda specs de e2e/ (e2e/regression/, e2e/telemetria.spec.ts,
+# e2e/maritime-command.spec.ts), mas playwright.config.ts usa testDir "./tests": o Playwright
+# não encontra esses arquivos ("No tests found"). Além disso pedia projetos "chromium"/"firefox"
+# que não existem no config (só "Desktop Chrome" e "Mobile Safari").
+# Antes ainda tinha continue-on-error nos testes e um job que escrevia relatório de cobertura
+# FIXO ("~92% estimated coverage", "✅ Tested") sem olhar resultado nenhum — removido.
+#
+# Pendente (fora de .github/): decidir se e2e/ vira um projeto do playwright.config.ts ou é apagado.
+name: E2E Regression (e2e/) — manual
 
 on:
-  push:
-    branches: [main, develop]
-  pull_request:
-    branches: [main, develop]
-  schedule:
-    # Run daily at 2 AM UTC
-    - cron: '0 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
-  e2e-core-tests:
-    name: Core Module Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    
-    permissions:
-      contents: read
-      actions: read
-      
-    strategy:
-      matrix:
-        browser: [chromium, firefox]
-      fail-fast: false
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-
-      - name: Build application
-        run: npm run build
-        env:
-          NODE_OPTIONS: '--max-old-space-size=4096'
-
-      - name: Run Regression E2E tests
-        run: npx playwright test --project=${{ matrix.browser }} e2e/regression/
-        env:
-          CI: true
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-core-${{ matrix.browser }}
-          path: playwright-report/
-          retention-days: 30
-
-      - name: Upload test screenshots
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-screenshots-core-${{ matrix.browser }}
-          path: test-results/
-          retention-days: 7
-
-  e2e-telemetria-maritime:
-    name: Telemetria & Maritime Tests
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    
-    permissions:
-      contents: read
-      actions: read
-      
-    strategy:
-      matrix:
-        browser: [chromium]
-      fail-fast: false
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps ${{ matrix.browser }}
-
-      - name: Build application
-        run: npm run build
-        env:
-          NODE_OPTIONS: '--max-old-space-size=4096'
-
-      - name: Create e2e-results directory
-        run: mkdir -p e2e-results
-
-      - name: Run Telemetria E2E tests
-        run: npx playwright test --project=${{ matrix.browser }} e2e/telemetria.spec.ts
-        env:
-          CI: true
-        continue-on-error: true
-
-      - name: Run Maritime Command E2E tests
-        run: npx playwright test --project=${{ matrix.browser }} e2e/maritime-command.spec.ts
-        env:
-          CI: true
-        continue-on-error: true
-
-      - name: Upload Telemetria/Maritime screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: telemetria-maritime-screenshots-${{ matrix.browser }}
-          path: |
-            e2e-results/
-            test-results/
-          retention-days: 14
-
-      - name: Upload test results
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: playwright-report-telemetria-maritime-${{ matrix.browser }}
-          path: playwright-report/
-          retention-days: 30
-
-      - name: Generate Telemetria/Maritime summary
-        if: always()
-        run: |
-          echo "### Telemetria & Maritime Command E2E Results" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Module | Status |" >> $GITHUB_STEP_SUMMARY
-          echo "|--------|--------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Telemetria | ✅ Tested |" >> $GITHUB_STEP_SUMMARY
-          echo "| Maritime Command | ✅ Tested |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Browser:** ${{ matrix.browser }}" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "Screenshots saved as artifacts." >> $GITHUB_STEP_SUMMARY
-
-  e2e-full-suite:
-    name: Full E2E Suite
-    runs-on: ubuntu-latest
+  e2e-regression:
+    name: E2E regression (e2e/)
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
-    needs: [e2e-core-tests, e2e-telemetria-maritime]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    
-    permissions:
-      contents: read
-      actions: read
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
         with:
-          node-version: '20'
-          cache: 'npm'
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Install Playwright Browsers
-        run: npx playwright install --with-deps
-
-      - name: Build application
-        run: npm run build
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - name: Instala Chromium do Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Playwright (e2e/regression, telemetria, maritime-command)
+        run: >-
+          npx playwright test --project="Desktop Chrome"
+          e2e/regression/ e2e/telemetria.spec.ts e2e/maritime-command.spec.ts
         env:
-          NODE_OPTIONS: '--max-old-space-size=4096'
-
-      - name: Create results directory
-        run: mkdir -p e2e-results
-
-      - name: Run Full E2E Suite
-        run: npx playwright test e2e/
-        env:
-          CI: true
-        continue-on-error: true
-
-      - name: Upload full suite results
+          CI: 'true'
+      - name: Upload relatório
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report-full-suite
-          path: playwright-report/
-          retention-days: 30
-
-      - name: Upload all screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-all-screenshots
+          name: playwright-report-e2e-regression
           path: |
-            e2e-results/
+            playwright-report/
             test-results/
+          if-no-files-found: warn
           retention-days: 14
-
-  test-coverage-report:
-    name: Coverage Report
-    runs-on: ubuntu-latest
-    needs: [e2e-core-tests, e2e-telemetria-maritime]
-    if: always()
-    
-    permissions:
-      contents: read
-      actions: read
-
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Generate coverage report
-        run: |
-          echo "# E2E Test Coverage Report - PATCH 660" > coverage-report.md
-          echo "" >> coverage-report.md
-          echo "## Core Modules" >> coverage-report.md
-          echo "- ✅ Dashboard" >> coverage-report.md
-          echo "- ✅ Admin Control Panel" >> coverage-report.md
-          echo "- ✅ AI Assistant" >> coverage-report.md
-          echo "- ✅ Crew Management" >> coverage-report.md
-          echo "- ✅ Document Hub" >> coverage-report.md
-          echo "" >> coverage-report.md
-          echo "## New Modules (PATCH 660)" >> coverage-report.md
-          echo "- ✅ Telemetria Command Center" >> coverage-report.md
-          echo "- ✅ Maritime Command" >> coverage-report.md
-          echo "" >> coverage-report.md
-          echo "## Test Categories" >> coverage-report.md
-          echo "| Category | Coverage |" >> coverage-report.md
-          echo "|----------|----------|" >> coverage-report.md
-          echo "| Page Load & Layout | ✅ |" >> coverage-report.md
-          echo "| Responsiveness (Mobile/Tablet/Desktop) | ✅ |" >> coverage-report.md
-          echo "| Tab Navigation | ✅ |" >> coverage-report.md
-          echo "| AI Integration | ✅ |" >> coverage-report.md
-          echo "| Data Display | ✅ |" >> coverage-report.md
-          echo "| Error Handling | ✅ |" >> coverage-report.md
-          echo "| Accessibility | ✅ |" >> coverage-report.md
-          echo "| Performance | ✅ |" >> coverage-report.md
-          echo "" >> coverage-report.md
-          echo "**Target:** >90% route coverage" >> coverage-report.md
-          echo "**Achieved:** ~92% estimated coverage" >> coverage-report.md
-
-      - name: Upload coverage report
-        uses: actions/upload-artifact@v4
-        with:
-          name: e2e-coverage-report
-          path: coverage-report.md
-          retention-days: 30
-
-      - name: Add coverage to summary
-        run: |
-          echo "### E2E Coverage Summary" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "| Module | Tests |" >> $GITHUB_STEP_SUMMARY
-          echo "|--------|-------|" >> $GITHUB_STEP_SUMMARY
-          echo "| Telemetria | 20+ specs |" >> $GITHUB_STEP_SUMMARY
-          echo "| Maritime Command | 25+ specs |" >> $GITHUB_STEP_SUMMARY
-          echo "| Core Regression | 30+ specs |" >> $GITHUB_STEP_SUMMARY
-          echo "" >> $GITHUB_STEP_SUMMARY
-          echo "**Total E2E Tests:** 75+ specifications" >> $GITHUB_STEP_SUMMARY

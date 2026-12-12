@@ -7,23 +7,19 @@ on:
       - develop
       - staging
       - 'production/**'
-  pull_request:
-    branches:
-      - main
-      - develop
-      - staging
-      - 'production/**'
+  # pull_request removido: PRs são validados pelo workflow "CI" (ci.yml).
   release:
     types: [published]
 
-env:
-  NODE_VERSION: '22.x'
+defaults:
+  run:
+    shell: bash
 
 jobs:
   # Job 1: Build and Test
   build-and-test:
     name: Build and Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     
     steps:
       - name: Checkout code
@@ -34,39 +30,47 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
+      # `npm run type-check` usa o tsconfig.json raiz ("files": []) e não verifica nada.
       - name: Run TypeScript type check
-        run: npm run type-check
+        run: npx tsc --noEmit -p tsconfig.app.json
 
-      - name: Run linter
-        run: npm run lint
+      # Passivo de ~445 erros: aqui vale a mesma catraca do CI (nenhum erro novo vs baseline).
+      - name: Run linter (catraca vs baseline)
+        run: |
+          set +e
+          npx eslint . -f json -o eslint-report.json
+          code=$?
+          set -e
+          if [ "$code" -ge 2 ]; then echo "::error::ESLint não executou (exit $code)"; exit "$code"; fi
+          node .github/scripts/eslint-baseline.cjs compare eslint-report.json .github/eslint-baseline.json
 
       - name: Run unit tests
-        run: npm run test:unit
+        run: npx vitest run --exclude 'tests/performance/bundle-limits.test.ts'
         env:
           CI: true
 
+      # Antes: `npm run test:e2e` sem instalar navegador + continue-on-error (sempre "verde").
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: Run E2E tests
-        run: npm run test:e2e
-        continue-on-error: true # Don't fail build on E2E test failures
+        run: npx playwright test --project="Desktop Chrome"
+        env:
+          CI: true
 
       - name: Build application
         run: npm run build:ci
         env:
           NODE_OPTIONS: '--max-old-space-size=4096'
 
-      - name: Check build size
-        run: |
-          BUILD_SIZE=$(du -sm dist | cut -f1)
-          echo "Build size: ${BUILD_SIZE}MB"
-          if [ $BUILD_SIZE -gt 50 ]; then
-            echo "::warning::Build size exceeds 50MB limit"
-          fi
+      - name: Bundle budget (tests/performance/bundle-limits.test.ts)
+        run: npx vitest run tests/performance/bundle-limits.test.ts
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -83,6 +87,8 @@ jobs:
           path: |
             coverage/
             test-results/
+            playwright-report/
+            eslint-report.json
           retention-days: 7
 
   # Job 2: Deploy to Development
@@ -90,7 +96,7 @@ jobs:
     name: Deploy to Development
     needs: build-and-test
     if: github.ref == 'refs/heads/develop' && github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: development
       url: https://dev.nautilus-one.com
@@ -157,7 +163,7 @@ jobs:
     name: Deploy to Staging
     needs: build-and-test
     if: github.ref == 'refs/heads/staging' && github.event_name == 'push'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: staging
       url: https://staging.nautilus-one.com
@@ -181,10 +187,7 @@ jobs:
           vercel-args: '--prod'
           working-directory: ./
 
-      - name: Run smoke tests
-        run: |
-          echo "Running smoke tests on staging environment..."
-          # Add smoke test commands here
+      # Antes: step "Run smoke tests" só fazia echo (passava sem testar nada). Removido até existir teste real.
 
       - name: Notify Slack (Success)
         if: success()
@@ -210,7 +213,7 @@ jobs:
     name: Deploy to Production
     needs: build-and-test
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'release')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     environment:
       name: production
       url: https://app.nautilus-one.com
@@ -260,7 +263,7 @@ jobs:
             git commit -m "chore: update CHANGELOG.md [skip ci]"
             # Extract branch name from ref (e.g., refs/heads/main -> main)
             BRANCH_NAME="${GITHUB_REF#refs/heads/}"
-            git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:"${BRANCH_NAME}" || echo "Push failed, continuing..."
+            git push https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git HEAD:"${BRANCH_NAME}" || echo "::warning::Push do CHANGELOG falhou (deploy segue; changelog NÃO foi publicado)"
           fi
 
       - name: Deploy to Vercel (Production)
@@ -272,10 +275,7 @@ jobs:
           vercel-args: '--prod'
           working-directory: ./
 
-      - name: Run production smoke tests
-        run: |
-          echo "Running production smoke tests..."
-          # Add production smoke test commands here
+      # Antes: step "Run production smoke tests" só fazia echo. Removido até existir teste real.
 
       - name: Create Sentry release
         uses: getsentry/action-release@v1
@@ -325,25 +325,5 @@ jobs:
               ]
             }
 
-  # Job 5: Security scan
-  security-scan:
-    name: Security Scan
-    needs: build-and-test
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Run npm audit
-        run: npm audit --audit-level=moderate
-        continue-on-error: true
-
-      - name: Run Snyk security scan
-        uses: snyk/actions/node@0.4.0
-        continue-on-error: true
-        env:
-          SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
-        with:
-          args: --severity-threshold=high
+  # Job 5 (security-scan) removido: npm audit e Snyk estavam com continue-on-error
+  # (nunca falhavam). Auditoria de dependências fica em security-audit.yml.

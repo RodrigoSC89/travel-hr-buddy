@@ -6,11 +6,15 @@ on:
   push:
     branches: [main]
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   interactivity_gate:
     name: Interactivity & Completeness Check
-    runs-on: ubuntu-latest
-    
+    runs-on: ubuntu-24.04
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -18,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
@@ -49,10 +53,10 @@ jobs:
 
   module_scores:
     name: Module Completeness Scores
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: interactivity_gate
     if: always()
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4

@@ -9,14 +9,15 @@ on:
       - 'production/**'
   workflow_dispatch:
 
-env:
-  NODE_VERSION: '22.x'
+defaults:
+  run:
+    shell: bash
 
 jobs:
   # Job 1: Pre-release validations
   pre-release-validation:
     name: Pre-Release Validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     
     steps:
       - name: Checkout code
@@ -27,19 +28,25 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
+      # `npm run type-check` usa o tsconfig.json raiz ("files": []) e não verifica nada.
       - name: Run TypeScript type check
-        run: npm run type-check
-        continue-on-error: false
+        run: npx tsc --noEmit -p tsconfig.app.json
 
-      - name: Run linter
-        run: npm run lint
-        continue-on-error: false
+      # Passivo de ~445 erros de ESLint: catraca (nenhum erro novo vs baseline).
+      - name: Run linter (catraca vs baseline)
+        run: |
+          set +e
+          npx eslint . -f json -o eslint-report.json
+          code=$?
+          set -e
+          if [ "$code" -ge 2 ]; then echo "::error::ESLint não executou (exit $code)"; exit "$code"; fi
+          node .github/scripts/eslint-baseline.cjs compare eslint-report.json .github/eslint-baseline.json
 
       - name: Check type safety coverage
         run: |
@@ -47,7 +54,7 @@ jobs:
           # Count total .ts/.tsx files
           TOTAL_FILES=$(find src -name "*.ts" -o -name "*.tsx" | wc -l)
           # Count files with 'any' type
-          ANY_COUNT=$(grep -r ": any" src --include="*.ts" --include="*.tsx" | wc -l || echo "0")
+          ANY_COUNT=$( (grep -r ": any" src --include="*.ts" --include="*.tsx" || [ $? -eq 1 ]) | wc -l)  # grep exit 1 = nenhum match
           
           echo "📊 Total TypeScript files: $TOTAL_FILES"
           echo "⚠️  Files with 'any' type usage: $ANY_COUNT"
@@ -83,18 +90,8 @@ jobs:
         env:
           CI: true
 
-      - name: Check test coverage
-        run: |
-          if [ -f coverage/coverage-summary.json ]; then
-            COVERAGE=$(node -e "console.log(require('./coverage/coverage-summary.json').total.lines.pct)")
-            echo "📊 Test coverage: ${COVERAGE}%"
-            
-            if (( $(echo "$COVERAGE < 70" | bc -l) )); then
-              echo "::warning::Test coverage is below 70% target"
-            else
-              echo "✅ Test coverage meets target"
-            fi
-          fi
+      # Removido "Check test coverage": `test:unit` não gera coverage/coverage-summary.json,
+      # então o step nunca verificava nada (e passava).
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
@@ -106,7 +103,7 @@ jobs:
   # Job 2: E2E Tests
   e2e-tests:
     name: E2E Tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: pre-release-validation
     
     steps:
@@ -116,17 +113,17 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
 
       - name: Run E2E tests
-        run: npm run test:e2e
+        run: npx playwright test --project="Desktop Chrome"
         env:
           CI: true
 
@@ -143,7 +140,7 @@ jobs:
   # Job 3: Lighthouse CI
   lighthouse-ci:
     name: Lighthouse Performance Check
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: pre-release-validation
     
     steps:
@@ -153,7 +150,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
@@ -172,17 +169,15 @@ jobs:
           uploadArtifacts: true
           temporaryPublicStorage: true
 
-      - name: Check Lighthouse scores
-        run: |
-          echo "🔍 Lighthouse scores validation..."
-          # This will be checked by the Lighthouse CI action
-          echo "✅ Lighthouse CI completed. Check the report for details."
 
   # Job 4: Security Scan
+  # INFORMATIVO (não bloqueante): há vulnerabilidades pré-existentes (npm audit). Fica vermelho
+  # quando houver achados, sem bloquear; não entra no validation-summary.
   security-scan:
-    name: Security Scan
-    runs-on: ubuntu-latest
+    name: Security Scan (informativo)
+    runs-on: ubuntu-24.04
     needs: pre-release-validation
+    continue-on-error: true
     
     steps:
       - name: Checkout code
@@ -191,25 +186,25 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: ${{ env.NODE_VERSION }}
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
+      - name: Check for outdated dependencies (relatório)
+        run: |
+          set +e
+          npm outdated
+          echo "npm outdated exit: $? (1 = há pacotes desatualizados; apenas informativo)"
+
       - name: Run npm audit
-        run: |
-          npm audit --audit-level=moderate || echo "::warning::Security vulnerabilities found"
-          
-      - name: Check for outdated dependencies
-        run: |
-          echo "🔍 Checking for outdated dependencies..."
-          npm outdated || echo "Some dependencies are outdated"
+        run: npm audit --audit-level=moderate
 
   # Job 5: Supabase Schema Validation
   supabase-validation:
     name: Supabase Schema Validation
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: pre-release-validation
     
     steps:
@@ -237,7 +232,7 @@ jobs:
   # Job 6: Final validation summary
   validation-summary:
     name: Validation Summary
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [pre-release-validation, e2e-tests, lighthouse-ci, security-scan, supabase-validation]
     if: always()
     
@@ -265,45 +260,5 @@ jobs:
             exit 1
           fi
 
-      - name: Create validation badge
-        run: |
-          echo "🏷️ Production validation badge: PASSED"
-          # In a real scenario, this could update a badge or status
-
-  # Job 7: Deploy to staging for final validation
-  deploy-staging:
-    name: Deploy to Staging
-    runs-on: ubuntu-latest
-    needs: [validation-summary]
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/heads/production/')
-    environment:
-      name: staging
-      url: https://staging.nautilus-one.com
-    
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          name: production-build-${{ github.sha }}
-          path: dist/
-
-      - name: Deploy to staging
-        run: |
-          echo "🚀 Deploying to staging environment..."
-          echo "This would deploy to Vercel/Netlify staging environment"
-          # Actual deployment would happen here
-
-      - name: Run smoke tests on staging
-        run: |
-          echo "🧪 Running smoke tests on staging..."
-          # Add smoke test commands here
-          
-      - name: Notify team
-        if: success()
-        run: |
-          echo "📢 Notifying team about staging deployment..."
-          echo "✅ Staging deployment successful"
-          echo "🔗 URL: https://staging.nautilus-one.com"
+  # Job 7 (deploy-staging) removido: só fazia `echo` ("Staging deployment successful")
+  # sem implantar nada nem rodar smoke tests.
