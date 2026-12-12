@@ -3,7 +3,7 @@ import { Badge } from "@/components/ui/badge";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
-export const SAMPLE_DATA_TOOLTIP =
+const SAMPLE_DATA_TOOLTIP =
   "Valores ilustrativos — conecte dados reais para ver números da sua frota.";
 
 interface SampleDataBadgeProps {

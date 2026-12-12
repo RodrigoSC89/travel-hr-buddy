@@ -98,24 +98,26 @@ describe('PARITY TEST SUITE v2.0', () => {
   });
 
   describe('4. 7 Mega-Hubs Structure', () => {
-    it('should have 7 sidebar groups', () => {
-      expect(SIDEBAR_ROUTES.length).toBe(7);
+    // v10 menu: areas renamed to PT-BR (and Tripulação / Administração added), but every
+    // mega-hub must still be reachable from the sidebar.
+    it('should keep at least the 7 hub areas in the sidebar', () => {
+      expect(SIDEBAR_ROUTES.length).toBeGreaterThanOrEqual(7);
     });
 
     const expectedHubs = [
-      { title: '🎯 Command', path: '/command' },
-      { title: '🚀 Ops', path: '/ops' },
-      { title: '🔧 Maintenance', path: '/maintenance' },
-      { title: '🤖 AI', path: '/ai' },
-      { title: '📡 Tracking', path: '/tracking' },
-      { title: '🛡️ Compliance', path: '/compliance' },
-      { title: '📚 Workbench', path: '/workbench' },
+      { title: 'Command', path: '/command' },
+      { title: 'Ops', path: '/ops' },
+      { title: 'Maintenance', path: '/maintenance' },
+      { title: 'AI', path: '/ai' },
+      { title: 'Tracking', path: '/tracking' },
+      { title: 'Compliance', path: '/compliance' },
+      { title: 'Workbench', path: '/workbench' },
     ];
 
     expectedHubs.forEach((hub) => {
-      it(`${hub.title} mega-hub should exist`, () => {
-        const found = SIDEBAR_ROUTES.find(g => g.title === hub.title);
-        expect(found).toBeDefined();
+      it(`${hub.title} mega-hub (${hub.path}) should be reachable from the sidebar`, () => {
+        const found = getAllRoutes().some(r => r.path.split('?')[0] === hub.path);
+        expect(found).toBe(true);
       });
     });
   });
