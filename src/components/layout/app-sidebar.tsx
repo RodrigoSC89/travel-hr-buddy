@@ -14,7 +14,7 @@ import React, { useState, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebarActions } from "@/hooks/use-sidebar-actions";
 import { 
-  ChevronDown, LogOut, Building2, Search, Star, Clock, X,
+  ChevronDown, LogOut, Search, Star, Clock, X,
   Sparkles, Wifi, WifiOff
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,6 +25,7 @@ import { useOrganization } from "@/contexts/OrganizationContext";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { resolveActiveNavPath } from "@/lib/nav-active";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sidebar,
@@ -158,11 +159,23 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
     );
   };
 
-  const isItemActive = (path: string) => {
-    const basePath = path.split('?')[0];
-    const currentBase = location.pathname;
-    return currentBase === basePath;
-  };
+  // A single entry is highlighted, taking ?tab= / ?section= into account
+  const activePath = useMemo(
+    () => resolveActiveNavPath(
+      SIDEBAR_ROUTES.flatMap(group => group.items.map(item => item.path)),
+      { pathname: location.pathname, search: location.search },
+      { "/": "/command" },
+    ),
+    [location.pathname, location.search],
+  );
+  const isItemActive = (path: string) => path === activePath;
+
+  // Keep the area that contains the current page expanded
+  React.useEffect(() => {
+    if (!activePath) return;
+    const group = SIDEBAR_ROUTES.find(g => g.items.some(i => i.path === activePath));
+    if (group) setOpenItems(prev => (prev.includes(group.title) ? prev : [...prev, group.title]));
+  }, [activePath]);
 
   const handleItemClick = (url: string) => {
     handleNavigation(url);
@@ -173,11 +186,18 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
   };
 
   // All items flat for search
+  // (respects group/item role restrictions so admin entries never leak into search)
   const allItems = useMemo(() => {
-    return SIDEBAR_ROUTES.flatMap(group => 
-      group.items.map(item => ({ ...item, groupTitle: group.title }))
-    );
-  }, []);
+    const allowed = (roles?: UserRole[]) =>
+      !roles || roles.length === 0 || (!!userRole && roles.includes(userRole as UserRole));
+    return SIDEBAR_ROUTES
+      .filter(group => allowed(group.requiredRoles))
+      .flatMap(group =>
+        group.items
+          .filter(item => allowed(item.requiredRoles))
+          .map(item => ({ ...item, groupTitle: group.title }))
+      );
+  }, [userRole]);
 
   // Search filtered items
   const filteredItems = useMemo(() => {
@@ -459,27 +479,6 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
             </SidebarGroup>
           )}
 
-          {/* SaaS Manager - Super Admin Only */}
-          {userRole === "admin" && !filteredItems && (
-            <SidebarGroup>
-              {!collapsed && <SidebarGroupLabel className="text-xs">Admin</SidebarGroupLabel>}
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton 
-                      onClick={() => handleItemClick("/saas-manager")}
-                      isActive={isItemActive("/saas-manager")}
-                      className="w-full justify-start rounded-lg"
-                      title={collapsed ? "SaaS Manager" : undefined}
-                    >
-                      <Building2 className="h-4 w-4" />
-                      {!collapsed && <span className="ml-2">SaaS Manager</span>}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
         </ScrollArea>
       </SidebarContent>
 

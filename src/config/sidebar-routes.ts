@@ -1,20 +1,17 @@
 /**
- * ⚡ SIDEBAR ROUTES - v9.0 MEGA-FUSION CONSOLIDADA
+ * ⚡ SIDEBAR ROUTES — v10 (menu em PT-BR organizado por área de trabalho)
  * =========================================================
- * 7 MEGA-HUBs CANÔNICOS — Sidebar enxuto
- * 
- * Módulos absorvidos ficam dentro da aba "📦 Módulos" de cada hub.
- * O sidebar mostra apenas hubs + tabs principais.
- * 
- * GARANTIAS:
- * ✅ 7 mega-hubs canônicos
- * ✅ Zero funcionalidades perdidas (absorvidas nos hubs)
- * ✅ 12 Auditorias Marítimas via Compliance Hub
- * ✅ 10 Agentes IA via AI Hub
- * ✅ ~120 módulos acessíveis via aba "Módulos" em cada hub
+ * Mesmos hubs e mesmas telas da v9 — nenhum caminho foi removido —
+ * reorganizados em áreas com nomes em português:
+ *   Início · Frota & Operações · Rastreamento · Manutenção · Tripulação ·
+ *   Compliance · Inteligência Artificial · Gestão & Documentos · Administração
+ *
+ * Regras:
+ *  - cada item tem um caminho único (o destaque do menu depende disso);
+ *  - "Administração" só aparece para o perfil admin;
+ *  - o catálogo completo de módulos fica em /modulos (Todos os módulos).
  * =========================================================
  */
-
 import {
   Ship, Shield, Brain, Activity, Target, Eye, Satellite,
   Anchor, Wrench, Compass, Map, Users, FileText,
@@ -23,7 +20,7 @@ import {
   Cpu, AlertTriangle,
   DollarSign, Leaf, ClipboardList, Cloud,
   Calendar, Radio, Globe,
-  Lock, Fuel, Layers
+  Lock, Fuel, Layers, LayoutGrid, Repeat, Building2
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -61,132 +58,129 @@ export const ROLE_HIERARCHY: Record<UserRole, number> = {
 };
 
 /**
- * SIDEBAR v9.0 — 7 MEGA-HUBs com tabs principais apenas
- * Módulos absorvidos acessíveis via aba "📦 Módulos" dentro de cada hub
+ * Menu principal — áreas de trabalho em PT-BR.
+ * Módulos que não estão aqui continuam acessíveis pela aba "Módulos" de cada hub
+ * e pela página "Todos os módulos" (/modulos).
  */
 export const SIDEBAR_ROUTES: SidebarGroup[] = [
-  // ═══════════════════════════════════════════════════════════
-  // A. 🎯 COMMAND - Central Operacional
-  // ═══════════════════════════════════════════════════════════
   {
-    title: "🎯 Command",
+    title: "🏠 Início",
     defaultOpen: true,
     items: [
-      { label: "Command Center", path: "/command", icon: Compass, emoji: "📊", badge: "HUB" },
-      { label: "Operations", path: "/command?tab=operations", icon: Activity, emoji: "⚡" },
-      { label: "Executive", path: "/command?tab=executive", icon: BarChart3, emoji: "📈" },
+      { label: "Visão geral", path: "/command", icon: Compass, emoji: "📊", badge: "HUB" },
+      { label: "Operações em tempo real", path: "/command?tab=operations", icon: Activity, emoji: "⚡" },
+      { label: "Painel executivo", path: "/command?tab=executive", icon: BarChart3, emoji: "📈" },
       { label: "NOC 24/7", path: "/command?tab=noc", icon: Eye, emoji: "🖥️" },
-      { label: "SOC Security", path: "/command?tab=soc", icon: Shield, emoji: "🛡️" },
-      { label: "Digital Twin", path: "/command?tab=digital-twin", icon: Ship, emoji: "🚢" },
-      { label: "AI Copiloto", path: "/command?tab=ai-copilot", icon: Brain, emoji: "🧠" },
+      { label: "Segurança (SOC)", path: "/command?tab=soc", icon: Shield, emoji: "🛡️" },
+      { label: "Gêmeo digital da frota", path: "/command?tab=digital-twin", icon: Ship, emoji: "🚢" },
+      { label: "Copiloto IA", path: "/command?tab=ai-copilot", icon: Brain, emoji: "🧠" },
+      { label: "Todos os módulos", path: "/modulos", icon: LayoutGrid, emoji: "🧭" },
     ],
   },
-
-  // ═══════════════════════════════════════════════════════════
-  // B. 🚀 OPS - Operações, Frota, Viagens, Finanças
-  // ═══════════════════════════════════════════════════════════
   {
-    title: "🚀 Ops",
+    title: "🚢 Frota & Operações",
     defaultOpen: false,
     items: [
-      { label: "Operations Hub", path: "/ops", icon: Compass, emoji: "🚀", badge: "HUB" },
-      { label: "Maritime", path: "/ops?tab=maritime", icon: Anchor, emoji: "⚓" },
-      { label: "Fleet", path: "/ops?tab=fleet", icon: Ship, emoji: "🚢" },
-      { label: "Voyage", path: "/ops?tab=voyage", icon: Map, emoji: "🗺️" },
-      { label: "Missions", path: "/ops?tab=missions", icon: Target, emoji: "🎯" },
-      { label: "Logistics", path: "/ops?tab=logistics", icon: Package, emoji: "📦" },
-      { label: "Contracts", path: "/ops?tab=contracts", icon: FileText, emoji: "📝" },
-      { label: "Berth Scheduling", path: "/ops?tab=port-ops", icon: Calendar, emoji: "🏗️", status: "new" },
-      { label: "Barging/STS", path: "/ops?tab=port-ops", icon: Layers, emoji: "🔄", status: "new" },
-      { label: "Trading & Risk", path: "/ops?tab=trading", icon: DollarSign, emoji: "📉", status: "new" },
-      { label: "Forum & Knowledge", path: "/ops?tab=forum", icon: MessageSquare, emoji: "💡", status: "new" },
+      { label: "Central de operações", path: "/ops", icon: Compass, emoji: "🚀", badge: "HUB" },
+      { label: "Operações marítimas", path: "/ops?tab=maritime", icon: Anchor, emoji: "⚓" },
+      { label: "Frota", path: "/ops?tab=fleet", icon: Ship, emoji: "🚢" },
+      { label: "Viagens e rotas", path: "/ops?tab=voyage", icon: Map, emoji: "🗺️" },
+      { label: "Missões", path: "/ops?tab=missions", icon: Target, emoji: "🎯" },
+      { label: "Logística", path: "/ops?tab=logistics", icon: Package, emoji: "📦" },
+      { label: "Contratos", path: "/ops?tab=contracts", icon: FileText, emoji: "📝" },
+      { label: "Operações portuárias", path: "/ops?tab=port-ops", icon: Layers, emoji: "🏗️" },
+      { label: "Programação de atracação", path: "/berth-scheduling", icon: Calendar, emoji: "🗓️", status: "new" },
+      { label: "Barging / STS", path: "/barging-lightering", icon: Layers, emoji: "🔄", status: "new" },
+      { label: "Trading e risco", path: "/ops?tab=trading", icon: DollarSign, emoji: "📉", status: "new" },
+      { label: "Fórum e conhecimento", path: "/ops?tab=forum", icon: MessageSquare, emoji: "💡", status: "new" },
     ],
   },
-
-  // ═══════════════════════════════════════════════════════════
-  // C. 🔧 MAINTENANCE - Manutenção & Engenharia
-  // ═══════════════════════════════════════════════════════════
   {
-    title: "🔧 Maintenance",
+    title: "📡 Rastreamento",
     defaultOpen: false,
     items: [
-      { label: "Maintenance Hub", path: "/maintenance", icon: Wrench, emoji: "🔧", badge: "HUB" },
-      { label: "Predictive", path: "/maintenance?tab=predictive", icon: Brain, emoji: "🧠", badge: "ML" },
-      { label: "Drydock", path: "/maintenance?tab=drydock", icon: Anchor, emoji: "🔩" },
-      { label: "Fuel & ROB", path: "/maintenance?tab=fuel", icon: Fuel, emoji: "⛽" },
-      { label: "Digital Twin", path: "/maintenance?tab=digital-twin", icon: Cpu, emoji: "🎮", badge: "3D" },
-      { label: "ESG Emissions", path: "/maintenance?tab=esg", icon: Leaf, emoji: "🌱" },
-      { label: "MARPOL & Waste", path: "/maintenance?tab=waste-marpol", icon: Leaf, emoji: "♻️" },
-      { label: "Trim & Propulsion", path: "/maintenance?tab=trim-propulsion", icon: Activity, emoji: "⚙️", status: "new" },
+      { label: "Central de rastreamento", path: "/tracking", icon: Satellite, emoji: "📡", badge: "HUB" },
+      { label: "Tempo real", path: "/tracking?tab=realtime", icon: Activity, emoji: "⚡" },
+      { label: "Frota via AIS", path: "/tracking?tab=ais", icon: Ship, emoji: "🚢" },
+      { label: "Comunicação satelital", path: "/tracking?tab=satcom", icon: Radio, emoji: "📻" },
+      { label: "Meteorologia", path: "/tracking?tab=weather", icon: Cloud, emoji: "🌤️", badge: "IA" },
+      { label: "Alertas", path: "/tracking?tab=alerts", icon: AlertTriangle, emoji: "🚨" },
     ],
   },
-
-  // ═══════════════════════════════════════════════════════════
-  // D. 🤖 AI - Inteligência Artificial
-  // ═══════════════════════════════════════════════════════════
   {
-    title: "🤖 AI",
+    title: "🔧 Manutenção",
     defaultOpen: false,
     items: [
-      { label: "AI Hub", path: "/ai", icon: Brain, emoji: "🧠", badge: "HUB" },
-      { label: "Agents", path: "/ai?tab=agents", icon: Bot, emoji: "🤖", badge: "10" },
-      { label: "Chat & Voice", path: "/ai?tab=chat-voice", icon: MessageSquare, emoji: "💬" },
-      { label: "Swarm Ops", path: "/ai?tab=swarm", icon: Users, emoji: "🤝" },
-      { label: "Workflows", path: "/ai?tab=workflows", icon: Zap, emoji: "🔄" },
-      { label: "11 AI Modules", path: "/ai?tab=modules", icon: Brain, emoji: "🌟", badge: "11" },
-      { label: "Analytics", path: "/ai?tab=analytics", icon: BarChart3, emoji: "📊" },
+      { label: "Central de manutenção", path: "/maintenance", icon: Wrench, emoji: "🔧", badge: "HUB" },
+      { label: "Manutenção preditiva", path: "/maintenance?tab=predictive", icon: Brain, emoji: "🧠", badge: "ML" },
+      { label: "Docagem", path: "/maintenance?tab=drydock", icon: Anchor, emoji: "🔩" },
+      { label: "Combustível e ROB", path: "/maintenance?tab=fuel", icon: Fuel, emoji: "⛽" },
+      { label: "Gêmeo digital do navio", path: "/maintenance?tab=digital-twin", icon: Cpu, emoji: "🎮", badge: "3D" },
+      { label: "Emissões (ESG)", path: "/maintenance?tab=esg", icon: Leaf, emoji: "🌱" },
+      { label: "MARPOL e resíduos", path: "/maintenance?tab=waste-marpol", icon: Leaf, emoji: "♻️" },
+      { label: "Trim e propulsão", path: "/maintenance?tab=trim-propulsion", icon: Activity, emoji: "⚙️", status: "new" },
     ],
   },
-
-  // ═══════════════════════════════════════════════════════════
-  // E. 📡 TRACKING - Rastreamento & Telemetria
-  // ═══════════════════════════════════════════════════════════
   {
-    title: "📡 Tracking",
+    title: "👥 Tripulação",
     defaultOpen: false,
     items: [
-      { label: "Tracking Hub", path: "/tracking", icon: Satellite, emoji: "📡", badge: "HUB" },
-      { label: "Real-time", path: "/tracking?tab=realtime", icon: Activity, emoji: "⚡" },
-      { label: "AIS Fleet", path: "/tracking?tab=ais", icon: Ship, emoji: "🚢" },
-      { label: "SATCOM", path: "/tracking?tab=satcom", icon: Radio, emoji: "📻" },
-      { label: "Weather AI", path: "/tracking?tab=weather", icon: Cloud, emoji: "🌤️", badge: "AI" },
-      { label: "Alerts", path: "/tracking?tab=alerts", icon: AlertTriangle, emoji: "🚨" },
+      { label: "Pessoas e tripulação", path: "/workbench?section=people", icon: Users, emoji: "👥", badge: "HUB" },
+      { label: "Planejamento de tripulação", path: "/crew-planning", icon: Calendar, emoji: "🗓️" },
+      { label: "Rotação e embarque", path: "/crew-rotation", icon: Repeat, emoji: "🔁" },
+      { label: "Competências e certificações", path: "/crew-competency", icon: Award, emoji: "🎓" },
+      { label: "Viagens da tripulação", path: "/workbench?section=travel", icon: Globe, emoji: "✈️" },
     ],
   },
-
-  // ═══════════════════════════════════════════════════════════
-  // F. 🛡️ COMPLIANCE - Auditorias & Conformidade
-  // ═══════════════════════════════════════════════════════════
   {
     title: "🛡️ Compliance",
     defaultOpen: false,
     items: [
-      { label: "Compliance Hub", path: "/compliance", icon: Shield, emoji: "🛡️", badge: "HUB" },
-      { label: "Scorecard", path: "/compliance?tab=scorecard", icon: BarChart3, emoji: "📊" },
-      { label: "Audit Agents (10)", path: "/compliance?tab=audit-agents", icon: Bot, emoji: "🤖", badge: "AI" },
-      { label: "Certificates", path: "/compliance?tab=certificates", icon: Award, emoji: "🏆" },
-      { label: "Risk Matrix", path: "/compliance?tab=risk-matrix", icon: Target, emoji: "🎯" },
-      { label: "NCs & CAPAs", path: "/compliance?tab=ncs-capas", icon: AlertTriangle, emoji: "⚠️" },
-      { label: "Regulations", path: "/compliance?tab=regulations", icon: BookOpen, emoji: "📖" },
-      { label: "12 Auditorias", path: "/compliance?tab=audits", icon: ClipboardList, emoji: "📋", badge: "12" },
+      { label: "Central de compliance", path: "/compliance", icon: Shield, emoji: "🛡️", badge: "HUB" },
+      { label: "Indicadores (scorecard)", path: "/compliance?tab=scorecard", icon: BarChart3, emoji: "📊" },
+      { label: "Agentes de auditoria", path: "/compliance?tab=audit-agents", icon: Bot, emoji: "🤖", badge: "IA" },
+      { label: "Certificados", path: "/compliance?tab=certificates", icon: Award, emoji: "🏆" },
+      { label: "Matriz de risco", path: "/compliance?tab=risk-matrix", icon: Target, emoji: "🎯" },
+      { label: "Não conformidades e CAPAs", path: "/compliance?tab=ncs-capas", icon: AlertTriangle, emoji: "⚠️" },
+      { label: "Regulamentações", path: "/compliance?tab=regulations", icon: BookOpen, emoji: "📖" },
+      { label: "Auditorias marítimas", path: "/compliance?tab=audits", icon: ClipboardList, emoji: "📋", badge: "12" },
     ],
   },
-
-  // ═══════════════════════════════════════════════════════════
-  // G. 📚 WORKBENCH - Centro de Trabalho
-  // ═══════════════════════════════════════════════════════════
   {
-    title: "📚 Workbench",
+    title: "🤖 Inteligência Artificial",
     defaultOpen: false,
     items: [
-      { label: "Documents", path: "/workbench?section=docs", icon: FileText, emoji: "📄", badge: "HUB" },
-      { label: "People & Crew", path: "/workbench?section=people", icon: Users, emoji: "👥" },
-      { label: "Finance", path: "/workbench?section=finance", icon: DollarSign, emoji: "💰" },
-      { label: "Invoice Matching", path: "/workbench?section=procurement", icon: FileText, emoji: "🔍", status: "new" },
-      { label: "Supplier Portal", path: "/workbench?section=procurement", icon: Globe, emoji: "🏪", status: "new" },
-      { label: "Return Goods", path: "/workbench?section=procurement", icon: Package, emoji: "📦", status: "new" },
-      { label: "Travel", path: "/workbench?section=travel", icon: Globe, emoji: "✈️" },
-      { label: "System", path: "/workbench?section=system", icon: Settings, emoji: "⚙️" },
+      { label: "Central de IA", path: "/ai", icon: Brain, emoji: "🧠", badge: "HUB" },
+      { label: "Agentes", path: "/ai?tab=agents", icon: Bot, emoji: "🤖" },
+      { label: "Chat e voz", path: "/ai?tab=chat-voice", icon: MessageSquare, emoji: "💬" },
+      { label: "Operações com enxame de agentes", path: "/ai?tab=swarm", icon: Users, emoji: "🤝" },
+      { label: "Automações (workflows)", path: "/ai?tab=workflows", icon: Zap, emoji: "🔄" },
+      { label: "Módulos de IA", path: "/ai?tab=modules", icon: Brain, emoji: "🌟" },
+      { label: "Análises", path: "/ai?tab=analytics", icon: BarChart3, emoji: "📊" },
+    ],
+  },
+  {
+    title: "📚 Gestão & Documentos",
+    defaultOpen: false,
+    items: [
+      { label: "Documentos", path: "/workbench?section=docs", icon: FileText, emoji: "📄", badge: "HUB" },
+      { label: "Finanças", path: "/workbench?section=finance", icon: DollarSign, emoji: "💰" },
+      { label: "Compras e fornecedores", path: "/workbench?section=procurement", icon: Package, emoji: "🛒" },
+      { label: "Conciliação de faturas", path: "/invoice-auto-matching", icon: FileText, emoji: "🔍", status: "new" },
+      { label: "Portal do fornecedor", path: "/supplier-portal", icon: Globe, emoji: "🏪", status: "new" },
+      { label: "Devolução de materiais", path: "/return-goods", icon: Package, emoji: "📦", status: "new" },
+      { label: "Sistema e preferências", path: "/workbench?section=system", icon: Settings, emoji: "⚙️" },
+    ],
+  },
+  {
+    title: "🔐 Administração",
+    defaultOpen: false,
+    requiredRoles: ["admin"],
+    items: [
+      { label: "Painel administrativo", path: "/admin", icon: Lock, emoji: "🔐" },
+      { label: "Perfis e permissões", path: "/admin/roles", icon: Shield, emoji: "🛂" },
+      { label: "Acesso aos módulos", path: "/admin/modules", icon: LayoutGrid, emoji: "🧩" },
+      { label: "Gestão de clientes (SaaS)", path: "/saas-manager", icon: Building2, emoji: "🏢" },
     ],
   },
 ];
@@ -215,8 +209,7 @@ export function findGroupByPath(path: string): SidebarGroup | undefined {
  * Get total module count (hubs + absorbed modules)
  */
 export function getModuleCount(): number {
-  // 7 hubs + ~120 absorbed modules
-  return 127;
+  return getAllRoutes().length;
 }
 
 /**

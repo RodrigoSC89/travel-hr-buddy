@@ -38,6 +38,9 @@ export const AppRoutes = () => (
     <Route element={<ProtectedRoute><AuthenticatedLayout /></ProtectedRoute>}>
       <Route path="/" element={<Navigate to="/command" replace />} />
       
+      {/* Catálogo "Todos os módulos" — every feature, searchable, grouped by area */}
+      <Route path="/modulos" element={<Pages.ModuleCatalogPage />} />
+
       {/* ======== 7 MEGA-HUBS ======== */}
       <Route path="/command" element={<Pages.CommandMegaHub />} />
       <Route path="/command/*" element={<Pages.CommandMegaHub />} />

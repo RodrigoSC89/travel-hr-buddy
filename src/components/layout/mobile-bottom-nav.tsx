@@ -8,6 +8,7 @@ import {
   LayoutDashboard, Ship, Brain, Shield, Bell
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { resolveActiveNavPath } from "@/lib/nav-active";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { motion } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -45,13 +46,12 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ criticalAlerts
 
   if (!isMobile) return null;
 
-  const isActive = (path: string) => {
-    const basePath = path.split('?')[0];
-    if (basePath === "/command") {
-      return location.pathname === "/" || location.pathname === "/command" || location.pathname.startsWith("/command/");
-    }
-    return location.pathname.startsWith(basePath);
-  };
+  const activePath = resolveActiveNavPath(
+    navItems.map((item) => item.path),
+    { pathname: location.pathname, search: location.search },
+    { "/": "/command" },
+  );
+  const isActive = (path: string) => path === activePath;
 
   return (
     <nav 
