@@ -18,12 +18,14 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 interface TwoFactorSettingsProps {
   onClose?: () => void;
 }
 
 export const TwoFactorSettings: React.FC<TwoFactorSettingsProps> = ({ onClose }) => {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const { user } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -317,7 +319,13 @@ export const TwoFactorSettings: React.FC<TwoFactorSettingsProps> = ({ onClose })
                 <Button
                   variant="outline"
                   size="sm"
-                  onClick={() => disableTwoFactor(factor.id)}
+                  aria-label="Excluir fator de autenticação"
+                  onClick={async () => {
+                    if (await confirm({
+                      title: "Excluir este fator de autenticação?",
+                      description: "A autenticação de dois fatores deixará de usar este dispositivo. Esta ação não pode ser desfeita.",
+                    })) disableTwoFactor(factor.id);
+                  }}
                   disabled={isLoading}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -355,6 +363,7 @@ export const TwoFactorSettings: React.FC<TwoFactorSettingsProps> = ({ onClose })
         {step === "setup" && renderSetupStep()}
         {step === "verify" && renderVerifyStep()}
         {step === "enabled" && renderEnabledStep()}
+        {ConfirmDialogElement}
       </CardContent>
     </Card>
   );

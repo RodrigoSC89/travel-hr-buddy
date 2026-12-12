@@ -46,6 +46,7 @@ import { PEOTRAM_ELEMENTS } from "@/data/peotram-elements-data";
 import { usePeotramAudit } from "@/hooks/usePeotramAudit";
 import { useMaritimeActions } from "@/hooks/useMaritimeActions";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   Shield, Target, FileCheck, AlertTriangle, TrendingUp, CheckCircle,
   RefreshCw, Download, BarChart3, Activity, ClipboardCheck,
@@ -54,6 +55,7 @@ import {
 } from "lucide-react";
 
 const PEOTRAMPage = () => {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const { handleExport, handleRefresh } = useMaritimeActions();
   const [activeTab, setActiveTab] = useState("overview");
   const [selectedElementId, setSelectedElementId] = useState<number | null>(null);
@@ -224,7 +226,7 @@ const PEOTRAMPage = () => {
             isLoading={auditsLoading}
             onCreateAudit={(p) => createAudit.mutate(p)}
             onLoadAudit={loadAudit}
-            onDeleteAudit={(id: string) => deleteAudit.mutate(id)}
+            onDeleteAudit={async (id: string) => { if (await confirm({ title: "Excluir esta auditoria PEOTRAM?" })) deleteAudit.mutate(id); }}
             isCreating={createAudit.isPending}
           />
           {/* Comparison section */}
@@ -401,6 +403,7 @@ const PEOTRAMPage = () => {
           { id: "export", label: "Exportar", icon: <Download className="h-3 w-3" />, action: () => handleExport("PEOTRAM") },
         ]}
       />
+      {ConfirmDialogElement}
     </ModulePageWrapper>
   );
 };

@@ -10,6 +10,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Ship, Anchor, Navigation, Fuel, Shield, AlertTriangle, Activity, Globe, Waves, ThermometerSun } from 'lucide-react';
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 // Status colors using semantic tokens
 const STATUS_CONFIG: Record<string, { color: string; pulse: boolean; label: string }> = {
@@ -117,8 +118,12 @@ export default function FleetDigitalTwinMap() {
               <Globe className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <CardTitle className="text-lg">Fleet Digital Twin — Global View</CardTitle>
-              <p className="text-xs text-muted-foreground mt-0.5">Posicionamento em tempo real da frota</p>
+              <CardTitle className="text-lg flex items-center gap-2">
+                Fleet Digital Twin — Global View
+                {/* Posições no mapa são distribuídas deterministicamente (getVesselPosition), não vêm de AIS */}
+                {vessels.length > 0 && <SampleDataBadge label="Posições ilustrativas" />}
+              </CardTitle>
+              <p className="text-xs text-muted-foreground mt-0.5">Status real da frota • posições no mapa ilustrativas</p>
             </div>
           </div>
           <div className="flex items-center gap-1.5">

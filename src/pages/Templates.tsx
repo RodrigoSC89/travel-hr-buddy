@@ -24,6 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCreateTemplate, useUpdateTemplate, useDeleteTemplate } from "@/hooks/useModuleHooks";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 interface Template {
   id: string;
@@ -59,6 +60,7 @@ const CATEGORIES = [
 ];
 
 const Templates = () => {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -280,7 +282,7 @@ const Templates = () => {
                       <Button size="sm" variant="outline" onClick={() => handleDownload(template)} className="gap-1"><Download className="h-3 w-3" /></Button>
                       <Button size="sm" variant="outline" onClick={() => handleEdit(template)} className="gap-1"><Edit className="h-3 w-3" /></Button>
                       <Button size="sm" variant="outline" onClick={() => handleDuplicate(template)} className="gap-1"><Copy className="h-3 w-3" /></Button>
-                      <Button size="sm" variant="destructive" onClick={() => deleteMutation.mutate(template.id)} className="gap-1"><Trash2 className="h-3 w-3" /></Button>
+                      <Button size="sm" variant="destructive" aria-label={`Excluir template ${template.name}`} onClick={async () => { if (await confirm({ title: `Excluir o template "${template.name}"?` })) deleteMutation.mutate(template.id); }} className="gap-1"><Trash2 className="h-3 w-3" /></Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -370,6 +372,7 @@ const Templates = () => {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {ConfirmDialogElement}
     </div>
   );
 };

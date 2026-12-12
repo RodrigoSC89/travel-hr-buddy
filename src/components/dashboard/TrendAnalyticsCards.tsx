@@ -16,6 +16,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface TrendCard {
   label: string;
@@ -117,6 +118,8 @@ export function TrendAnalyticsCards() {
               <TrendingUp className="h-4 w-4 text-primary" />
               Análise de Tendências
               <Badge variant="outline" className="text-[10px]">vs. período anterior</Badge>
+              {/* "Período anterior" é estimado como percentual fixo do valor atual */}
+              <SampleDataBadge />
             </CardTitle>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>

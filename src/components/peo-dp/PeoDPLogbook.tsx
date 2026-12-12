@@ -16,6 +16,7 @@ import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 import { useQuery } from '@tanstack/react-query';
 import { useCreateLogbookEntry, useDeleteLogbookEntry } from '@/hooks/useModuleHooks';
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   BookOpen, Clock, AlertTriangle, CheckCircle, Users,
   Navigation, Shield, Activity, Plus, ArrowRightLeft, Trash2, Loader2
@@ -58,6 +59,7 @@ const typeLabels: Record<EventType, string> = {
 };
 
 export function PeoDPLogbook() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [filter, setFilter] = useState<EventType | 'all'>('all');
   const [dialogOpen, setDialogOpen] = useState(false);
   const { toast } = useToast();
@@ -114,7 +116,11 @@ export function PeoDPLogbook() {
     });
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string, title?: string) => {
+    const ok = await confirm({
+      title: title ? `Excluir a entrada "${title}" do logbook?` : "Excluir esta entrada do logbook?",
+    });
+    if (!ok) return;
     deleteEntry.mutate(id);
   };
 
@@ -314,7 +320,7 @@ export function PeoDPLogbook() {
                         {entry.excursion != null && <Badge variant="outline" className="text-[10px]">Excursion: {String(entry.excursion)}m</Badge>}
                       </div>
                     </div>
-                    <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(entry.id as string)} aria-label="Excluir entrada do logbook" title="Excluir">
+                    <Button variant="ghost" size="icon" className="shrink-0 text-muted-foreground hover:text-destructive" onClick={() => handleDelete(entry.id as string, entry.title as string)} aria-label="Excluir entrada do logbook" title="Excluir">
                       <Trash2 className="h-4 w-4" />
                     </Button>
                   </div>
@@ -324,6 +330,7 @@ export function PeoDPLogbook() {
           })}
         </div>
       )}
+      {ConfirmDialogElement}
     </div>
   );
 }

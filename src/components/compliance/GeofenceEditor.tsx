@@ -16,6 +16,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { toast } from 'sonner';
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   MapPin, Plus, Trash2, Edit, Save, X, Target, Shield,
   AlertTriangle, Info, Check, RotateCcw, Globe, Crosshair
@@ -52,6 +53,7 @@ export function GeofenceEditor({
   onGeofencesChange,
   onSelectGeofence 
 }: GeofenceEditorProps) {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [zones, setZones] = useState<GeofenceZone[]>(geofences);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingZone, setEditingZone] = useState<GeofenceZone | null>(null);
@@ -472,7 +474,8 @@ export function GeofenceEditor({
                         size="sm" 
                         variant="ghost"
                         className="text-destructive hover:text-destructive/80"
-                        onClick={() => deleteZone(zone.id)}
+                        aria-label={`Excluir zona ${zone.name}`}
+                        onClick={async () => { if (await confirm({ title: `Excluir a zona "${zone.name}"?` })) deleteZone(zone.id); }}
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>
@@ -483,6 +486,7 @@ export function GeofenceEditor({
             </div>
           </ScrollArea>
         </CardContent>
+      {ConfirmDialogElement}
       </Card>
     </div>
   );

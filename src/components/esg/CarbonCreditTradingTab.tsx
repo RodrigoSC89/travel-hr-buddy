@@ -14,6 +14,7 @@ import { Download, TrendingUp, TrendingDown, Leaf, DollarSign, BarChart3, Shoppi
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, BarChart, Bar } from "recharts";
 import { useQuery } from "@tanstack/react-query";
 import { fromUntyped } from "@/integrations/supabase/untyped-client";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 const EU_ETS_PRICE_HISTORY = [
   { month: "Jul 24", price: 65.2, volume: 1200 },
@@ -98,6 +99,13 @@ export function CarbonCreditTradingTab() {
 
   return (
     <div className="space-y-4">
+      {/* Allowances em carteira são simuladas (60% do requerido); emissões usam valores de exemplo sem registros EU ETS */}
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <SampleDataBadge />
+        {etsData.length === 0
+          ? "Sem registros EU ETS — emissões, allowances e custos exibidos são ilustrativos."
+          : "Allowances em carteira são estimadas (sem integração com registro de EUAs)."}
+      </div>
       {/* KPIs */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
         <Card><CardContent className="p-3 text-center">
@@ -129,7 +137,7 @@ export function CarbonCreditTradingTab() {
         <Card className="lg:col-span-2">
           <CardHeader className="pb-2">
             <div className="flex items-center justify-between">
-              <CardTitle className="text-sm flex items-center gap-2"><TrendingUp className="h-4 w-4" />EUA Price History</CardTitle>
+              <CardTitle className="text-sm flex items-center gap-2"><TrendingUp className="h-4 w-4" />EUA Price History<SampleDataBadge /></CardTitle>
               <Button size="sm" variant="outline" onClick={exportCSV}><Download className="h-3 w-3 mr-1" />CSV</Button>
             </div>
           </CardHeader>

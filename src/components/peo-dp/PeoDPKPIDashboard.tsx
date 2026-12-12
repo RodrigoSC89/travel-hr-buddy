@@ -17,6 +17,7 @@ import {
 } from "recharts";
 import { TrendingUp, TrendingDown, AlertTriangle, CheckCircle, Target, Activity, Shield, Anchor, Calculator, Download, Info } from "lucide-react";
 import { toast } from "sonner";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 // Pesos oficiais PEO-DP 2026 (Anexo B-4)
 const PESOS = { EPP: 1, EPA: 1, EPPA: 5, EBP: 4, EBT: 5, AREP: 4, PCLVC: 3 };
@@ -133,6 +134,8 @@ export function PeoDPKPIDashboard() {
           <h3 className="text-lg font-semibold flex items-center gap-2">
             <Target className="h-5 w-5 text-primary" />
             Dashboard IEODP — PEO-DP {period}
+            {/* Série mensal e scores de pilares são valores ilustrativos (SEED_DATA) */}
+            <SampleDataBadge />
           </h3>
           <p className="text-sm text-muted-foreground">
             Índice de Excelência em Operações DP • Fórmula oficial Petrobras (Anexo B-4)

@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { toast } from "@/hooks/use-toast";
 import { logger } from "@/lib/logger";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 interface AIDocumentTemplate {
   id: string;
@@ -34,6 +35,7 @@ interface AIDocumentTemplate {
 }
 
 export default function AITemplatesPage() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const navigate = useNavigate();
   const { user } = useAuth();
   const [templates, setTemplates] = useState<AIDocumentTemplate[]>([]);
@@ -190,7 +192,7 @@ export default function AITemplatesPage() {
   };
 
   const handleDeleteTemplate = async (templateId: string) => {
-    if (!confirm("Tem certeza que deseja excluir este template?")) return;
+    if (!(await confirm({ title: "Excluir este template?" }))) return;
 
     try {
       const { error } = await supabase
@@ -317,7 +319,7 @@ export default function AITemplatesPage() {
                         {template.is_private ? <Lock className="w-4 h-4" /> : <Unlock className="w-4 h-4" />}
                       </Button>
                       <Button size="sm" variant="ghost" onClick={() => handleEditTemplate(template)}><Edit className="w-4 h-4" /></Button>
-                      <Button size="sm" variant="ghost" onClick={() => handleDeleteTemplate(template.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
+                      <Button size="sm" variant="ghost" aria-label="Excluir template" onClick={() => handleDeleteTemplate(template.id)}><Trash2 className="w-4 h-4 text-destructive" /></Button>
                     </>
                   )}
                 </div>
@@ -376,6 +378,7 @@ export default function AITemplatesPage() {
           </div>
         </DialogContent>
       </Dialog>
+      {ConfirmDialogElement}
     </div>
   );
 }

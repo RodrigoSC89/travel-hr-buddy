@@ -12,6 +12,7 @@ import { Ship, Anchor, Activity, AlertTriangle } from "lucide-react";
 import { motion } from "framer-motion";
 import { staggerContainer, kpiCard } from "@/lib/animations/motion-variants";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 export default function FleetUtilizationMatrix() {
   const { data: vessels } = useQuery({
@@ -80,6 +81,8 @@ export default function FleetUtilizationMatrix() {
           <CardTitle className="text-lg flex items-center gap-2">
             <Ship className="h-5 w-5 text-primary" />
             Fleet Utilization Matrix
+            {/* Utilização/eficiência são estimadas a partir do status (tabela fixa + hash do nome) */}
+            {matrix.vessels.length > 0 && <SampleDataBadge />}
           </CardTitle>
           <Badge
             variant="outline"

@@ -11,12 +11,15 @@ import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Shield, CheckCircle2, AlertTriangle, FileSearch, Star, TrendingUp } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface VettingFramework {
   name: string;
   score: number;
   findings: number;
   status: 'ready' | 'at-risk' | 'critical';
+  /** true quando o valor é estimado (não vem de inspeções reais desse framework) */
+  isSample?: boolean;
 }
 
 export default function VettingReadinessCenter() {
@@ -87,7 +90,7 @@ export default function VettingReadinessCenter() {
     return [
       { name: 'SIRE 2.0', score: Math.round(sireAvgScore), findings: openSireFindings, status: getStatus(sireAvgScore) },
       { name: 'PSC', score: Math.round(pscScore), findings: totalDeficiencies, status: getStatus(pscScore) },
-      { name: 'OVID', score: Math.round(ovidScore), findings: Math.round(openSireFindings * 0.7), status: getStatus(ovidScore) },
+      { name: 'OVID', score: Math.round(ovidScore), findings: Math.round(openSireFindings * 0.7), status: getStatus(ovidScore), isSample: sireInspections.length > 0 },
     ];
   }, [sireInspections, pscInspections, sireFindings]);
 
@@ -145,6 +148,7 @@ export default function VettingReadinessCenter() {
                     <Shield className="h-4 w-4 text-destructive" />
                   )}
                   <span className="text-sm font-medium text-foreground">{fw.name}</span>
+                  {fw.isSample && <SampleDataBadge />}
                 </div>
                 <div className="flex items-center gap-2">
                   {fw.findings > 0 && (

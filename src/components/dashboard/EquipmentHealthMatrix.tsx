@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Cpu, AlertTriangle, CheckCircle, Clock, Wrench } from "lucide-react";
 import { motion } from "framer-motion";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface EquipmentCell {
   name: string;
@@ -87,6 +88,8 @@ export function EquipmentHealthMatrix() {
     }));
   }, [predictions, vesselMap]);
 
+  const isSampleData = predictions.length === 0;
+
   // Group by health tier
   const critical = cells.filter(c => c.health < 40);
   const warning = cells.filter(c => c.health >= 40 && c.health < 70);
@@ -99,6 +102,7 @@ export function EquipmentHealthMatrix() {
           <CardTitle className="flex items-center gap-2 text-base">
             <Cpu className="h-5 w-5 text-primary" />
             Equipment Health Matrix
+            {isSampleData && <SampleDataBadge />}
           </CardTitle>
           <div className="flex items-center gap-2 text-xs">
             <span className="flex items-center gap-1"><span className="h-2 w-2 rounded-full bg-success" /> Saudável</span>

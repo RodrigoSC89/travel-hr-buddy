@@ -12,8 +12,10 @@ import { fromUntyped } from "@/integrations/supabase/untyped-client";
 import { toast } from "sonner";
 import { CloudUpload, Trash2, RefreshCw, WifiOff, CheckCircle2, AlertCircle } from "lucide-react";
 import { format } from "date-fns";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 export function SyncQueueMonitor() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const queryClient = useQueryClient();
   const [syncing, setSyncing] = useState(false);
 
@@ -122,7 +124,13 @@ export function SyncQueueMonitor() {
                 </div>
                 <Button
                   size="sm" variant="ghost" className="h-7 w-7 p-0 shrink-0"
-                  onClick={() => removeItem.mutate(action.id)}
+                  aria-label="Excluir ação pendente de sincronização"
+                  onClick={async () => {
+                    if (await confirm({
+                      title: "Excluir esta ação pendente?",
+                      description: "Os dados desta ação ainda não foram sincronizados e serão perdidos. Esta ação não pode ser desfeita.",
+                    })) removeItem.mutate(action.id);
+                  }}
                 >
                   <Trash2 className="h-3 w-3 text-muted-foreground" />
                 </Button>
@@ -130,6 +138,7 @@ export function SyncQueueMonitor() {
             ))}
           </div>
         )}
+        {ConfirmDialogElement}
       </CardContent>
     </Card>
   );

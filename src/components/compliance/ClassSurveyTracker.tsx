@@ -24,6 +24,7 @@ import {
   FileText, Download, Plus, Search, Activity, RefreshCw, Trash2, Edit
 } from 'lucide-react';
 import { differenceInDays, format } from 'date-fns';
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 const SURVEY_TYPES = [
   'Annual Survey', 'Intermediate Survey', 'Special Survey (5yr)',
@@ -49,6 +50,7 @@ const emptyForm = {
 };
 
 export default function ClassSurveyTracker() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [showCreate, setShowCreate] = useState(false);
   const [showEdit, setShowEdit] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
@@ -348,9 +350,9 @@ export default function ClassSurveyTracker() {
                                 });
                                 setShowEdit(s.id);
                               }} aria-label="Edit survey"><Edit className="h-3.5 w-3.5" /></Button>
-                              <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => {
-                                if (confirm("Delete this survey?")) deleteSurvey.mutate(s.id);
-                              }} aria-label="Delete survey"><Trash2 className="h-3.5 w-3.5" /></Button>
+                              <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={async () => {
+                                if (await confirm({ title: `Excluir a vistoria ${s.survey_type ?? ''}?`.replace(' ?', '?') })) deleteSurvey.mutate(s.id);
+                              }} aria-label={`Excluir vistoria ${s.survey_type ?? ''}`.trim()}><Trash2 className="h-3.5 w-3.5" /></Button>
                             </div>
                           </td>
                         </tr>
@@ -463,6 +465,7 @@ export default function ClassSurveyTracker() {
           })} isPending={updateSurvey.isPending} isEdit />
         </DialogContent>
       </Dialog>
+      {ConfirmDialogElement}
     </motion.div>
   );
 }

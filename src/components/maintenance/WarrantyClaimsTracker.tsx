@@ -24,6 +24,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, RadarChart, PolarGrid, PolarAngleAxis,
@@ -43,6 +44,7 @@ const STATUS_CONFIG: Record<string, { label: string; color: string }> = {
 const CHART_COLORS = ["hsl(var(--primary))", "hsl(210,70%,55%)", "hsl(160,60%,45%)", "hsl(35,80%,55%)", "hsl(280,60%,55%)", "hsl(0,70%,55%)"];
 
 export function WarrantyClaimsTracker() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [showCreate, setShowCreate] = useState(false);
   const [showEdit, setShowEdit] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -346,9 +348,9 @@ export function WarrantyClaimsTracker() {
                                   });
                                   setShowEdit(c.id);
                                 }} ><Edit className="h-3.5 w-3.5" /></Button>
-                                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => {
-                                  if (confirm("Delete this claim?")) deleteMutation.mutate(c.id);
-                                }} aria-label="Delete claim"><Trash2 className="h-3.5 w-3.5" /></Button>
+                                <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={async () => {
+                                  if (await confirm({ title: `Excluir a solicitação de garantia ${c.claim_number || c.equipment || ''}?`.replace(' ?', '?') })) deleteMutation.mutate(c.id);
+                                }} aria-label={`Excluir garantia ${c.claim_number || ''}`.trim()}><Trash2 className="h-3.5 w-3.5" /></Button>
                               </div>
                             </td>
                           </tr>
@@ -494,6 +496,7 @@ export function WarrantyClaimsTracker() {
           )}
         </DialogContent>
       </Dialog>
+      {ConfirmDialogElement}
     </div>
   );
 }

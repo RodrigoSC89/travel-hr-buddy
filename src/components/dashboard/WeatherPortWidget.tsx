@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { fromUntyped } from "@/integrations/supabase/untyped-client";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface PortETA {
   vessel_name: string;
@@ -94,6 +95,8 @@ export function WeatherPortWidget() {
             <CardTitle className="text-sm flex items-center gap-2">
               <Cloud className="h-4 w-4 text-info" />
               Condições Meteorológicas
+              {/* Clima é derivado/simulado (não vem de um provedor meteorológico real) */}
+              <SampleDataBadge className="ml-auto" />
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">

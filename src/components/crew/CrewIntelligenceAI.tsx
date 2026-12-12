@@ -33,6 +33,7 @@ import {
   RefreshCw
 } from "lucide-react";
 import { toast } from "sonner";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface CrewMember {
   id: string;
@@ -197,6 +198,8 @@ export function CrewIntelligenceAI() {
                 <Sparkles className="h-3 w-3 mr-1" />
                 IA Avançada
               </Badge>
+              {/* Tripulação, vagas e matching são dados simulados (crewData/openPositions) */}
+              <SampleDataBadge />
             </h2>
             <p className="text-sm text-muted-foreground">
               Matching inteligente • Análise de fadiga • Otimização de escalas

@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
 import { Cloud, Wind, Waves, Thermometer, Navigation, AlertTriangle, ExternalLink } from "lucide-react";
 import { getSeaState, detectECAZones, type ECAZone } from "@/services/weather-gfs";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 // Quick display conditions (in production, from GFS API)
 const CURRENT_CONDITIONS = {
@@ -45,6 +46,8 @@ export default function WeatherRoutingQuickPanel() {
           <div className="flex items-center gap-2">
             <Cloud className="h-5 w-5 text-primary" />
             <CardTitle className="text-lg">Weather & Routing Intelligence</CardTitle>
+            {/* CURRENT_CONDITIONS e SAMPLE_ECA_ZONES são constantes estáticas */}
+            <SampleDataBadge />
           </div>
           <Button variant="outline" size="sm" onClick={() => navigate('/weather-routing')} className="gap-1.5">
             <ExternalLink className="h-3.5 w-3.5" />

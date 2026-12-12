@@ -10,6 +10,7 @@ import { Users, AlertTriangle } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { Skeleton } from '@/components/ui/skeleton';
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 const COMPETENCY_AREAS = [
   'Navigation', 'Engineering', 'Safety', 'Cargo', 'Communication', 'Leadership'
@@ -73,6 +74,15 @@ export function CrewCompetencyRadar() {
     return areaScores;
   }, [crewData]);
 
+  // true quando alguma área usa o baseline estimado (sem entradas na matriz de competências)
+  const isSampleData = useMemo(() => {
+    if (!crewData) return false;
+    return COMPETENCY_AREAS.some(area => !crewData.matrix.some(m =>
+      m.competency_category?.toLowerCase().includes(area.toLowerCase()) ||
+      m.competency_name?.toLowerCase().includes(area.toLowerCase())
+    ));
+  }, [crewData]);
+
   const gaps = scores.filter(s => s < 60).length;
   const avgScore = scores.reduce((a, b) => a + b, 0) / scores.length;
 
@@ -96,6 +106,7 @@ export function CrewCompetencyRadar() {
           <CardTitle className="text-base flex items-center gap-2">
             <Users className="h-4 w-4 text-primary" />
             Crew Competency Radar
+            {isSampleData && <SampleDataBadge />}
           </CardTitle>
           <div className="flex gap-1">
             {gaps > 0 && (

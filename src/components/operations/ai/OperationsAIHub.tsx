@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useNautilusEnhancementAI } from "@/hooks/useNautilusEnhancementAI";
 import { useToast } from "@/hooks/use-toast";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 // ============ VOYAGE COPILOT ============
 export const VoyageCopilotAI: React.FC<{ vesselId?: string }> = ({ vesselId }) => {
@@ -134,6 +135,8 @@ export const FuelOptimizationAI: React.FC<{ vesselId?: string }> = ({ vesselId }
           <Fuel className="h-5 w-5 text-warning" />
           Otimização de Combustível IA
           <Badge className="ml-auto bg-warning/10 text-warning">Savings Engine</Badge>
+          {/* métricas fixas no código */}
+          <SampleDataBadge />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -182,6 +185,8 @@ export const WeatherRoutingAI: React.FC = () => {
           <ThermometerSun className="h-5 w-5 text-info" />
           Weather Routing Inteligente
           <Badge className="ml-auto bg-info/10 text-info">Meteo AI</Badge>
+          {/* condições fixas no código */}
+          <SampleDataBadge />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -234,6 +239,8 @@ export const ETAPredictorAI: React.FC<{ vesselId?: string }> = ({ vesselId }) =>
           <Clock className="h-5 w-5 text-success" />
           Predição de ETA com ML
           <Badge className="ml-auto bg-success/10 text-success">99.2% accuracy</Badge>
+          {/* acurácia/ETA fixos no código */}
+          <SampleDataBadge />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">

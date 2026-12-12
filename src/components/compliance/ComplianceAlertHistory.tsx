@@ -14,6 +14,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { format, subDays, isWithinInterval, parseISO } from 'date-fns';
 import { ptBR } from 'date-fns/locale';
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 import {
   Bell, AlertTriangle, CheckCircle, Info, Ship, Calendar,
   Filter, Search, Download, Trash2, Eye, Clock, X, RefreshCw
@@ -390,6 +391,8 @@ export function ComplianceAlertHistory({ onAlertClick }: ComplianceAlertHistoryP
               <Bell className="h-4 w-4" />
               Histórico de Alertas
               <Badge variant="secondary">{filteredAlerts.length}</Badge>
+              {/* Alertas vêm de generateFallbackAlerts (sem API real ainda) */}
+              <SampleDataBadge />
             </CardTitle>
             <Button variant="outline" size="sm">
               <Download className="h-4 w-4 mr-2" />

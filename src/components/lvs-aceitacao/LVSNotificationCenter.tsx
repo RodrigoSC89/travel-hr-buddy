@@ -13,6 +13,7 @@ import {
   BellOff, RefreshCw
 } from "lucide-react";
 import { ALL_LVS_SECTIONS } from "./lvs-data";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 type NotificationType = "critical" | "warning" | "info" | "success";
 type NotificationCategory = "deadline" | "gap" | "status_change" | "score" | "evidence";
@@ -213,6 +214,8 @@ export const LVSNotificationCenter: React.FC = () => {
               <CardTitle className="text-base flex items-center gap-2">
                 <Bell className="h-4 w-4" />
                 Central de Notificações LVS
+                {/* Notificações derivadas do checklist estático lvs-data (não de inspeções reais) */}
+                <SampleDataBadge />
               </CardTitle>
               <CardDescription>Alertas de compliance, prazos e mudanças de status</CardDescription>
             </div>

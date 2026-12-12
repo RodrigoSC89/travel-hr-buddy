@@ -15,6 +15,7 @@ import {
 import { ALL_LVS_SECTIONS, type LVItem, type Section } from "./lvs-data";
 import { useNautilusAI } from "@/hooks/useNautilusAI";
 import ReactMarkdown from "react-markdown";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   BarChart, Bar, Cell
@@ -222,6 +223,8 @@ export const LVSComplianceScorePredictor: React.FC = () => {
             <CardTitle className="text-sm flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
               Tendência de Compliance (30 dias)
+              {/* Histórico gerado por generateHistoricalTrend (curva sintética) */}
+              <SampleDataBadge />
             </CardTitle>
           </CardHeader>
           <CardContent>
