@@ -27,6 +27,7 @@ import { fromUntyped } from "@/integrations/supabase/untyped-client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface SGIDataSource {
   table: string;
@@ -224,7 +225,7 @@ Analise os dados e gere a evidência. Se dados estiverem insuficientes, liste as
 
       if (error) throw error;
 
-      const responseText = data?.choices?.[0]?.message?.content || data?.response || "";
+      const responseText = aiChatText(data) || "";
       let parsed: EvidencePackage;
 
       try {
@@ -320,7 +321,7 @@ Analise os dados e gere a evidência. Se dados estiverem insuficientes, liste as
           },
         });
 
-        const text = data?.choices?.[0]?.message?.content || "";
+        const text = aiChatText(data) || "";
         try {
           const jsonMatch = text.match(/\{[\s\S]*\}/);
           if (jsonMatch) {

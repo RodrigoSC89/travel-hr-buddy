@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery } from "@tanstack/react-query";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface RegulatoryUpdate {
   id: string;
@@ -99,7 +100,7 @@ Answer in Portuguese (BR).`,
       });
 
       if (error) throw error;
-      setAiInsights(prev => ({ ...prev, [reg.id]: data?.response || "" }));
+      setAiInsights(prev => ({ ...prev, [reg.id]: aiChatText(data) || "" }));
     } catch (err) {
       toast.error("Erro na análise", {
         description: err instanceof Error ? err.message : "Tente novamente",

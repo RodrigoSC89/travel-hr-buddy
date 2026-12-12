@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Calendar, Users, Ship, Brain, RefreshCw, CheckCircle, AlertTriangle } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface RotationPlanningDialogProps {
   open: boolean;
@@ -85,7 +86,7 @@ export const RotationPlanningDialog: React.FC<RotationPlanningDialogProps> = ({
       if (error) throw error;
       toast({
         title: "✨ Otimização Concluída",
-        description: data?.message || "IA identificou oportunidades de rotação para maximizar eficiência",
+        description: aiChatText(data) || "IA identificou oportunidades de rotação para maximizar eficiência",
       });
     } catch {
       toast({

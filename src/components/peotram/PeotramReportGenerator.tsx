@@ -21,6 +21,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
 import { PEOTRAM_ELEMENTS, SCORE_CRITERIA } from "@/data/peotram-elements-data";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface PeotramReportGeneratorProps {
   vesselName?: string;
@@ -120,7 +121,7 @@ Gere todas as seções com conteúdo substantivo e relevante.`
       setGenerationProgress(80);
 
       if (error) throw error;
-      const content = data?.choices?.[0]?.message?.content || data?.response || "";
+      const content = aiChatText(data) || "";
       setReportContent(content);
       setGenerationProgress(100);
       toast.success("Relatório PEOTRAM gerado com sucesso!");

@@ -26,6 +26,7 @@ import { VoyageAnalyticsTab } from "./voyage/VoyageAnalyticsTab";
 import { VoyageRoutesTab } from "./voyage/VoyageRoutesTab";
 import { CreateVoyageDialog, VoyageDetailsDialog } from "./voyage/VoyageDialogs";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 const WEATHER_LOCATIONS = [
   { lat: -23.5505, lng: -46.6333, name: "Santos" },
@@ -152,7 +153,7 @@ export default function VoyageCommandCenter() {
         body: { messages: [{ role: 'user', content: `Contexto: copiloto de viagens marítimas. Pergunta: ${userInput}` }], agentId: 'voyage-copilot' },
       });
       if (error) throw error;
-      setAiMessages(prev => [...prev, { role: "assistant", content: data?.response || data?.choices?.[0]?.message?.content || "Analisando... Tente reformular sua pergunta." }]);
+      setAiMessages(prev => [...prev, { role: "assistant", content: aiChatText(data) || "Analisando... Tente reformular sua pergunta." }]);
     } catch {
       const responses = [
         "Analisando as condições meteorológicas atuais, recomendo uma rota via Las Palmas para otimizar o consumo de combustível em aproximadamente 12%.",

@@ -17,6 +17,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 // Local Speech Recognition types (avoid global declaration conflicts)
 interface LocalSpeechRecognitionEvent extends Event {
@@ -215,7 +216,7 @@ export const AIAssistant: React.FC<AIAssistantProps> = ({
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
         type: "assistant",
-        content: data.response,
+        content: aiChatText(data),
         timestamp: new Date(),
         metadata: data.metadata
       };

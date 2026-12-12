@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface PredictionResult {
   id: string;
@@ -94,7 +95,7 @@ Responda em JSON com a estrutura:
 
       if (error) throw error;
 
-      const responseText = data?.choices?.[0]?.message?.content || data?.response || "";
+      const responseText = aiChatText(data) || "";
 
       try {
         const jsonMatch = responseText.match(/\{[\s\S]*\}/);

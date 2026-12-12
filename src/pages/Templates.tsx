@@ -25,6 +25,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCreateTemplate, useUpdateTemplate, useDeleteTemplate } from "@/hooks/useModuleHooks";
 import { useConfirm } from "@/components/ui/confirm-dialog";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface Template {
   id: string;
@@ -203,8 +204,8 @@ const Templates = () => {
           systemPrompt: "Você é um especialista em documentação marítima. Gere templates profissionais em PT-BR."
         }
       });
-      if (data?.response) {
-        setNewTemplate(prev => ({ ...prev, content: data.response }));
+      if (aiChatText(data)) {
+        setNewTemplate(prev => ({ ...prev, content: aiChatText(data) }));
         toast.success("Template gerado com IA");
       }
     } catch {

@@ -17,6 +17,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface VoiceMessage {
   id: string;
@@ -136,8 +137,7 @@ export function ComplianceVoiceChat({
 
       if (error) throw error;
 
-      const responseText = data?.choices?.[0]?.message?.content ||
-        data?.response || data?.content ||
+      const responseText = aiChatText(data) || data?.content ||
         "Desculpe, não consegui processar sua pergunta.";
 
       const assistantMsg: VoiceMessage = {

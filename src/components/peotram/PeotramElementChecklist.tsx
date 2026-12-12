@@ -22,6 +22,7 @@ import type { PeotramElement, PeotramItem, ScoreValue } from "@/data/peotram-ele
 import { SCORE_CRITERIA, NC_CLASSIFICATIONS } from "@/data/peotram-elements-data";
 import type { ItemAuditState } from "@/hooks/usePeotramAudit";
 import { useState } from "react";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface PeotramElementChecklistProps {
   element: PeotramElement;
@@ -75,7 +76,7 @@ export function PeotramElementChecklist({
         },
       });
       if (error) throw error;
-      const text = data?.choices?.[0]?.message?.content || data?.response || "Evidência gerada.";
+      const text = aiChatText(data) || "Evidência gerada.";
       updateState(item.id, { aiEvidence: text, isGeneratingEvidence: false });
       toast.success(`Evidência IA gerada para ${item.id}`);
     } catch (err) {

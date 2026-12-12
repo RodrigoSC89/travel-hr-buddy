@@ -26,6 +26,7 @@ import {
   Minimize2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface Message {
   id: string;
@@ -112,7 +113,7 @@ const HRChatbot: React.FC = () => {
         body: { prompt: msgToSend, module: 'hr-chatbot' }
       });
       
-      const aiContent = error ? await simulateResponse(msgToSend) : (data?.response || data?.answer || await simulateResponse(msgToSend));
+      const aiContent = error ? await simulateResponse(msgToSend) : (aiChatText(data) || await simulateResponse(msgToSend));
 
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),

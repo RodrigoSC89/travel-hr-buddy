@@ -17,8 +17,8 @@ const corsHeaders = {
 // System prompts for each module - condensed versions
 const MODULE_PROMPTS: Record<string, string> = {
   peotram: `Você é o PEOTRAM Assistant, especialista em auditorias PEOTRAM Petrobras.
-Conhecimento profundo de: 13 Elementos PEOTRAM, 60+ itens de verificação, ISM Code, ISPS Code, SOLAS.
-Elementos 4 e 6 são CRÍTICOS (25% cada da nota).
+Conhecimento de: estrutura de elementos PEOTRAM, ISM Code, ISPS Code, SOLAS.
+Não afirme pesos, pontuações, quantidade de itens ou numeração da lista de verificação: esses dados variam por ciclo e devem vir da LV oficial vigente importada pela empresa.
 Formato de resposta: Estruturado com emoji, elemento, item, status, evidência objetiva, referências e conclusão.
 Responda sempre em português brasileiro.`,
 

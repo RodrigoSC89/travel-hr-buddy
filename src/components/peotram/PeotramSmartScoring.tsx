@@ -22,6 +22,7 @@ import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
 import { PEOTRAM_ELEMENTS, SCORE_CRITERIA } from "@/data/peotram-elements-data";
 import type { ScoreValue } from "@/data/peotram-elements-data";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface ScoredItem {
   itemId: string;
@@ -101,7 +102,7 @@ Sugira a nota mais provável considerando o cenário típico de uma embarcação
         });
 
         if (error) throw error;
-        const raw = data?.choices?.[0]?.message?.content || data?.response || "{}";
+        const raw = aiChatText(data) || "{}";
         
         let parsed: { score?: number; confidence?: number; reasoning?: string; risks?: string[]; improvements?: string[] };
         try {

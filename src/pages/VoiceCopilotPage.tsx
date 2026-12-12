@@ -14,6 +14,7 @@ import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface VoiceMessage {
   id: string;
@@ -78,7 +79,7 @@ export default function VoiceCopilotPage() {
 
       if (error) throw error;
 
-      const reply = data?.reply || data?.response || "Não foi possível processar o comando.";
+      const reply = data?.reply || aiChatText(data) || "Não foi possível processar o comando.";
       const assistantMsg: VoiceMessage = {
         id: crypto.randomUUID(),
         role: "assistant",

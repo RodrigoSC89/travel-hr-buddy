@@ -19,6 +19,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
 import { PEOTRAM_ELEMENTS } from "@/data/peotram-elements-data";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface GeneratedBatch {
   itemId: string;
@@ -84,7 +85,7 @@ Embarcação: ${vesselName || "N/A"} | Auditor: ${auditorName || "N/A"}`,
         });
 
         if (error) throw error;
-        const text = data?.choices?.[0]?.message?.content || data?.response || "";
+        const text = aiChatText(data) || "";
         setBatchResults(prev => prev.map((r, idx) => idx === i ? { ...r, content: text, status: "done" } : r));
         onEvidenceGenerated?.(item.id, text);
       } catch (err) {

@@ -21,6 +21,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface ModuleElement {
   id: number | string;
@@ -119,7 +120,7 @@ Inclua: análise técnica, referências normativas (IMO, SOLAS, ${moduleName}), 
         });
         if (error) throw error;
 
-        const responseText = data?.choices?.[0]?.message?.content || data?.response || "";
+        const responseText = aiChatText(data) || "";
         setEvidence({
           content: responseText,
           analysis: "",

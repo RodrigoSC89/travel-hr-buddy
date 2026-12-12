@@ -19,6 +19,7 @@ import {
   Camera, Upload, Loader2, CheckCircle, XCircle, AlertTriangle,
   Brain, Image, Sparkles, Eye, FileCheck, Shield, Trash2, ZoomIn
 } from "lucide-react";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 export interface CompliancePhotoEvidenceAIProps {
   moduleId: string;
@@ -151,7 +152,7 @@ Baseado no contexto fornecido, identifique poss√≠veis itens de conformidade e n√
 
       if (error) throw error;
 
-      const text = data?.choices?.[0]?.message?.content || "";
+      const text = aiChatText(data) || "";
       const jsonMatch = text.match(/\{[\s\S]*\}/);
 
       if (jsonMatch) {

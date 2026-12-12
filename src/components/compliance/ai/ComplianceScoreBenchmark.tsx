@@ -21,6 +21,7 @@ import {
   Shield, Target, Award, Sparkles, Ship, Users, AlertTriangle,
   CheckCircle, ArrowUpRight, ArrowDownRight, Activity, Zap
 } from "lucide-react";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 export interface ComplianceScoreBenchmarkProps {
   moduleId: string;
@@ -180,7 +181,7 @@ Gere scores realistas baseados nos dados e compare com médias da indústria mar
 
       setProgress(90);
 
-      const text = data?.choices?.[0]?.message?.content || "";
+      const text = aiChatText(data) || "";
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
