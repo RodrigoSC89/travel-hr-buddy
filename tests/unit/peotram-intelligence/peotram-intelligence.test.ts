@@ -7,7 +7,7 @@ import { ingestDocument, revokeDocument, applyRevisionSupersession } from "@/lib
 import { buildScopedIndex, search } from "@/lib/peotram-intelligence/retrieval";
 import { MemoryRunStore, RunConflictError, runPreparation, type EngineOptions } from "@/lib/peotram-intelligence/engine";
 import { validateContract, verifyProposal } from "@/lib/peotram-intelligence/verifier";
-import { DecisionRejectedError, proposalHash, recordDecision, currentDecisions, gradesFromDecisions, type Actor } from "@/lib/peotram-intelligence/decisions";
+import { DecisionRejectedError, proposalHash, recordDecision, currentDecisions, gradesFromDecisions, itemsCitingDocument, supersedeDecisions, type Actor } from "@/lib/peotram-intelligence/decisions";
 import { computeAuditScore, computeFinalScore, verifyRuleSetExamples, idembAttainment } from "@/lib/peotram-intelligence/scoring";
 import { RuleSetBlockedError } from "@/lib/peotram-intelligence/ruleset";
 import { buildDossier, buildSelfAssessmentWrites, writeCells } from "@/lib/peotram-intelligence/export";
@@ -213,6 +213,27 @@ describe("preparação, verificação e decisão humana", () => {
     expect(hist[0].state).toBe("SUPERSEDED");
     const cur = currentDecisions(hist, { "1.1.1": { hash: h } });
     expect(gradesFromDecisions(cur)).toEqual({ "1.1.1": 4 });
+  });
+});
+
+describe("revisões e invalidação (T25)", () => {
+  it("revogar fonte citada supera a decisão, reprova a verificação e o reprocessamento não a usa", async () => {
+    const lv = (await importFixture()).document!;
+    const corpus = await alfaCorpus();
+    const run = await runPreparation(lv, corpus, OPTS, new MemoryRunStore(), "t25");
+    const p = run.proposals["1.1.1"];
+    const h = await proposalHash(p);
+    const hist = await recordDecision([], { proposal: p, expectedProposalHash: h, verification: verifyProposal(p, run.snapshot, corpus), action: "APROVAR_PROPOSTA", grade: 4, actor: auditor });
+    const pol = corpus.find((d) => d.code === "POL-01")!;
+    const revoked = revokeDocument(corpus, pol.documentVersionId, "teste");
+    const affected = itemsCitingDocument(run.proposals, pol.documentVersionId);
+    expect(affected).toContain("1.1.1");
+    const after = supersedeDecisions(hist, affected, "fonte revogada");
+    expect(after[0].state).toBe("SUPERSEDED");
+    expect(Object.keys(currentDecisions(after, { "1.1.1": { hash: h } }))).toHaveLength(0);
+    expect(verifyProposal(p, run.snapshot, revoked).verdict).toBe("FAIL");
+    const rerun = await runPreparation(lv, revoked, OPTS, new MemoryRunStore(), "t25b");
+    expect(JSON.stringify(rerun.proposals["1.1.1"])).not.toContain(pol.documentVersionId);
   });
 });
 

@@ -70,4 +70,14 @@ test("prepara evidências, exige auditor e exporta rascunho", async ({ page }) =
   const out = XLSX.read(await (await download.createReadStream()).toArray().then((c) => Buffer.concat(c)), { type: "buffer" });
   expect(out.Sheets["Elemento 01"]["D5"].v).toBe(4);
   expect(out.Sheets["Elemento 01"]["D6"]).toBeUndefined();
+
+  // T25: revoking a cited source supersedes the decision and fails re-verification.
+  await page.locator("li").filter({ hasText: "POL-01 rev. 3" }).locator("button").filter({ hasText: "Revogar" }).click();
+  const confirm = page.locator("button").filter({ hasText: "Confirmar revogação" });
+  await expect(confirm).toBeDisabled();
+  await page.getByLabel("Motivo da revogação").fill("Substituída pela revisão 4");
+  await confirm.click();
+  await expect(page.getByText(/citavam POL-01 rev\. 3: 1\.1\.1/)).toBeVisible();
+  await expect(page.getByText("Verificação: FAIL")).toBeVisible();
+  await expect(page.locator("button").filter({ hasText: /Planilha preenchida \(0 decididos\)/ })).toBeVisible();
 });

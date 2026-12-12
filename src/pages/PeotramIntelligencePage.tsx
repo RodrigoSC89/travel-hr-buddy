@@ -19,10 +19,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/contexts/AuthContext";
 import { useDemoMode } from "@/contexts/DemoContext";
 import { importOfficialLv, type TrustedLvSource } from "@/lib/peotram-intelligence/lv-import";
-import { applyRevisionSupersession, ingestDocument, type DocumentKind, type SgiDocumentVersion } from "@/lib/peotram-intelligence/corpus";
+import { applyRevisionSupersession, ingestDocument, revokeDocument, type DocumentKind, type SgiDocumentVersion } from "@/lib/peotram-intelligence/corpus";
 import { MemoryRunStore, runPreparation, type EvidenceProposal, type RunRecord } from "@/lib/peotram-intelligence/engine";
 import { verifyProposal, type VerificationResult } from "@/lib/peotram-intelligence/verifier";
-import { currentDecisions, proposalHash, recordDecision, DecisionRejectedError, type DecisionAction, type HumanDecision } from "@/lib/peotram-intelligence/decisions";
+import { currentDecisions, itemsCitingDocument, proposalHash, recordDecision, supersedeDecisions, DecisionRejectedError, type DecisionAction, type HumanDecision } from "@/lib/peotram-intelligence/decisions";
 import { buildDossier, buildSelfAssessmentWrites, writeCells } from "@/lib/peotram-intelligence/export";
 import type { ImportIssue, ItemGrade, LvDocument, LvItem, NcClass } from "@/lib/peotram-intelligence/types";
 
@@ -90,6 +90,8 @@ export default function PeotramIntelligencePage() {
   const [classification, setClassification] = useState<string>("");
   const [justification, setJustification] = useState("");
   const [decisionMsg, setDecisionMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [revoking, setRevoking] = useState<{ id: string; reason: string } | null>(null);
+  const [staleNotice, setStaleNotice] = useState<string | null>(null);
 
   const items: LvItem[] = useMemo(() => lv?.elements.flatMap((e) => e.items) ?? [], [lv]);
   const current = useMemo(
@@ -164,10 +166,28 @@ export default function PeotramIntelligencePage() {
         hs[id] = await proposalHash(p);
       }
       setVerifications(ver); setHashes(hs); setRun(rec);
+      if (rec.state === "COMPLETED") setStaleNotice(null);
       setSelected((s) => s ?? items[0]?.id ?? null);
     } catch (e) {
       setRunError(e instanceof Error ? e.message : String(e));
     }
+  }
+
+  /** T25: revoking a source supersedes decisions that relied on it and re-verifies proposals. */
+  function confirmRevocation() {
+    if (!revoking || !revoking.reason.trim()) return;
+    const doc = corpus.find((d) => d.documentVersionId === revoking.id);
+    if (!doc) return;
+    const updatedCorpus = revokeDocument(corpus, doc.documentVersionId, revoking.reason.trim());
+    setCorpus(updatedCorpus);
+    setRevoking(null);
+    if (!run) return;
+    const affected = itemsCitingDocument(run.proposals, doc.documentVersionId);
+    setHistory((h) => supersedeDecisions(h, affected, `Fonte ${doc.code} rev. ${doc.revision} revogada: ${revoking.reason.trim()}`));
+    setVerifications(Object.fromEntries(Object.entries(run.proposals).map(([id, p]) => [id, verifyProposal(p, run.snapshot, updatedCorpus)])));
+    setStaleNotice(affected.length
+      ? `${affected.length} item(ns) citavam ${doc.code} rev. ${doc.revision}: ${affected.join(", ")}. As decisões desses itens foram superadas (o histórico é mantido). Prepare as evidências novamente.`
+      : `Nenhum item citava ${doc.code} rev. ${doc.revision}. Prepare as evidências novamente para atualizar o snapshot.`);
   }
 
   async function decide(proposal: EvidenceProposal) {
@@ -297,6 +317,16 @@ export default function PeotramIntelligencePage() {
                   <span className="text-muted-foreground">{d.kind} · {d.passages.length} trechos</span>
                   <Badge variant={d.state === "READY" ? "default" : d.state === "QUARANTINE" || d.state === "CORRUPTED" ? "destructive" : "secondary"}>{d.state}</Badge>
                   {d.stateReason && <span className="text-xs text-muted-foreground">{d.stateReason}</span>}
+                  {d.state === "READY" && revoking?.id !== d.documentVersionId && (
+                    <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setRevoking({ id: d.documentVersionId, reason: "" })}>Revogar</Button>
+                  )}
+                  {revoking?.id === d.documentVersionId && (
+                    <span className="ml-auto flex flex-wrap items-center gap-2">
+                      <Input aria-label="Motivo da revogação" placeholder="Motivo (obrigatório)" className="h-8 w-56" value={revoking.reason} onChange={(e) => setRevoking({ ...revoking, reason: e.target.value })} />
+                      <Button size="sm" variant="destructive" disabled={!revoking.reason.trim()} onClick={confirmRevocation}>Confirmar revogação</Button>
+                      <Button size="sm" variant="ghost" onClick={() => setRevoking(null)}>Cancelar</Button>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -315,6 +345,7 @@ export default function PeotramIntelligencePage() {
             <Button variant="outline" onClick={() => { cancelRef.current = true; }} disabled={!progress || progress.done >= progress.total}><Square className="mr-2 h-4 w-4" />Cancelar</Button>
           </div>
           {progress && <div className="space-y-1"><Progress value={progress.total ? (progress.done / progress.total) * 100 : 0} /><p className="text-xs text-muted-foreground">{progress.done} de {progress.total} itens</p></div>}
+          {staleNotice && <Alert><AlertTriangle className="h-4 w-4" /><AlertTitle>Fontes alteradas</AlertTitle><AlertDescription>{staleNotice}</AlertDescription></Alert>}
           {runError && <Alert variant="destructive"><AlertTitle>Execução bloqueada</AlertTitle><AlertDescription>{runError}</AlertDescription></Alert>}
           {run && (
             <div className="flex flex-wrap gap-2 text-sm">
