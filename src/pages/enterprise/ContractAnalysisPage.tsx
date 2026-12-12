@@ -22,6 +22,7 @@ import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface ContractAnalysis {
   id: string;
@@ -215,6 +216,7 @@ export default function ContractAnalysisPage() {
                   <Sparkles className="h-3 w-3 mr-1" />
                   Risk Detection
                 </Badge>
+                <SampleDataBadge label="Resultado simulado" />
               </h1>
               <p className="text-muted-foreground">
                 Análise automática de cláusulas, riscos e oportunidades de negociação

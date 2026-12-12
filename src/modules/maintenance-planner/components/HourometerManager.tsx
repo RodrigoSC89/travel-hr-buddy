@@ -135,24 +135,29 @@ export default function HourometerManager() {
   const handleOCRCapture = async (file: File) => {
     setOcrLoading(true);
     try {
-      // Use Supabase Edge Function for OCR processing
-      const { supabase } = await import('@/integrations/supabase/client');
-      const { data, error } = await supabase.functions.invoke('ai-chat', {
-        body: { prompt: `OCR: Extract hourometer reading from image file: ${file.name}`, module: 'ocr-hourometer' }
-      });
-
-      const extractedHours = data?.hours || (10000 + (file.name.split('').reduce((a: number, c: string) => a + c.charCodeAt(0), 0) % 5000));
-      
+      // Local OCR of the image itself (no upload, no paid AI). The value is only a
+      // suggestion: the user must confirm it. Nothing is invented when OCR fails.
+      const { recognizeLazy } = await import('@/lib/ocr/lazy-tesseract');
+      const { parseHourometerReading } = await import('@/lib/ocr/hourometer-reading');
+      const result = await recognizeLazy(file, 'eng');
+      const reading = parseHourometerReading(result.data.text ?? '');
+      if (reading === null) {
+        toast({
+          title: "Leitura não identificada",
+          description: "Não foi possível ler o horímetro na imagem. Informe o valor manualmente.",
+          variant: "destructive",
+        });
+        return;
+      }
       toast({
-        title: "OCR Concluído",
-        description: `Leitura extraída: ${extractedHours.toLocaleString()}h. Verifique e confirme o valor.`,
+        title: "OCR concluído",
+        description: `Leitura sugerida: ${reading.toLocaleString('pt-BR')} h. Confira no equipamento antes de registrar.`,
       });
-      
       setOcrOpen(false);
-    } catch (error) {
+    } catch {
       toast({
         title: "Erro no OCR",
-        description: "Não foi possível processar a imagem. Tente novamente.",
+        description: "Não foi possível processar a imagem. Informe o valor manualmente.",
         variant: "destructive",
       });
     } finally {
