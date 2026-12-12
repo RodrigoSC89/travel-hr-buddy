@@ -326,7 +326,7 @@ export const AppRoutes = () => (
       <Route path="/collaboration" element={<Pages.Collaboration />} />
       <Route path="/roadmap" element={<Pages.BusinessRoadmapPage />} />
       <Route path="/business-roadmap" element={<Pages.BusinessRoadmapPage />} />
-      <Route path="/consolidation-plan" element={<Pages.ModuleConsolidationPlan />} />
+      <Route path="/consolidation-plan" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.ModuleConsolidationPlan /></Pages.AdminRoute></Suspense>} />
       <Route path="/module-consolidation" element={<Pages.ModuleConsolidationPlan />} />
       <Route path="/client-portal" element={<Pages.ClientPortalPage />} />
       <Route path="/whatsapp-bot" element={<Pages.WhatsAppBotPage />} />
@@ -406,7 +406,7 @@ export const AppRoutes = () => (
       {/* ======== ADMIN ======== */}
       <Route path="/admin" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.Admin /></Pages.AdminRoute></Suspense>} />
       <Route path="/admin/dashboard" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminDashboard /></Pages.AdminRoute></Suspense>} />
-      <Route path="/admin/bi" element={<Suspense fallback={<RouteFallback />}><Pages.AdminBI /></Suspense>} />
+      <Route path="/admin/bi" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminBI /></Pages.AdminRoute></Suspense>} />
       <Route path="/admin/documents" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminDocumentList /></Pages.AdminRoute></Suspense>} />
       <Route path="/admin/documents/ai" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminAIEditor /></Pages.AdminRoute></Suspense>} />
       <Route path="/admin/documents/ai/templates" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminAITemplates /></Pages.AdminRoute></Suspense>} />
@@ -441,7 +441,7 @@ export const AppRoutes = () => (
       <Route path="/system-overview" element={<Navigate to="/command" replace />} />
       <Route path="/analytics" element={<Pages.AnalyticsCommandCenter />} />
       <Route path="/backup-audit" element={<Pages.SecurityAuditCenter />} />
-      <Route path="/saas-manager" element={<Pages.Admin />} />
+      <Route path="/saas-manager" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.Admin /></Pages.AdminRoute></Suspense>} />
       <Route path="/docs" element={<Pages.Documents />} />
       
       {/* ======== LEGACY REDIRECTS (Safety Net) ======== */}
@@ -570,7 +570,8 @@ export const AppRoutes = () => (
       <Route path="/qa/preview" element={<Navigate to="/command" replace />} />
 
       {/* DEV ONLY */}
-      <Route path="/dev-routes" element={<Pages.DevRoutesDashboard />} />
+      {/* Internal tooling: admins only */}
+      <Route path="/dev-routes" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.DevRoutesDashboard /></Pages.AdminRoute></Suspense>} />
     </Route>
     
     <Route path="*" element={<Pages.NotFound />} />

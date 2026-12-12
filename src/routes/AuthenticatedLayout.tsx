@@ -34,10 +34,6 @@ const ProductOnboardingTour = lazy(() =>
 const OfflineStatusBar = lazy(() => 
   import("@/components/offline/OfflineStatusBar").then(mod => ({ default: mod.OfflineStatusBar }))
 );
-const CommandPalette = lazy(() => import("@/components/shared/CommandPalette"));
-const CommandPaletteDialogLazy = lazy(() => 
-  import("@/components/ui/CommandPaletteDialog").then(mod => ({ default: mod.CommandPaletteDialog }))
-);
 const GlobalAIAssistant = lazy(() => 
   import("@/components/ai/GlobalAIAssistant").then(mod => ({ default: mod.GlobalAIAssistant }))
 );
@@ -58,9 +54,6 @@ const UpdatePrompt = lazy(() =>
 );
 const KeyboardShortcutsPanel = lazy(() => 
   import("@/components/shared/KeyboardShortcutsPanel").then(mod => ({ default: mod.KeyboardShortcutsPanel }))
-);
-const SpotlightSearch = lazy(() => 
-  import("@/components/shared/SpotlightSearch").then(mod => ({ default: mod.SpotlightSearch }))
 );
 const SmartContextActionsBar = lazy(() => 
   import("@/components/layout/SmartContextActionsBar").then(mod => ({ default: mod.SmartContextActionsBar }))
@@ -111,13 +104,13 @@ export const AuthenticatedLayout = () => {
         <MobileBottomNav />
         <Suspense fallback={null}><ProductOnboardingTour /></Suspense>
         <Suspense fallback={null}><OfflineStatusBar position="bottom" showDetails={true} /></Suspense>
-        <Suspense fallback={null}><CommandPalette /></Suspense>
-        <Suspense fallback={null}><CommandPaletteDialogLazy /></Suspense>
+        {/* Global search: a single palette (SimpleGlobalSearch in the header) owns Ctrl/Cmd+K.
+            CommandPalette, CommandPaletteDialog and SpotlightSearch were also mounted here and
+            all opened at once on Ctrl+K (4 overlapping dialogs). */}
         <Suspense fallback={null}><GlobalAIAssistant /></Suspense>
         <Suspense fallback={null}><InstallPrompt /></Suspense>
         <Suspense fallback={null}><UpdatePrompt /></Suspense>
         <Suspense fallback={null}><KeyboardShortcutsPanel /></Suspense>
-        <Suspense fallback={null}><SpotlightSearch /></Suspense>
         <Suspense fallback={null}><PEOTRAMVoiceButton /></Suspense>
         {/* FloatingActionButton removed from global layout - 
             GlobalAIAssistant (right-4) + PEOTRAMVoiceButton (right-20) already occupy the corner.
