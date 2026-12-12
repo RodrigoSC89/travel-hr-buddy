@@ -4,7 +4,8 @@
  */
 import { useRef, useMemo } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { Float, Environment } from "@react-three/drei";
+import { Float } from "@react-three/drei";
+import { SafeEnvironment, SceneGuard } from "./SafeEnvironment";
 import { DoubleSide, PlaneGeometry, type Mesh as ThreeMesh, type Group as ThreeGroup, type Points as ThreePoints } from "three";
 
 function Ocean() {
@@ -127,6 +128,7 @@ function Particles() {
 export function OceanScene({ className = "" }: { className?: string }) {
   return (
     <div className={`absolute inset-0 ${className}`} style={{ pointerEvents: "none" }}>
+      <SceneGuard name="OceanScene">
       <Canvas
         camera={{ position: [0, 3, 8], fov: 55 }}
         dpr={[1, 1.5]}
@@ -141,8 +143,9 @@ export function OceanScene({ className = "" }: { className?: string }) {
         <Ocean />
         <VesselSilhouette />
         <Particles />
-        <Environment preset="night" />
+        <SafeEnvironment />
       </Canvas>
+      </SceneGuard>
     </div>
   );
 }
