@@ -153,7 +153,7 @@ export default function ProcurementInventory() {
           {/* Main Content */}
           <div className={showAIPanel ? "lg:col-span-3" : ""}>
             <Tabs defaultValue="dashboard" className="space-y-6">
-              <TabsList className="grid w-full max-w-4xl grid-cols-6">
+              <TabsList className="flex overflow-x-auto justify-start md:grid w-full max-w-4xl md:grid-cols-6">
                 <TabsTrigger value="dashboard" className="flex items-center gap-2">
                   <LayoutDashboard className="h-4 w-4" />
                   <span className="hidden sm:inline">Dashboard</span>

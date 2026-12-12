@@ -195,7 +195,7 @@ export default function APIDeveloperPortalPage() {
         </Card>
 
         <Tabs defaultValue="endpoints" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-5">
             <TabsTrigger value="endpoints"><Globe className="h-4 w-4 mr-1.5" />Endpoints</TabsTrigger>
             <TabsTrigger value="sandbox"><Play className="h-4 w-4 mr-1.5" />Sandbox</TabsTrigger>
             <TabsTrigger value="auth"><Key className="h-4 w-4 mr-1.5" />Auth</TabsTrigger>

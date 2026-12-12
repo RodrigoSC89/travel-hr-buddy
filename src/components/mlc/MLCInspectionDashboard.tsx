@@ -127,7 +127,7 @@ export const MLCInspectionDashboard: React.FC = () => {
       {inspectionStarted && <Card><CardContent className="pt-4"><div className="flex justify-between text-sm mb-2"><span>Progresso</span><span>{answeredItems}/{totalItems}</span></div><Progress value={progressPercent} /></CardContent></Card>}
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid grid-cols-5 w-full">
+        <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-5 w-full">
           <TabsTrigger value="overview"><BarChart3 className="w-4 h-4 mr-1" />Visão Geral</TabsTrigger>
           <TabsTrigger value="checklist"><ClipboardCheck className="w-4 h-4 mr-1" />Checklist</TabsTrigger>
           <TabsTrigger value="ncs"><AlertTriangle className="w-4 h-4 mr-1" />NCs</TabsTrigger>

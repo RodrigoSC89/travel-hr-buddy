@@ -112,7 +112,7 @@ const SubseaOperations: React.FC = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid grid-cols-5 w-full max-w-3xl">
+        <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-5 w-full max-w-3xl">
           <TabsTrigger value="dashboard" className="gap-2">
             <Activity className="h-4 w-4" />
             Dashboard

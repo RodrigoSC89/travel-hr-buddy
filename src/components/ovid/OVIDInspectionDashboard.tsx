@@ -350,7 +350,7 @@ export const OVIDInspectionDashboard: React.FC = () => {
 
       {/* Main Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid grid-cols-11 w-full">
+        <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-11 w-full">
           <TabsTrigger value="overview" className="flex items-center gap-1">
             <BarChart3 className="w-4 h-4" />
             <span className="hidden sm:inline">Visão</span>

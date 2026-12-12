@@ -3,7 +3,7 @@
  * Premium layout with glassmorphism, health monitoring, and global overlays
  */
 import { Suspense, lazy } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { SmoothPageTransition } from "@/components/ui/SmoothPageTransition";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -68,6 +68,8 @@ export const AuthenticatedLayout = () => {
   useEventReactor();
   useTacticalMonitor({ enabled: true, autoResolveThreshold: 0.80 });
   const { alerts, dismissAlert } = useAutonomousMonitor({ enabled: true });
+  const { pathname } = useLocation();
+  const isPeotramRoute = pathname.startsWith("/peotram");
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -111,7 +113,8 @@ export const AuthenticatedLayout = () => {
         <Suspense fallback={null}><InstallPrompt /></Suspense>
         <Suspense fallback={null}><UpdatePrompt /></Suspense>
         <Suspense fallback={null}><KeyboardShortcutsPanel /></Suspense>
-        <Suspense fallback={null}><PEOTRAMVoiceButton /></Suspense>
+        {/* Voice button only where it applies (PEOTRAM screens) — it was floating over every page */}
+        {isPeotramRoute && <Suspense fallback={null}><PEOTRAMVoiceButton /></Suspense>}
         {/* FloatingActionButton removed from global layout - 
             GlobalAIAssistant (right-4) + PEOTRAMVoiceButton (right-20) already occupy the corner.
             FAB actions (search, notifications, settings) are accessible via header/sidebar */}

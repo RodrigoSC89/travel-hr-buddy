@@ -155,7 +155,7 @@ Competências STCW cadastradas: ${stats.competencyCount}
 
         {/* Main Tabs */}
         <Tabs value={currentTab} onValueChange={handleTabChange} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-5 h-auto p-1">
+          <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-5 h-auto p-1">
             <TabsTrigger value="overview" className="flex flex-col items-center gap-1 py-2">
               <Target className="h-4 w-4" />
               <span className="text-xs">Overview</span>

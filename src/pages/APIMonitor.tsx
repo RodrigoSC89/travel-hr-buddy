@@ -290,7 +290,7 @@ export default function APIMonitor() {
 
         {/* API Categories Tabs */}
         <Tabs defaultValue="all" className="space-y-4">
-          <TabsList className="grid grid-cols-6 w-full">
+          <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-6 w-full">
             <TabsTrigger value="all">Todas</TabsTrigger>
             <TabsTrigger value="weather">Meteorologia</TabsTrigger>
             <TabsTrigger value="maritime">Marítimo</TabsTrigger>

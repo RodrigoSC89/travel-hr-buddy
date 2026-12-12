@@ -50,7 +50,7 @@ export function TelemetriaTabs({
 }: TelemetriaTabsProps) {
   return (
     <Tabs value={activeTab} onValueChange={setActiveTab}>
-      <TabsList className="grid grid-cols-5 w-full">
+      <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-5 w-full">
         <TabsTrigger value="overview" className="flex items-center gap-1">
           <Activity className="h-4 w-4" />
           <span className="hidden md:inline">Visão Geral</span>

@@ -25,6 +25,7 @@ import { VoyageWeatherTab } from "./voyage/VoyageWeatherTab";
 import { VoyageAnalyticsTab } from "./voyage/VoyageAnalyticsTab";
 import { VoyageRoutesTab } from "./voyage/VoyageRoutesTab";
 import { CreateVoyageDialog, VoyageDetailsDialog } from "./voyage/VoyageDialogs";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 const WEATHER_LOCATIONS = [
   { lat: -23.5505, lng: -46.6333, name: "Santos" },
@@ -35,6 +36,7 @@ const WEATHER_LOCATIONS = [
 ];
 
 export default function VoyageCommandCenter() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const { data: portsData = [] } = usePorts();
   const ports: Port[] = portsData.map(p => ({
     id: p.id, name: p.name, country: p.country, code: p.code,
@@ -123,8 +125,9 @@ export default function VoyageCommandCenter() {
     toast.success(`Viagem ${voyage.name} criada!`);
   };
 
-  const handleDeleteVoyage = (id: string) => {
-    if (!confirm("Tem certeza que deseja remover esta viagem?")) return;
+  const handleDeleteVoyage = async (id: string) => {
+    const name = voyages.find(v => v.id === id)?.name;
+    if (!(await confirm({ title: name ? `Excluir a viagem "${name}"?` : "Excluir esta viagem?" }))) return;
     setVoyages(prev => prev.filter(v => v.id !== id));
     toast.success("Viagem removida");
   };
@@ -187,7 +190,7 @@ export default function VoyageCommandCenter() {
       <motion.div variants={fadeUp}><VoyageStatsBar stats={stats} /></motion.div>
 
       <motion.div variants={fadeUp}><Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-6">
           <TabsTrigger value="overview">Visão Geral</TabsTrigger>
           <TabsTrigger value="voyages">Viagens</TabsTrigger>
           <TabsTrigger value="copilot">Copiloto IA</TabsTrigger>
@@ -230,6 +233,7 @@ export default function VoyageCommandCenter() {
 
       <CreateVoyageDialog open={createDialogOpen} onOpenChange={setCreateDialogOpen} ports={ports} newVoyage={newVoyage} onNewVoyageChange={setNewVoyage} onCreate={handleCreateVoyage} />
       <VoyageDetailsDialog open={detailsDialogOpen} onOpenChange={setDetailsDialogOpen} voyage={selectedVoyage} onOptimize={handleOptimizeRoute} />
+      {ConfirmDialogElement}
     </motion.div>
   );
 }

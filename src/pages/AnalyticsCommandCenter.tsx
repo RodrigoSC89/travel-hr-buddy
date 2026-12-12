@@ -126,7 +126,7 @@ const AnalyticsCommandCenter: React.FC = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-5 bg-muted/50">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-5 bg-muted/50">
           <TabsTrigger value="overview" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <Gauge className="w-4 h-4 mr-2" />Overview
           </TabsTrigger>

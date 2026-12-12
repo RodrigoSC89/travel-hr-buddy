@@ -13,6 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import { 
   MessageSquare, 
   Phone, 
@@ -44,6 +45,7 @@ interface WebhookConfig {
 }
 
 export default function IntegrationsCenter() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [slackWebhook, setSlackWebhook] = useState("");
   const [slackEnabled, setSlackEnabled] = useState(false);
   const [whatsappEnabled, setWhatsappEnabled] = useState(false);
@@ -229,7 +231,7 @@ export default function IntegrationsCenter() {
 
         {/* Configuration Tabs */}
         <Tabs defaultValue="marketplace" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-5">
             <TabsTrigger value="marketplace">
               <Globe className="h-4 w-4 mr-2" />
               Marketplace
@@ -442,7 +444,8 @@ export default function IntegrationsCenter() {
                         <Button 
                           variant="ghost" 
                           size="sm"
-                          onClick={() => handleDeleteWebhook(webhook.id)}
+                          aria-label={`Excluir webhook ${webhook.name}`}
+                          onClick={async () => { if (await confirm({ title: `Excluir o webhook "${webhook.name}"?` })) handleDeleteWebhook(webhook.id); }}
                         >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
@@ -499,6 +502,7 @@ export default function IntegrationsCenter() {
             </Card>
           </TabsContent>
         </Tabs>
+      {ConfirmDialogElement}
       </motion.div>
     </div>
   );

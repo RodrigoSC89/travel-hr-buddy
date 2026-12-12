@@ -20,6 +20,7 @@ import { Badge } from '@/components/ui/badge';
 import { Compass, Activity, BarChart3, Eye, Shield, Bell, Radio, RefreshCw, Wifi, WifiOff, Brain, Ship, Users, FileText, Wrench, Plus, AlertTriangle, Gauge } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { QuickSeedBanner } from '@/components/dashboard/QuickSeedBanner';
+import { DashboardSection } from '@/components/dashboard/DashboardSection';
 import { EnhancedActionBar } from '@/components/ui/world-class/EnhancedActionBar';
 import { PremiumTimeline } from '@/components/ui/world-class/PremiumTimeline';
 import { WorkflowStatusBar } from '@/components/ui/world-class/WorkflowStatusBar';
@@ -294,6 +295,10 @@ export default function CommandMegaHub() {
             <TabsContent value="overview" className="mt-0 space-y-6">
               {/* Quick Seed Banner for new users */}
               <QuickSeedBanner />
+              {/* Empty organisation: show the guided first step before any widget */}
+              {!isLoading && metrics.totalVessels === 0 && metrics.activeVoyages === 0 && (
+                <HubEmptyState hub="command" onPrimaryAction={() => setSearchParams({ tab: 'operations' })} />
+              )}
               {/* System Status Bar */}
               <div className="flex items-center gap-3 text-xs text-muted-foreground px-1">
                 <div className="flex items-center gap-1.5">
@@ -343,9 +348,6 @@ export default function CommandMegaHub() {
               <Suspense fallback={<Skeleton className="h-48" />}>
                 <FleetUtilizationKPI />
               </Suspense>
-
-              {/* System Health KPIs */}
-              <SystemHealthKPIs />
 
               {/* Enhanced Action Bar */}
               <EnhancedActionBar
@@ -406,7 +408,7 @@ export default function CommandMegaHub() {
                 </div>
                 <div className="lg:col-span-1">
                   <PremiumTimeline
-                    title="Activity Feed"
+                    title="Atividades recentes"
                     events={commandTimelineEvents}
                     maxItems={10}
                     showFilters
@@ -422,84 +424,72 @@ export default function CommandMegaHub() {
                 </div>
               </div>
 
-              {/* Global Intelligence Network */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-[500px]" />}><FleetDigitalTwinMap /></Suspense>
-                <Suspense fallback={<Skeleton className="h-[500px]" />}><AIDecisionEngine /></Suspense>
+              {/* Detailed panels — grouped by subject and collapsed by default.
+                  Every widget is still here; a closed section loads nothing. */}
+              <div className="space-y-3">
+                <DashboardSection id="command-fleet-intel" title="Inteligência da frota" description="Mapa da frota, decisões de IA, otimização, ROI e mapa de risco" icon={<Activity className="h-4 w-4" />}>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Suspense fallback={<Skeleton className="h-[500px]" />}><FleetDigitalTwinMap /></Suspense>
+                    <Suspense fallback={<Skeleton className="h-[500px]" />}><AIDecisionEngine /></Suspense>
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Suspense fallback={<Skeleton className="h-[500px]" />}><PredictiveCommandCenter /></Suspense>
+                    <Suspense fallback={<Skeleton className="h-[500px]" />}><AutonomousFleetOptimizer /></Suspense>
+                  </div>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Suspense fallback={<Skeleton className="h-64" />}><FleetROICommand /></Suspense>
+                    <Suspense fallback={<Skeleton className="h-64" />}><FleetRiskHeatmap /></Suspense>
+                  </div>
+                  <Suspense fallback={<Skeleton className="h-80" />}><FleetStatusGrid /></Suspense>
+                </DashboardSection>
+
+                <DashboardSection id="command-fuel-compliance" title="Combustível, compliance e contratos" description="Consumo, conformidade, vencimento de contratos e sinistros P&I" icon={<Shield className="h-4 w-4" />}>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Suspense fallback={<Skeleton className="h-[500px]" />}><FuelIntelligencePanel /></Suspense>
+                    <Suspense fallback={<Skeleton className="h-[500px]" />}><ComplianceNerveCenter /></Suspense>
+                  </div>
+                  <Suspense fallback={<Skeleton className="h-64" />}><ContractExpiryRadar /></Suspense>
+                  <Suspense fallback={<Skeleton className="h-80" />}><PIClaimsIntelligence /></Suspense>
+                </DashboardSection>
+
+                <DashboardSection id="command-crew" title="Tripulação" description="Bem-estar, rotatividade prevista e certificações" icon={<Users className="h-4 w-4" />}>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Suspense fallback={<Skeleton className="h-[500px]" />}><CrewWellnessCommand /></Suspense>
+                    <Suspense fallback={<Skeleton className="h-64" />}><PredictiveCrewTurnover /></Suspense>
+                  </div>
+                  <Suspense fallback={<Skeleton className="h-64" />}><CrewCertificationRadar /></Suspense>
+                </DashboardSection>
+
+                <DashboardSection id="command-finance" title="Financeiro" description="Cockpit financeiro e resultado por viagem" icon={<BarChart3 className="h-4 w-4" />}>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Suspense fallback={<Skeleton className="h-[500px]" />}><FinancialCockpit /></Suspense>
+                    <Suspense fallback={<Skeleton className="h-80" />}><VoyagePnLQuickView /></Suspense>
+                  </div>
+                </DashboardSection>
+
+                <DashboardSection id="command-incidents" title="Incidentes e eventos" description="Linha do tempo de resposta, incidentes ao vivo e eventos entre módulos" icon={<AlertTriangle className="h-4 w-4" />}>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Suspense fallback={<Skeleton className="h-[400px]" />}><IncidentResponseTimeline /></Suspense>
+                    <Suspense fallback={<Skeleton className="h-64" />}><LiveIncidentFeed /></Suspense>
+                  </div>
+                  <Suspense fallback={<Skeleton className="h-64" />}><SystemEventsPanel /></Suspense>
+                  <Suspense fallback={<Skeleton className="h-80" />}><EventActivityFeed title="Eventos entre módulos" limit={15} /></Suspense>
+                </DashboardSection>
+
+                <DashboardSection id="command-system" title="Saúde do sistema" description="Disponibilidade, integrações e indicadores técnicos" icon={<Wifi className="h-4 w-4" />}>
+                  <SystemHealthKPIs />
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <Suspense fallback={<Skeleton className="h-[400px]" />}><SystemUptimeMonitor /></Suspense>
+                    <Suspense fallback={<Skeleton className="h-80" />}><IntegrationHealthWidget /></Suspense>
+                  </div>
+                </DashboardSection>
+
+                <DashboardSection id="command-full" title="Painéis completos" description="Clima, tendências de combustível, fadiga, painel unificado e visão dos módulos" icon={<Activity className="h-4 w-4" />}>
+                  <Suspense fallback={<Skeleton className="h-80" />}><DashboardIntelligencePanel /></Suspense>
+                  <EnhancedUnifiedDashboard />
+                  <SystemModulesOverview />
+                </DashboardSection>
               </div>
-
-              {/* Wave 10: Autonomous Fleet Intelligence */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-[500px]" />}><PredictiveCommandCenter /></Suspense>
-                <Suspense fallback={<Skeleton className="h-[500px]" />}><AutonomousFleetOptimizer /></Suspense>
-              </div>
-
-              {/* Wave 11: Fleet Nerve Center */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-[500px]" />}><FuelIntelligencePanel /></Suspense>
-                <Suspense fallback={<Skeleton className="h-[500px]" />}><ComplianceNerveCenter /></Suspense>
-              </div>
-
-              {/* Wave 12: Crew Wellness & Financial Cockpit */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-[500px]" />}><CrewWellnessCommand /></Suspense>
-                <Suspense fallback={<Skeleton className="h-[500px]" />}><FinancialCockpit /></Suspense>
-              </div>
-
-              {/* Wave 21: Command Intelligence */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-[400px]" />}><IncidentResponseTimeline /></Suspense>
-                <Suspense fallback={<Skeleton className="h-[400px]" />}><SystemUptimeMonitor /></Suspense>
-              </div>
-
-              {/* Wave 33: Fleet ROI Command */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-64" />}><FleetROICommand /></Suspense>
-                <Suspense fallback={<Skeleton className="h-64" />}><FleetRiskHeatmap /></Suspense>
-              </div>
-
-              {/* Wave 36: Predictive Crew Turnover + Wave 41: Contract Expiry */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-64" />}><PredictiveCrewTurnover /></Suspense>
-                <Suspense fallback={<Skeleton className="h-64" />}><ContractExpiryRadar /></Suspense>
-              </div>
-
-              {/* Voyage P&L Quick View + Fleet Status Grid */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-80" />}><VoyagePnLQuickView /></Suspense>
-                <Suspense fallback={<Skeleton className="h-80" />}><FleetStatusGrid /></Suspense>
-              </div>
-
-              {/* Crew Certification Radar + Live Incident Feed */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-64" />}><CrewCertificationRadar /></Suspense>
-                <Suspense fallback={<Skeleton className="h-64" />}><LiveIncidentFeed /></Suspense>
-              </div>
-
-              {/* Event System */}
-              <Suspense fallback={<Skeleton className="h-64" />}><SystemEventsPanel /></Suspense>
-
-              {/* Wave 53: P&I Claims Intelligence */}
-              <Suspense fallback={<Skeleton className="h-80" />}><PIClaimsIntelligence /></Suspense>
-
-              {/* Wave 54: Cross-Module Integration Health */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Suspense fallback={<Skeleton className="h-80" />}><IntegrationHealthWidget /></Suspense>
-                <Suspense fallback={<Skeleton className="h-80" />}><EventActivityFeed title="Eventos Cross-Module" limit={15} /></Suspense>
-              </div>
-
-              {/* Intelligence Panel: Weather, Fuel Trends, Crew Fatigue */}
-              <Suspense fallback={<Skeleton className="h-80" />}>
-                <DashboardIntelligencePanel />
-              </Suspense>
-
-              {/* Full Dashboard */}
-              <EnhancedUnifiedDashboard />
-              <SystemModulesOverview />
-
-              {!isLoading && metrics.totalVessels === 0 && metrics.activeVoyages === 0 && (
-                <HubEmptyState hub="command" onPrimaryAction={() => setSearchParams({ tab: 'operations' })} />
-              )}
             </TabsContent>
             
             <TabsContent value="operations" className="mt-0">

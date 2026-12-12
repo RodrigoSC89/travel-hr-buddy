@@ -263,7 +263,7 @@ export const PredictiveMaintenanceSystem: React.FC = () => {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="all">
-            <TabsList className="grid w-full grid-cols-5">
+            <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-5">
               <TabsTrigger value="all">Todos</TabsTrigger>
               <TabsTrigger value="predictive">Preditiva</TabsTrigger>
               <TabsTrigger value="preventive">Preventiva</TabsTrigger>

@@ -46,14 +46,9 @@ const getDefaultLanguage = (): string => {
     // localStorage not available
   }
   
-  if (typeof navigator !== 'undefined') {
-    const browserLang = navigator.language.split('-')[0];
-    if (SUPPORTED_LANGUAGES.includes(browserLang)) {
-      return browserLang;
-    }
-  }
-  
-  return 'en';
+  // Nauti One is a Brazilian product: Portuguese is the default.
+  // Other languages remain available from the language selector (saved above).
+  return 'pt';
 };
 
 // Only init if not already initialized
@@ -63,7 +58,7 @@ if (!i18n.isInitialized) {
     .init({
       resources,
       lng: getDefaultLanguage(),
-      fallbackLng: 'en',
+      fallbackLng: ['pt', 'en'],
       interpolation: {
         escapeValue: false
       },

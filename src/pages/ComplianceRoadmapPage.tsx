@@ -96,7 +96,7 @@ export default function ComplianceRoadmapPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-6 lg:grid-cols-12">
+          <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-6 lg:grid-cols-12">
             {tabs.map(tab => {
               const Icon = tab.icon;
               return (

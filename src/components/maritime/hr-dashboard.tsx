@@ -178,7 +178,7 @@ export const MaritimeHRDashboard: React.FC = () => {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-6">
           <TabsTrigger value="overview" className="flex items-center gap-2"><BarChart3 className="h-4 w-4" />Visão Geral</TabsTrigger>
           <TabsTrigger value="crew" className="flex items-center gap-2"><Users className="h-4 w-4" />Tripulação</TabsTrigger>
           <TabsTrigger value="schedule" className="flex items-center gap-2"><Calendar className="h-4 w-4" />Escalas</TabsTrigger>
