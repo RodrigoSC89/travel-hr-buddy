@@ -84,7 +84,7 @@ export class RiskSentinelAgent extends BaseAgent {
       // 2. Check maintenance overdue
       const { data: maintenance } = await supabase
         .from("maintenance_records")
-        .select("id, status, equipment_id, scheduled_date")
+        .select("id, status, title, vessel_id, scheduled_date")
         .eq("status", "overdue")
         .limit(20);
 
@@ -101,11 +101,12 @@ export class RiskSentinelAgent extends BaseAgent {
         }
       }
 
-      // 3. Check compliance issues from compliance logs
+      // 3. Open compliance issues: non-conformities not yet closed.
+      // (trust_compliance_logs has no status, so it cannot say what is pending.)
       const { data: complianceLogs } = await supabase
-        .from("trust_compliance_logs")
-        .select("id, action, status, created_at")
-        .eq("status", "pending")
+        .from("non_conformities")
+        .select("id, title, severity, status, vessel_id, created_at")
+        .in("status", ["open", "in_progress"])
         .limit(20);
 
       if (complianceLogs) {
@@ -114,7 +115,7 @@ export class RiskSentinelAgent extends BaseAgent {
             id: crypto.randomUUID(),
             type: "pattern",
             data: { compliance: log, riskType: "compliance" },
-            source: "trust_compliance_logs",
+            source: "non_conformities",
             timestamp: new Date(),
             priority: 6,
           });

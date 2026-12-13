@@ -64,7 +64,7 @@ export const CalendarIntegration = () => {
     autoCreateReminders: true
   });
 
-  // Fetch events from real compliance data (internal_audits + maritime_certificates)
+  // Fetch events from real compliance data (internal_audits + vessel_certificates)
   useEffect(() => {
     const fetchEvents = async () => {
       try {
@@ -94,8 +94,8 @@ export const CalendarIntegration = () => {
 
         // Fetch expiring certificates as deadlines
         const { data: certs } = await supabase
-          .from('maritime_certificates')
-          .select('id, cert_name, expiry_date')
+          .from('vessel_certificates')
+          .select('id, certificate_name, expiry_date')
           .gte('expiry_date', new Date().toISOString())
           .order('expiry_date', { ascending: true })
           .limit(20);
@@ -105,7 +105,7 @@ export const CalendarIntegration = () => {
           const daysUntil = Math.ceil((new Date(c.expiry_date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));
           calendarEvents.push({
             id: c.id,
-            title: `Renovar: ${c.cert_name || 'Certificado'}`,
+            title: `Renovar: ${c.certificate_name || 'Certificado'}`,
             date: new Date(c.expiry_date),
             type: 'deadline',
             source: 'local',

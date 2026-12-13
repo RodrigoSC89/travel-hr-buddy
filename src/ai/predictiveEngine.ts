@@ -195,10 +195,12 @@ class PredictiveEngine {
         .eq("module_name", moduleName)
         .gte("created_at", oneDayAgo);
 
+      // incidents holds vessel incidents (no module column); module-level incidents
+      // are the performance alerts raised for that module.
       const { data: incidents } = await supabase
-        .from("incidents")
-        .select("*")
-        .eq("module", moduleName)
+        .from("performance_alerts")
+        .select("created_at")
+        .eq("module_name", moduleName)
         .gte("created_at", oneWeekAgo)
         .order("created_at", { ascending: false })
         .limit(1);

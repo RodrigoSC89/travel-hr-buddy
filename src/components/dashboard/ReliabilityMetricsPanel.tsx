@@ -26,7 +26,7 @@ export function ReliabilityMetricsPanel() {
     queryFn: async () => {
       const { data } = await supabase
         .from("maintenance_records")
-        .select("component, status, created_at, completed_date, maintenance_type")
+        .select("title, status, created_at, completed_date, maintenance_type")
         .eq("status", "completed")
         .order("created_at", { ascending: false })
         .limit(500);
@@ -49,10 +49,10 @@ export function ReliabilityMetricsPanel() {
   });
 
   const rows: ReliabilityRow[] = useMemo(() => {
-    // Group records by component
+    // maintenance_records has no equipment column: group by the recorded item (title)
     const byComponent: Record<string, any[]> = {};
     records.forEach((r: any) => {
-      const key = r.component || "Unknown";
+      const key = r.title || "Sem identificação";
       if (!byComponent[key]) byComponent[key] = [];
       byComponent[key].push(r);
     });
@@ -91,19 +91,6 @@ export function ReliabilityMetricsPanel() {
       };
     });
 
-    // If no real data, show demo
-    if (result.length === 0) {
-      const demoEquip = ["Main Engine", "Aux Generator #1", "Steering Gear", "Ballast Pump", "Fire Pump", "Crane Hydraulic"];
-      return demoEquip.map((eq, i) => ({
-        equipment: eq,
-        mtbf: 180 - i * 25,
-        mttr: 4 + i * 3,
-        availability: 99.5 - i * 1.2,
-        trend: i < 2 ? "up" as const : i < 4 ? "stable" as const : "down" as const,
-        failures30d: i < 2 ? 0 : i - 1,
-      }));
-    }
-
     return result.sort((a, b) => a.availability - b.availability).slice(0, 8);
   }, [records]);
 
@@ -139,6 +126,12 @@ export function ReliabilityMetricsPanel() {
           <span className="text-center">Trend</span>
           <span className="text-right">Fail/30d</span>
         </div>
+
+        {rows.length === 0 && (
+          <p className="text-sm text-muted-foreground py-6 text-center">
+            Sem dados: nenhuma manutenção concluída registrada.
+          </p>
+        )}
 
         {/* Rows */}
         <div className="space-y-0.5 mt-1">

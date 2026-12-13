@@ -83,7 +83,7 @@ export function usePeopleAlerts() {
 
       // Certificados expirando
       const { count: expiringCerts } = await supabase
-        .from("crew_documents")
+        .from("crew_certifications")
         .select("*", { count: "exact", head: true })
         .lte("expiry_date", thirtyDaysFromNow.toISOString())
         .gte("expiry_date", now.toISOString());

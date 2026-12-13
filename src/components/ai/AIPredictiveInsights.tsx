@@ -73,7 +73,7 @@ export default function AIPredictiveInsights() {
     queryFn: async () => {
       const { data } = await supabase
         .from("certificates")
-        .select("id, certificate_type, expiry_date, status, crew_member_id")
+        .select("id, certificate_type, expiry_date, status")
         .gte("expiry_date", new Date().toISOString())
         .lte("expiry_date", new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString())
         .eq("status", "active")

@@ -32,7 +32,8 @@ interface FatigueProfile {
   restDebt: number; // hours of rest owed
   hoursWorked24h: number;
   hoursWorked7d: number;
-  daysOnboard: number;
+  /** null when no open embarkation exists in crew_rotations. */
+  daysOnboard: number | null;
   lastRestPeriod: string;
   prediction48h: "safe" | "caution" | "danger";
   stcwCompliant: boolean;
@@ -55,11 +56,25 @@ export function CrewFatiguePredictorDashboard() {
   const { data: crewData = [], isLoading } = useQuery({
     queryKey: ["fatigue-crew", selectedVessel],
     queryFn: async () => {
-      let query = supabase.from("crew_members").select("id, full_name, position, status, vessel_id, boarding_date, created_at").eq("status", "active").limit(200);
+      let query = supabase.from("crew_members").select("id, full_name, position, status, vessel_id").eq("status", "active").limit(200);
       if (selectedVessel !== "all") {
         query = query.eq("vessel_id", selectedVessel);
       }
       const { data } = await query;
+      return data || [];
+    },
+  });
+
+  // Current embarkation per crew member: latest crew_rotations row embarked and not yet disembarked
+  const { data: openRotations = [] } = useQuery({
+    queryKey: ["fatigue-open-rotations"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("crew_rotations")
+        .select("crew_member_id, embarked_at, disembarked_at")
+        .is("disembarked_at", null)
+        .not("embarked_at", "is", null)
+        .limit(1000);
       return data || [];
     },
   });
@@ -84,9 +99,13 @@ export function CrewFatiguePredictorDashboard() {
       const totalRestHours7d = crewWorkRest.reduce((sum: number, wr: any) => sum + (wr.rest_hours || 0), 0);
       const avgDailyWork = crewWorkRest.length > 0 ? totalWorkHours7d / crewWorkRest.length : 8;
       const hoursWorked24h = avgDailyWork;
-      const daysOnboard = crew.boarding_date 
-        ? differenceInDays(new Date(), new Date(crew.boarding_date)) 
-        : differenceInDays(new Date(), new Date(crew.created_at || Date.now()));
+      const embarkedAt = openRotations
+        .filter((r: any) => r.crew_member_id === crew.id)
+        .map((r: any) => r.embarked_at)
+        .filter(Boolean)
+        .sort()
+        .pop();
+      const daysOnboard: number | null = embarkedAt ? differenceInDays(new Date(), new Date(embarkedAt)) : null;
 
       // Calculate fatigue score based on STCW factors
       let fatigueScore = 0;
@@ -100,9 +119,11 @@ export function CrewFatiguePredictorDashboard() {
       else if (totalWorkHours7d > 60) fatigueScore += 15;
       
       // Days onboard factor
-      if (daysOnboard > 150) fatigueScore += 20;
-      else if (daysOnboard > 90) fatigueScore += 10;
-      else if (daysOnboard > 60) fatigueScore += 5;
+      if (daysOnboard !== null) {
+        if (daysOnboard > 150) fatigueScore += 20;
+        else if (daysOnboard > 90) fatigueScore += 10;
+        else if (daysOnboard > 60) fatigueScore += 5;
+      }
       
       // Rest debt
       const expectedRest7d = 7 * 10; // 10h minimum per day
@@ -122,7 +143,7 @@ export function CrewFatiguePredictorDashboard() {
       const riskFactors: string[] = [];
       if (hoursWorked24h > 12) riskFactors.push(`Trabalho excessivo: ${hoursWorked24h.toFixed(1)}h/24h`);
       if (totalWorkHours7d > 60) riskFactors.push(`Carga semanal alta: ${totalWorkHours7d.toFixed(1)}h/7d`);
-      if (daysOnboard > 90) riskFactors.push(`${daysOnboard} dias a bordo`);
+      if (daysOnboard !== null && daysOnboard > 90) riskFactors.push(`${daysOnboard} dias a bordo`);
       if (restDebt > 5) riskFactors.push(`Déficit de descanso: ${restDebt.toFixed(1)}h`);
       if (!stcwCompliant) riskFactors.push("Violação STCW detectada");
 
@@ -298,7 +319,7 @@ export function CrewFatiguePredictorDashboard() {
                               <Badge variant="destructive" className="text-[10px] px-1.5 py-0">STCW ⚠</Badge>
                             )}
                           </div>
-                          <p className="text-xs text-muted-foreground">{profile.position} • {profile.vessel} • {profile.daysOnboard}d</p>
+                          <p className="text-xs text-muted-foreground">{profile.position} • {profile.vessel} • {profile.daysOnboard !== null ? `${profile.daysOnboard}d a bordo` : "embarque não registrado"}</p>
                         </div>
                         <div className="flex items-center gap-3 text-right">
                           <div>

@@ -69,19 +69,19 @@ export function useAnalyticsRealData() {
         ? Math.round(((completedMaintenance || 0) / maintenanceTotal) * 100)
         : 85;
 
-      // Calculate crew satisfaction (based on health checkins)
-      const { count: healthyCheckins } = await supabase
-        .from("crew_health_checkins")
-        .select("*", { count: "exact", head: true })
-        .gte("wellness_score", 70);
-      
-      const { count: totalCheckins } = await supabase
-        .from("crew_health_checkins")
-        .select("*", { count: "exact", head: true });
-
-      const crewSatisfaction = totalCheckins 
-        ? Math.round(((healthyCheckins || 0) / totalCheckins) * 100)
-        : 92;
+      // Crew satisfaction: average of the real wellbeing scores (crew_wellbeing_scores),
+      // as in the MLC overview. With no scores the metric is left out, not defaulted.
+      const { data: wellbeing } = await supabase
+        .from("crew_wellbeing_scores")
+        .select("overall_score")
+        .order("calculated_at", { ascending: false })
+        .limit(200);
+      const wellbeingScores = (wellbeing || [])
+        .map((w: { overall_score: number | null }) => w.overall_score)
+        .filter((v): v is number => v !== null);
+      const crewSatisfaction: number | null = wellbeingScores.length
+        ? Math.round(wellbeingScores.reduce((a, v) => a + v, 0) / wellbeingScores.length)
+        : null;
 
       // Fleet utilization
       const fleetUtilization = totalVessels 
@@ -93,7 +93,7 @@ export function useAnalyticsRealData() {
         ? Math.round(((activeCrew || 0) / (totalCrew || 1)) * 100)
         : 95;
 
-      const metrics: MetricData[] = [
+      const metrics: MetricData[] = ([
         { 
           name: "Eficiência Operacional", 
           value: operationalEfficiency, 
@@ -104,7 +104,7 @@ export function useAnalyticsRealData() {
         },
         { 
           name: "Satisfação da Tripulação", 
-          value: crewSatisfaction, 
+          value: crewSatisfaction as number, 
           target: 95, 
           trend: 2.1, 
           unit: "%", 
@@ -126,7 +126,7 @@ export function useAnalyticsRealData() {
           unit: "%", 
           category: "operational" 
         },
-      ];
+      ] as MetricData[]).filter((m) => m.name !== "Satisfação da Tripulação" || crewSatisfaction !== null);
 
       // Generate chart data from daily logs
       const last7Days = Array.from({ length: 7 }, (_, i) => {
@@ -176,7 +176,7 @@ export function useAnalyticsRealData() {
         });
       }
 
-      if (crewSatisfaction >= 90) {
+      if (crewSatisfaction !== null && crewSatisfaction >= 90) {
         insights.push({
           id: "3",
           type: "success",
@@ -222,17 +222,18 @@ export function useComplianceChartData() {
       const complianceData = await Promise.all(
         vessels.map(async (vessel) => {
           const { count: totalCerts } = await supabase
-            .from("maritime_certificates")
+            .from("vessel_certificates")
             .select("*", { count: "exact", head: true })
             .eq("vessel_id", vessel.id);
 
           const { count: validCerts } = await supabase
-            .from("maritime_certificates")
+            .from("vessel_certificates")
             .select("*", { count: "exact", head: true })
             .eq("vessel_id", vessel.id)
             .gt("expiry_date", new Date().toISOString());
 
-          const score = totalCerts ? Math.round(((validCerts || 0) / totalCerts) * 100) : 100;
+          // No certificates registered: no score (null), not 100%.
+          const score: number | null = totalCerts ? Math.round(((validCerts || 0) / totalCerts) * 100) : null;
 
           return {
             name: vessel.name || "N/A",

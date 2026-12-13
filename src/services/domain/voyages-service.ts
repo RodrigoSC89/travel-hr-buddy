@@ -71,9 +71,27 @@ export const VoyagesService = {
   },
 
   async getRelatedCosts(voyageId: string) {
+    // bunker_operations has no voyage_id: a bunkering belongs to the voyage when it was done
+    // by the same vessel between departure and arrival (actual dates, else planned ones).
+    // Without a vessel or both dates, no bunkering is attributed to the voyage.
+    const { data: voyage } = await supabase
+      .from('voyages')
+      .select('vessel_id, actual_departure, actual_arrival, planned_departure, planned_arrival')
+      .eq('id', voyageId)
+      .maybeSingle();
+    const from = voyage?.actual_departure ?? voyage?.planned_departure ?? null;
+    const to = voyage?.actual_arrival ?? voyage?.planned_arrival ?? null;
+
     const [expenses, bunkers] = await Promise.all([
       fromUntyped('expenses').select('id, description, amount, currency, category').eq('voyage_id', voyageId),
-      supabase.from('bunker_operations').select('id, fuel_type, quantity_mt, total_cost').eq('voyage_id', voyageId),
+      voyage?.vessel_id && from && to
+        ? supabase
+            .from('bunker_operations')
+            .select('id, fuel_type, quantity_mt, total_cost, operation_date')
+            .eq('vessel_id', voyage.vessel_id)
+            .gte('operation_date', from)
+            .lte('operation_date', to)
+        : Promise.resolve({ data: [] as Array<{ id: string; fuel_type: string; quantity_mt: number; total_cost: number | null; operation_date: string }> }),
     ]);
 
     return {

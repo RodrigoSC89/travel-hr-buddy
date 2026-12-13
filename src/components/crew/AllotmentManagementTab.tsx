@@ -21,12 +21,32 @@ interface Allotment {
   id: string;
   crewMemberName: string;
   crewRank: string;
-  amount: number;
+  /** null when crew_payroll.allotments holds no amount that can be read. */
+  amount: number | null;
   currency: string;
-  frequency: string;
   status: "active" | "paused" | "completed";
   grossPay: number;
-  allotmentPercent: number;
+  allotmentPercent: number | null;
+}
+
+/**
+ * crew_payroll.allotments is JSON: a number, an object with `amount`, or a list of such
+ * objects. Anything else gives null (shown as "—"), never an assumed percentage.
+ */
+function readAllotmentAmount(value: unknown): number | null {
+  const one = (v: unknown): number | null => {
+    if (typeof v === "number" && Number.isFinite(v)) return v;
+    if (v && typeof v === "object" && "amount" in v) {
+      const n = Number((v as { amount: unknown }).amount);
+      return Number.isFinite(n) ? n : null;
+    }
+    return null;
+  };
+  if (Array.isArray(value)) {
+    const parts = value.map(one);
+    return parts.length > 0 && parts.every((n) => n !== null) ? (parts as number[]).reduce((a, b) => a + b, 0) : null;
+  }
+  return one(value);
 }
 
 const CURRENCIES = [
@@ -47,8 +67,8 @@ export function AllotmentManagementTab() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crew_payroll")
-        .select("*")
-        .order("crew_name");
+        .select("id, gross_pay, allotments, currency, payment_status, crew_members(full_name, rank)")
+        .order("payroll_period_end", { ascending: false });
       if (error) throw error;
       return data || [];
     },
@@ -61,20 +81,18 @@ export function AllotmentManagementTab() {
       .filter((p: any) => p.gross_pay && p.gross_pay > 0)
       .map((p: any) => {
         const grossPay = p.gross_pay || 0;
-        const allotmentPct = p.allotment_percent || 60;
-        const amount = Math.round(grossPay * (allotmentPct / 100));
+        const amount = readAllotmentAmount(p.allotments);
         const currency = p.currency || "USD";
 
         return {
           id: p.id,
-          crewMemberName: p.crew_name || "N/A",
-          crewRank: p.rank || "N/A",
+          crewMemberName: p.crew_members?.full_name || "N/A",
+          crewRank: p.crew_members?.rank || "N/A",
           amount,
           currency,
-          frequency: p.pay_frequency || "monthly",
-          status: (p.status === "inactive" ? "paused" : "active") as Allotment["status"],
+          status: (p.payment_status === "cancelled" ? "paused" : "active") as Allotment["status"],
           grossPay,
-          allotmentPercent: allotmentPct,
+          allotmentPercent: amount !== null && grossPay > 0 ? Math.round((amount / grossPay) * 100) : null,
         };
       });
   }, [crewPayroll]);
@@ -93,7 +111,7 @@ export function AllotmentManagementTab() {
 
   const stats = useMemo(() => {
     const active = allotments.filter(a => a.status === "active");
-    const totalMonthly = active.reduce((sum, a) => sum + a.amount, 0);
+    const totalMonthly = active.reduce((sum, a) => sum + (a.amount ?? 0), 0);
     const currencies = new Set(allotments.map(a => a.currency)).size;
     return { activeCount: active.length, totalMonthly, currencies, total: allotments.length };
   }, [allotments]);
@@ -103,7 +121,7 @@ export function AllotmentManagementTab() {
   const exportCSV = () => {
     const header = "Crew,Rank,Gross Pay,Allotment %,Amount,Currency,Status\n";
     const rows = allotments.map(a =>
-      `"${a.crewMemberName}","${a.crewRank}",${a.grossPay},${a.allotmentPercent}%,${a.amount},${a.currency},${a.status}`
+      `"${a.crewMemberName}","${a.crewRank}",${a.grossPay},${a.allotmentPercent ?? ""}${a.allotmentPercent !== null ? "%" : ""},${a.amount ?? ""},${a.currency},${a.status}`
     ).join("\n");
     const blob = new Blob([header + rows], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
@@ -193,17 +211,15 @@ export function AllotmentManagementTab() {
                     </div>
                     <div className="flex items-center gap-3 text-xs text-muted-foreground mt-1">
                       <span className="flex items-center gap-1"><Wallet className="h-3 w-3" />Bruto: {getCurrencySymbol(allotment.currency)} {allotment.grossPay.toLocaleString()}</span>
-                      <span className="flex items-center gap-1"><ArrowUpRight className="h-3 w-3" />{allotment.allotmentPercent}% allotment</span>
+                      <span className="flex items-center gap-1"><ArrowUpRight className="h-3 w-3" />{allotment.allotmentPercent !== null ? `${allotment.allotmentPercent}% allotment` : "Allotment sem valor registrado"}</span>
                     </div>
                   </div>
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-lg">
-                    {getCurrencySymbol(allotment.currency)} {allotment.amount.toLocaleString()}
+                    {allotment.amount !== null ? `${getCurrencySymbol(allotment.currency)} ${allotment.amount.toLocaleString()}` : "—"}
                   </p>
-                  <p className="text-xs text-muted-foreground">
-                    /{allotment.frequency === "monthly" ? "mês" : allotment.frequency === "biweekly" ? "quinzena" : "semana"}
-                  </p>
+                  <p className="text-xs text-muted-foreground">por período de folha</p>
                 </div>
               </div>
             </CardContent>
