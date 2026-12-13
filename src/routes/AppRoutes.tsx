@@ -18,6 +18,7 @@ export const AppRoutes = () => (
     {/* ============================================ */}
     <Route path="/auth" element={<Pages.Auth />} />
     <Route path="/auth/callback" element={<Pages.AuthCallback />} />
+    <Route path="/login" element={<Navigate to="/auth" replace />} />
     <Route path="/reset-password" element={<Pages.ResetPassword />} />
     <Route path="/about" element={<Pages.LandingPage />} />
     <Route path="/landing" element={<Pages.LandingPage />} />
@@ -487,6 +488,7 @@ export const AppRoutes = () => (
       <Route path="/forecast-console" element={<Navigate to="/weather-maritime" replace />} />
       <Route path="/fuel-manager" element={<Navigate to="/fuel-management" replace />} />
       <Route path="/executive" element={<Navigate to="/command" replace />} />
+      <Route path="/executive-kpis" element={<Navigate to="/command" replace />} />
       <Route path="/notification-center" element={<Navigate to="/command" replace />} />
       <Route path="/pre-psc" element={<Navigate to="/advanced/psc-readiness" replace />} />
       <Route path="/psc-readiness" element={<Navigate to="/advanced/psc-readiness" replace />} />
