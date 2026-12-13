@@ -46,7 +46,7 @@ test.describe('Maritime Connectivity Scenarios', () => {
     }
     
     // Check for offline indicator or queued message
-    const offlineIndicator = page.locator('[data-testid="offline-indicator"], text=/offline|queued/i');
+    const offlineIndicator = page.locator('[data-testid="offline-indicator"], :text-matches("offline|queued", "i")');
     
     // Go back online
     await page.context().setOffline(false);

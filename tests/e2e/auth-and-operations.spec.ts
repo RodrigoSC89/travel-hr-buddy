@@ -72,7 +72,7 @@ test.describe('🚀 Critical Operations E2E Tests', () => {
 
   test('should load dashboard page', async ({ page }) => {
     await page.goto('/');
-    await expect(page).toHaveTitle(/Nautilus/i);
+    await expect(page).toHaveTitle(/Nauti One/i);
   });
 
   test('should navigate to Command Center', async ({ page }) => {
@@ -168,19 +168,19 @@ test.describe('📱 Responsive Design E2E Tests', () => {
   test('should work on mobile viewport', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 667 });
     await page.goto('/');
-    await expect(page).toHaveTitle(/Nautilus/i);
+    await expect(page).toHaveTitle(/Nauti One/i);
   });
 
   test('should work on tablet viewport', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 1024 });
     await page.goto('/');
-    await expect(page).toHaveTitle(/Nautilus/i);
+    await expect(page).toHaveTitle(/Nauti One/i);
   });
 
   test('should work on desktop viewport', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await page.goto('/');
-    await expect(page).toHaveTitle(/Nautilus/i);
+    await expect(page).toHaveTitle(/Nauti One/i);
   });
 
 });

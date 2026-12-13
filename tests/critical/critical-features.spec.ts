@@ -31,7 +31,7 @@ test.describe('💥 Critical Features - Functional Tests', () => {
     test('should show non-conformity alerts', async ({ page }) => {
       await page.goto('/vessel-cts');
       // Look for alert indicators
-      const alerts = page.locator('[data-status="non-conforming"], .text-destructive, text=Não Conformidade');
+      const alerts = page.locator('[data-status="non-conforming"], .text-destructive, :text("Não Conformidade")');
       await expect(alerts.first()).toBeVisible({ timeout: 5000 }).catch(() => {
         // Non-conformities may not exist in test data
         console.log('No non-conformities found in test data');
@@ -48,7 +48,7 @@ test.describe('💥 Critical Features - Functional Tests', () => {
 
     test('should display incident classification', async ({ page }) => {
       await page.goto('/safety-imca');
-      await expect(page.locator('text=Incidente, text=Classificação')).toBeVisible();
+      await expect(page.locator(':text("Incidente"), :text("Classificação")').first()).toBeVisible();
     });
   });
 
@@ -61,7 +61,7 @@ test.describe('💥 Critical Features - Functional Tests', () => {
 
     test('should display timeline', async ({ page }) => {
       await page.goto('/vessel-history');
-      await expect(page.locator('text=Timeline, [data-testid="timeline"]')).toBeVisible();
+      await expect(page.locator(':text("Timeline"), [data-testid="timeline"]').first()).toBeVisible();
     });
   });
 
@@ -69,12 +69,12 @@ test.describe('💥 Critical Features - Functional Tests', () => {
     test('should load responsibility matrix page', async ({ page }) => {
       await page.goto('/responsibility-matrix');
       await expect(page).toHaveURL(/responsibility-matrix/);
-      await expect(page.locator('text=Matriz, text=Responsabilidade')).toBeVisible();
+      await expect(page.locator(':text("Matriz"), :text("Responsabilidade")').first()).toBeVisible();
     });
 
     test('should have RACI model elements', async ({ page }) => {
       await page.goto('/responsibility-matrix');
-      const raciElements = page.locator('text=Responsável, text=Aprovador, text=Consultado, text=Informado');
+      const raciElements = page.locator(':text("Responsável"), :text("Aprovador"), :text("Consultado"), :text("Informado")');
       await expect(raciElements.first()).toBeVisible();
     });
   });
@@ -83,12 +83,12 @@ test.describe('💥 Critical Features - Functional Tests', () => {
     test('should load GMUD page', async ({ page }) => {
       await page.goto('/gmud');
       await expect(page).toHaveURL(/gmud/);
-      await expect(page.locator('text=GMUD, text=Gestão de Mudanças')).toBeVisible();
+      await expect(page.locator(':text("GMUD"), :text("Gestão de Mudanças")').first()).toBeVisible();
     });
 
     test('should show workflow status', async ({ page }) => {
       await page.goto('/gmud');
-      await expect(page.locator('text=Pendente, text=Aprovado, text=Fluxo')).toBeVisible();
+      await expect(page.locator(':text("Pendente"), :text("Aprovado"), :text("Fluxo")').first()).toBeVisible();
     });
   });
 
@@ -101,13 +101,13 @@ test.describe('💥 Critical Features - Functional Tests', () => {
 
     test('should have AI capabilities available', async ({ page }) => {
       await page.goto('/peotram');
-      const aiButton = page.locator('text=IA, text=Gerar Evidência, text=Análise');
+      const aiButton = page.locator(':text("IA"), :text("Gerar Evidência"), :text("Análise")');
       await expect(aiButton.first()).toBeVisible();
     });
 
     test('should have export functionality', async ({ page }) => {
       await page.goto('/peotram');
-      const exportButton = page.locator('text=Exportar, text=PDF, text=Download');
+      const exportButton = page.locator(':text("Exportar"), :text("PDF"), :text("Download")');
       await expect(exportButton.first()).toBeVisible();
     });
   });
@@ -116,12 +116,12 @@ test.describe('💥 Critical Features - Functional Tests', () => {
     test('should load human factors page', async ({ page }) => {
       await page.goto('/safety-human-factors');
       await expect(page).toHaveURL(/safety-human-factors/);
-      await expect(page.locator('text=Fatores Humanos, text=Neurociência')).toBeVisible();
+      await expect(page.locator(':text("Fatores Humanos"), :text("Neurociência")').first()).toBeVisible();
     });
 
     test('should have QE assessment', async ({ page }) => {
       await page.goto('/safety-human-factors');
-      await expect(page.locator('text=QE, text=Quociente Emocional, text=Avaliação')).toBeVisible();
+      await expect(page.locator(':text("QE"), :text("Quociente Emocional"), :text("Avaliação")').first()).toBeVisible();
     });
   });
 

@@ -104,7 +104,7 @@ test.describe('Functional Parity Suite v8.0', () => {
         expect(url).toContain(route.to);
         
         // Should not be 404
-        const notFound = page.locator('text=404, text=Not Found');
+        const notFound = page.locator(':text("404"), :text("Not Found")');
         await expect(notFound).not.toBeVisible();
       });
     }
@@ -265,7 +265,7 @@ test.describe('Functional Parity Suite v8.0', () => {
       await page.waitForTimeout(2000);
       
       const table = page.locator('table tbody tr');
-      const emptyState = page.locator('[data-testid="empty-state"], text=Nenhum, text=No data');
+      const emptyState = page.locator('[data-testid="empty-state"], :text("Nenhum"), :text("No data")');
       
       // Either has data or shows empty state
       const tableCount = await table.count();

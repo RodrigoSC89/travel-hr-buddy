@@ -129,7 +129,7 @@ test.describe("Crew Module - Component Tests", () => {
     await page.waitForTimeout(1000);
     
     // Check for assignment-related UI elements
-    const assignButtons = await page.locator("button:has-text(/assign|atribuir/i)").count();
+    const assignButtons = await page.locator('button:text-matches("assign|atribuir", "i")').count();
     
     // Verify page structure
     expect(assignButtons).toBeGreaterThanOrEqual(0);

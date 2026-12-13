@@ -122,7 +122,7 @@ test.describe("Dashboard Module - PATCH 549", () => {
   test("should display real-time indicators", async ({ page }) => {
     // Look for elements that suggest real-time data
     const realTimeIndicators = page.locator(
-      "text=/real.?time/i, text=/live/i, [class*='realtime'], [class*='live']"
+      `:text-matches("real.?time", "i"), :text-matches("live", "i"), [class*='realtime'], [class*='live']`
     );
     
     const hasRealTime = await realTimeIndicators.count() > 0;
@@ -135,7 +135,7 @@ test.describe("Dashboard Module - PATCH 549", () => {
 
   test("should navigate to QA Dashboard link", async ({ page }) => {
     // Look for QA Dashboard link
-    const qaLink = page.locator("text=/QA/i, a[href*='qa']").first();
+    const qaLink = page.locator(`:text-matches("QA", "i"), a[href*='qa']`).first();
     
     const isVisible = await qaLink.isVisible().catch(() => false);
     
@@ -187,7 +187,7 @@ test.describe("Dashboard Module - PATCH 549", () => {
     expect(await body.isVisible()).toBeTruthy();
     
     // Look for error boundary or error message
-    const errorMessages = page.locator("text=/error/i, text=/failed/i, [role='alert']");
+    const errorMessages = page.locator(`:text-matches("error", "i"), :text-matches("failed", "i"), [role='alert']`);
     const hasErrorMessages = (await errorMessages.count()) > 0;
     
     // It's OK to show error messages when APIs fail

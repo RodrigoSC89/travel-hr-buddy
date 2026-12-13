@@ -79,7 +79,7 @@ test.describe('Authentication Flow', () => {
     // Check for loading state (disabled button or loading spinner)
     await expect(submitButton).toBeDisabled({ timeout: 1000 }).catch(() => {
       // If not disabled, check for loading indicator
-      expect(page.locator('text=/loading|carregando/i, [role="status"]')).toBeVisible();
+      expect(page.locator(':text-matches("loading|carregando", "i"), [role="status"]')).toBeVisible();
     });
   });
 });

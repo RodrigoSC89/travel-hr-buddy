@@ -53,7 +53,7 @@ test.describe('User Feedback', () => {
     await page.goto('/');
     
     // Look for any loading indicators during initial load
-    const hasLoadingState = await page.locator('[role="status"], [aria-busy="true"], text=/loading|carregando/i').isVisible().catch(() => false);
+    const hasLoadingState = await page.locator('[role="status"], [aria-busy="true"], :text-matches("loading|carregando", "i")').isVisible().catch(() => false);
     
     // Either shows loading or loads quickly
     expect(typeof hasLoadingState).toBe('boolean');

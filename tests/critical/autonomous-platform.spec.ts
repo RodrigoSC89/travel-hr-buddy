@@ -31,7 +31,7 @@ test.describe('🤖 Autonomous Platform v4.0', () => {
     });
 
     test('should display system status badge', async ({ page }) => {
-      const statusBadge = page.locator('[class*="badge"], text=/Stopped|Paused|Running|Parado|Executando/i');
+      const statusBadge = page.locator('[class*="badge"], :text-matches("Stopped|Paused|Running|Parado|Executando", "i")');
       await expect(statusBadge.first()).toBeVisible({ timeout: 10000 });
     });
 
@@ -266,7 +266,7 @@ test.describe('🧪 Autonomous Platform - Integration Tests', () => {
     }
     
     // Look for autonomous command link
-    const sidebarLink = page.locator('a[href*="autonomous"], text=/Autonomous Command|Comando Autônomo/i');
+    const sidebarLink = page.locator('a[href*="autonomous"], :text-matches("Autonomous Command|Comando Autônomo", "i")');
     // Should be in navigation
   });
 });

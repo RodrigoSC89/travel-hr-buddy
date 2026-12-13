@@ -18,7 +18,7 @@ test.describe('👥 Crew Management', () => {
   test('should load crew management page', async ({ page }) => {
     await page.goto('/crew-management');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Tripulação, text=Crew, text=Gestão')).toBeVisible();
+    await expect(page.locator(':text("Tripulação"), :text("Crew"), :text("Gestão")').first()).toBeVisible();
   });
 
   test('should display crew list', async ({ page }) => {
@@ -57,7 +57,7 @@ test.describe('💰 Payroll System', () => {
   test('should load payroll page', async ({ page }) => {
     await page.goto('/folha-pagamento');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Folha, text=Pagamento, text=Payroll')).toBeVisible();
+    await expect(page.locator(':text("Folha"), :text("Pagamento"), :text("Payroll")').first()).toBeVisible();
   });
 
   test('should display payroll summary', async ({ page }) => {
@@ -70,7 +70,7 @@ test.describe('💰 Payroll System', () => {
   test('should show INSS/IRRF calculations', async ({ page }) => {
     await page.goto('/folha-pagamento');
     await waitForPageLoad(page);
-    const taxCalc = page.locator('text=INSS, text=IRRF, text=Imposto');
+    const taxCalc = page.locator(':text("INSS"), :text("IRRF"), :text("Imposto")');
     await expect(taxCalc.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 
@@ -110,7 +110,7 @@ test.describe('📊 People Analytics', () => {
   test('should show turnover predictions', async ({ page }) => {
     await page.goto('/people-analytics');
     await waitForPageLoad(page);
-    const predictions = page.locator('text=Turnover, text=Previsão, text=Prediction');
+    const predictions = page.locator(':text("Turnover"), :text("Previsão"), :text("Prediction")');
     await expect(predictions.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 });
@@ -123,14 +123,14 @@ test.describe('⏰ Time Tracking', () => {
   test('should load time tracking page', async ({ page }) => {
     await page.goto('/controle-ponto');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Ponto, text=Time, text=Controle')).toBeVisible();
+    await expect(page.locator(':text("Ponto"), :text("Time"), :text("Controle")').first()).toBeVisible();
   });
 
   test('should have geolocation support', async ({ page }) => {
     await page.goto('/controle-ponto');
     await waitForPageLoad(page);
     // Check for geolocation indicator
-    const geoIndicator = page.locator('[data-testid="geo-location"], text=GPS, text=Localização');
+    const geoIndicator = page.locator('[data-testid="geo-location"], :text("GPS"), :text("Localização")');
     await expect(geoIndicator.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 
@@ -150,7 +150,7 @@ test.describe('🎓 Training & Certifications', () => {
   test('should load training hub', async ({ page }) => {
     await page.goto('/training');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Treinamento, text=Training')).toBeVisible();
+    await expect(page.locator(':text("Treinamento"), :text("Training")').first()).toBeVisible();
   });
 
   test('should access certifications', async ({ page }) => {
@@ -169,7 +169,7 @@ test.describe('🎓 Training & Certifications', () => {
   test('should show STCW compliance', async ({ page }) => {
     await page.goto('/training');
     await waitForPageLoad(page);
-    const stcw = page.locator('text=STCW, text=Certificação');
+    const stcw = page.locator(':text("STCW"), :text("Certificação")');
     await expect(stcw.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 });
@@ -182,7 +182,7 @@ test.describe('📋 Crew Documents', () => {
   test('should load crew documents', async ({ page }) => {
     await page.goto('/document-hub');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Documento, text=Document')).toBeVisible();
+    await expect(page.locator(':text("Documento"), :text("Document")').first()).toBeVisible();
   });
 
   test('should have document upload', async ({ page }) => {
@@ -195,7 +195,7 @@ test.describe('📋 Crew Documents', () => {
   test('should show expiration alerts', async ({ page }) => {
     await page.goto('/document-hub');
     await waitForPageLoad(page);
-    const alerts = page.locator('[data-testid="expiration-alert"], .alert, .warning, text=Vencimento');
+    const alerts = page.locator('[data-testid="expiration-alert"], .alert, .warning, :text("Vencimento")');
     await expect(alerts.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 });
@@ -208,7 +208,7 @@ test.describe('🏥 Crew Wellness', () => {
   test('should load crew wellness', async ({ page }) => {
     await page.goto('/crew-wellness');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Wellness, text=Bem-estar, text=Saúde')).toBeVisible();
+    await expect(page.locator(':text("Wellness"), :text("Bem-estar"), :text("Saúde")').first()).toBeVisible();
   });
 
   test('should display wellness metrics', async ({ page }) => {
@@ -221,7 +221,7 @@ test.describe('🏥 Crew Wellness', () => {
   test('should show burnout risk indicators', async ({ page }) => {
     await page.goto('/crew-wellness');
     await waitForPageLoad(page);
-    const burnout = page.locator('text=Burnout, text=Fadiga, text=Risco');
+    const burnout = page.locator(':text("Burnout"), :text("Fadiga"), :text("Risco")');
     await expect(burnout.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 });
@@ -234,7 +234,7 @@ test.describe('🤖 HR AI Features', () => {
   test('should have AI chatbot access', async ({ page }) => {
     await page.goto('/assistente-ia');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Assistente, text=IA, text=AI')).toBeVisible();
+    await expect(page.locator(':text("Assistente"), :text("IA"), :text("AI")').first()).toBeVisible();
   });
 
   test('should access AI document OCR', async ({ page }) => {
@@ -247,7 +247,7 @@ test.describe('🤖 HR AI Features', () => {
   test('should access turnover prediction', async ({ page }) => {
     await page.goto('/people-analytics');
     await waitForPageLoad(page);
-    const prediction = page.locator('text=Turnover, text=Previsão, text=ML');
+    const prediction = page.locator(':text("Turnover"), :text("Previsão"), :text("ML")');
     await expect(prediction.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 });
@@ -266,14 +266,14 @@ test.describe('📱 MLC Compliance', () => {
   test('should display MLC compliance status', async ({ page }) => {
     await page.goto('/mlc-inspection');
     await waitForPageLoad(page);
-    const status = page.locator('text=MLC, text=Compliance, text=Status');
+    const status = page.locator(':text("MLC"), :text("Compliance"), :text("Status")');
     await expect(status.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 
   test('should show MLC 2006 requirements', async ({ page }) => {
     await page.goto('/mlc-inspection');
     await waitForPageLoad(page);
-    const requirements = page.locator('text=MLC 2006, text=Requisito, text=Requirement');
+    const requirements = page.locator(':text("MLC 2006"), :text("Requisito"), :text("Requirement")');
     await expect(requirements.first()).toBeVisible({ timeout: 5000 }).catch(() => {});
   });
 });

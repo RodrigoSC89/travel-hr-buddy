@@ -53,7 +53,7 @@ test.describe("Analytics Module - E2E Tests", () => {
     await page.waitForTimeout(1500);
     
     // Look for date picker or filter
-    const dateInputs = await page.locator("input[type=\"date\"], button:has-text(/date|data|period/i)").count();
+    const dateInputs = await page.locator('input[type="date"], button:text-matches("date|data|period", "i")').count();
     expect(dateInputs).toBeGreaterThanOrEqual(0);
   });
 });
@@ -101,7 +101,7 @@ test.describe("Analytics Module - Filtering", () => {
     await page.waitForTimeout(1500);
     
     // Look for period filter buttons (Today, Week, Month, etc.)
-    const periodButtons = await page.locator("button:has-text(/day|week|month|today|hoje|semana|mês/i)").count();
+    const periodButtons = await page.locator('button:text-matches("day|week|month|today|hoje|semana|mês", "i")').count();
     expect(periodButtons).toBeGreaterThanOrEqual(0);
   });
 
@@ -109,7 +109,7 @@ test.describe("Analytics Module - Filtering", () => {
     await page.goto("/analytics").catch(() => page.goto("/dashboard").catch(() => {}));
     await page.waitForTimeout(1500);
     
-    const clearButton = await page.locator("button:has-text(/clear|limpar|reset/i)").count();
+    const clearButton = await page.locator('button:text-matches("clear|limpar|reset", "i")').count();
     expect(clearButton).toBeGreaterThanOrEqual(0);
   });
 });
@@ -120,7 +120,7 @@ test.describe("Analytics Module - Export Functions", () => {
     await page.waitForTimeout(2000);
     
     // Look for export buttons
-    const exportButtons = await page.locator("button:has-text(/export|download|baixar/i)").count();
+    const exportButtons = await page.locator('button:text-matches("export|download|baixar", "i")').count();
     expect(exportButtons).toBeGreaterThanOrEqual(0);
   });
 
@@ -128,7 +128,7 @@ test.describe("Analytics Module - Export Functions", () => {
     await page.goto("/analytics").catch(() => page.goto("/dashboard").catch(() => {}));
     await page.waitForTimeout(1500);
     
-    const reportButtons = await page.locator("button:has-text(/report|relatório|generate/i)").count();
+    const reportButtons = await page.locator('button:text-matches("report|relatório|generate", "i")').count();
     expect(reportButtons).toBeGreaterThanOrEqual(0);
   });
 });
@@ -138,7 +138,7 @@ test.describe("Analytics Module - Real-time Updates", () => {
     await page.goto("/analytics").catch(() => page.goto("/dashboard").catch(() => {}));
     await page.waitForTimeout(1500);
     
-    const refreshButton = await page.locator("button:has-text(/refresh|atualizar|reload/i), button[aria-label*=\"refresh\"]").count();
+    const refreshButton = await page.locator('button:text-matches("refresh|atualizar|reload", "i"), button[aria-label*="refresh"]').count();
     expect(refreshButton).toBeGreaterThanOrEqual(0);
   });
 
