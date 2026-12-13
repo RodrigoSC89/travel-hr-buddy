@@ -9,7 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface PulseMetric {
   label: string;
-  value: number;
+  value: number | null;
   icon: React.ElementType;
   color: string;
   pulse?: boolean;
@@ -30,7 +30,7 @@ export function OperationalPulseStrip() {
     { label: "Frota", value: kpis?.vessels_active ?? 0, icon: Ship, color: "text-primary", pulse: true },
     { label: "Tripulação", value: kpis?.crew_onboard ?? 0, icon: Users, color: "text-info" },
     { label: "Manutenção", value: kpis?.maint_pending ?? 0, icon: Wrench, color: "text-warning", pulse: (kpis?.maint_pending ?? 0) > 5 },
-    { label: "Compliance", value: kpis?.compliance_score ?? 100, icon: Shield, color: "text-success" },
+    { label: "Compliance", value: kpis?.compliance_score ?? null, icon: Shield, color: "text-success" },
     { label: "Alertas", value: kpis?.incidents_open ?? 0, icon: AlertTriangle, color: "text-destructive", pulse: (kpis?.incidents_open ?? 0) > 0 },
   ];
 
@@ -69,9 +69,9 @@ export function OperationalPulseStrip() {
             animate={{ scale: 1 }}
             className={`font-semibold tabular-nums ${m.color}`}
           >
-            {m.label === "Compliance" ? `${m.value}%` : m.value}
+            {m.value === null ? "—" : m.label === "Compliance" ? `${m.value}%` : m.value}
           </motion.span>
-          {m.pulse && m.value > 0 && (
+          {m.pulse && (m.value ?? 0) > 0 && (
             <motion.span
               animate={{ opacity: [1, 0.3, 1] }}
               transition={{ duration: 1.5, repeat: Infinity }}
