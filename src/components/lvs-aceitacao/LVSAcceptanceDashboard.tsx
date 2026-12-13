@@ -158,7 +158,7 @@ export function LVSAcceptanceDashboard({ sections: externalSections, setSections
 
   // Filtering (search + status on top of ET filter)
   const filteredSections = useMemo(() => {
-    let base = displaySections;
+    const base = displaySections;
     if (!searchTerm && filterStatus === "all") return base;
     return base.map(sec => ({
       ...sec,

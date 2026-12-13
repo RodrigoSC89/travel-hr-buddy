@@ -840,7 +840,7 @@ Este relatório apresenta uma análise abrangente dos principais indicadores de 
 
   // Filter Functions
   const getFilteredNotifications = useCallback(() => {
-    let filtered = notifications.filter(n => {
+    const filtered = notifications.filter(n => {
       if (filters.showOnlyUnread && n.isRead) return false;
       if (filters.categories.length > 0 && !filters.categories.includes(n.category)) return false;
       if (filters.notificationTypes.length > 0 && !filters.notificationTypes.includes(n.type)) return false;

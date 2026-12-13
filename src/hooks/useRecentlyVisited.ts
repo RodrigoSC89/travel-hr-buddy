@@ -51,7 +51,7 @@ const ROUTE_LABELS: Record<string, { label: string; hub?: string }> = {
 };
 
 // External store for cross-component reactivity
-let listeners: Set<() => void> = new Set();
+const listeners: Set<() => void> = new Set();
 let cachedPages: RecentPage[] | null = null;
 
 function getPages(): RecentPage[] {

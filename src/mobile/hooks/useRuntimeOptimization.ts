@@ -24,7 +24,7 @@ interface MemoryState {
 /**
  * Monitor and respond to memory pressure
  */
-export function useMemoryPressure(threshold = 80): MemoryState {
+export function useMemoryPressure(threshold = 80, enabled = true): MemoryState {
   const [memoryState, setMemoryState] = useState<MemoryState>({
     isLowMemory: false,
     usedHeap: 0,
@@ -33,6 +33,7 @@ export function useMemoryPressure(threshold = 80): MemoryState {
   });
 
   useEffect(() => {
+    if (!enabled) return;
     const checkMemory = () => {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Chrome-only Performance.memory API
       const memory = (performance as unknown as Record<string, unknown>).memory as { usedJSHeapSize: number; jsHeapSizeLimit: number } | undefined;
@@ -54,7 +55,7 @@ export function useMemoryPressure(threshold = 80): MemoryState {
     const interval = setInterval(checkMemory, 10000);
     
     return () => clearInterval(interval);
-  }, [threshold]);
+  }, [threshold, enabled]);
 
   return memoryState;
 }
@@ -306,9 +307,9 @@ export function useRuntimeOptimization(options: RuntimeOptimizationOptions = {})
     memoryThreshold = 80,
   } = options;
 
-  const memory = enableMemoryMonitor 
-    ? useMemoryPressure(memoryThreshold) 
-    : { isLowMemory: false, percentage: 0 };
+  // Always call the hook (rules of hooks); it only monitors when enabled.
+  const memoryState = useMemoryPressure(memoryThreshold, enableMemoryMonitor);
+  const memory = enableMemoryMonitor ? memoryState : { isLowMemory: false, percentage: 0 };
   
   const containment = useLayoutContainment();
   const layoutBatch = useLayoutBatch();

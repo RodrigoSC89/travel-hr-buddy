@@ -284,7 +284,7 @@ export class EnhancedSyncEngine {
         structuredLogger.debug("Conflict: accepting remote changes");
         await this.updateLocalStorage(table, newRecord);
         break;
-      case "latest":
+      case "latest": {
         // Use timestamp to determine winner
         const localTimestamp = String(oldRecord?.updated_at || "");
         const remoteTimestamp = String(newRecord.updated_at || "");
@@ -293,6 +293,7 @@ export class EnhancedSyncEngine {
           await this.updateLocalStorage(table, newRecord);
         }
         break;
+      }
       }
     }
 

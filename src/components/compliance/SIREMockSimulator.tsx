@@ -53,7 +53,7 @@ export function SIREMockSimulator() {
   const [elapsed, setElapsed] = useState(0);
 
   const startSimulation = useCallback(() => {
-    let pool = focusChapter === "all" ? [...SIRE2_QUESTIONS] : SIRE2_QUESTIONS.filter(q => q.chapter === parseInt(focusChapter));
+    const pool = focusChapter === "all" ? [...SIRE2_QUESTIONS] : SIRE2_QUESTIONS.filter(q => q.chapter === parseInt(focusChapter));
     const count = Math.min(parseInt(questionCount), pool.length);
     // Deterministic shuffle using Fisher-Yates with seed based on timestamp
     const seed = Date.now();

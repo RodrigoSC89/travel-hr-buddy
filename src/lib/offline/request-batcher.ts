@@ -88,7 +88,7 @@ class RequestBatcher {
     }
 
     // Compress payload if needed
-    let processedOptions = { ...options };
+    const processedOptions = { ...options };
     if (
       this.config.compressPayloads &&
       options.body &&

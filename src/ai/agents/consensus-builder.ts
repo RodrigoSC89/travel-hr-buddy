@@ -518,7 +518,7 @@ class StrategicConsensusBuilder {
       }
       break;
 
-    case "financial":
+    case "financial": {
       const costEfficiency = strategy.successProbability / ((strategy.estimatedImpact.cost || 1000) / 1000);
       if (costEfficiency > 0.5) {
         vote = "strongly_support";
@@ -535,6 +535,7 @@ class StrategicConsensusBuilder {
         recommendations.push("Consider cost optimization measures");
       }
       break;
+    }
 
     case "operational":
       if (strategy.estimatedImpact.time < 24) {
@@ -570,7 +571,7 @@ class StrategicConsensusBuilder {
       }
       break;
 
-    case "risk_management":
+    case "risk_management": {
       const overallRisk = (strategy.estimatedImpact.risk + strategy.estimatedImpact.crewImpact) / 2;
       if (overallRisk < 30) {
         vote = "strongly_support";
@@ -588,6 +589,7 @@ class StrategicConsensusBuilder {
         concerns.push("Multiple risk factors identified");
       }
       break;
+    }
 
     default:
       vote = "neutral";

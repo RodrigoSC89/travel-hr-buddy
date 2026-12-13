@@ -323,7 +323,7 @@ class AgentHierarchyService {
   ): { finalAgent: string; path: AgentDecisionPath[] } {
     const path: AgentDecisionPath[] = [];
     let currentId = startAgentId;
-    let currentConfidence = confidence;
+    const currentConfidence = confidence;
 
     while (currentId) {
       const agent = this.hierarchy[currentId];

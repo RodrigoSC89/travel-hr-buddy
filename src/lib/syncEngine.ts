@@ -91,10 +91,11 @@ class SyncEngine {
     const data = record.data as Record<string, unknown>;
 
     switch (action) {
-    case "create":
+    case "create": {
       const { error: createError } = await fromUntyped(table).insert(data);
       if (createError) throw createError;
       break;
+    }
 
     case "update": {
       const { id, ...updateData } = data;
@@ -105,12 +106,13 @@ class SyncEngine {
       break;
     }
 
-    case "delete":
+    case "delete": {
       const { error: deleteError } = await fromUntyped(table)
         .delete()
         .eq("id", String(data.id));
       if (deleteError) throw deleteError;
       break;
+    }
 
     default:
       throw new Error(`Unknown action: ${action}`);

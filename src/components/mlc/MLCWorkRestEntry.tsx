@@ -86,7 +86,7 @@ function validateCrewMember(crew: CrewEntry): { violations: Violation[]; dailyWo
     }
 
     // Check rest periods (max 2 periods, one ≥6h)
-    let restPeriods: number[] = [];
+    const restPeriods: number[] = [];
     let currentRest = 0;
     day.hours.forEach(h => {
       if (h === "rest") { currentRest++; }
