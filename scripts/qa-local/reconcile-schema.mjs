@@ -87,6 +87,33 @@ for (const table of members(child(publicSchema, "Tables"))) {
     columns++;
   }
 }
+// Foreign keys listed in each table's Relationships. PostgREST embeds (`organization:organizations(...)`)
+// only resolve when the constraint exists, so a missing FK turns a valid app query into a 400.
+// NOT VALID: existing synthetic rows are not re-checked. A type mismatch or a view target is skipped.
+const strings = (node) => (node && ts.isTupleTypeNode(node) ? node.elements.filter(ts.isLiteralTypeNode).map((e) => e.literal.text) : []);
+const literal = (node) => (node && ts.isLiteralTypeNode(node) ? node.literal.text : null);
+let fks = 0;
+for (const table of members(child(publicSchema, "Tables"))) {
+  const name = propName(table);
+  const rels = child(table.type, "Relationships");
+  if (!rels || !ts.isTupleTypeNode(rels)) continue;
+  for (const rel of rels.elements) {
+    if (!ts.isTypeLiteralNode(rel)) continue;
+    const fkName = literal(child(rel, "foreignKeyName"));
+    const cols = strings(child(rel, "columns"));
+    const target = literal(child(rel, "referencedRelation"));
+    const targetCols = strings(child(rel, "referencedColumns"));
+    if (!fkName || !target || cols.length === 0 || cols.length !== targetCols.length) continue;
+    fks++;
+    out.push(
+      `DO $$ BEGIN IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = ${lit(fkName)} AND conrelid = 'public.${name}'::regclass)` +
+        ` AND EXISTS (SELECT 1 FROM pg_class WHERE oid = to_regclass('public.${target}') AND relkind IN ('r','p')) THEN` +
+        ` ALTER TABLE public.${q(name)} ADD CONSTRAINT ${q(fkName)} FOREIGN KEY (${cols.map(q).join(", ")})` +
+        ` REFERENCES public.${q(target)} (${targetCols.map(q).join(", ")}) NOT VALID;` +
+        ` END IF; EXCEPTION WHEN others THEN NULL; END $$;`,
+    );
+  }
+}
 out.push("NOTIFY pgrst, 'reload schema';");
 console.log(out.join("\n"));
-console.error(`reconcile-schema: ${tables} tables, ${columns} columns described`);
+console.error(`reconcile-schema: ${tables} tables, ${columns} columns, ${fks} foreign keys described`);
