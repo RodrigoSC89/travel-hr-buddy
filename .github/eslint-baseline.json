@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-12T21:42:23.283Z",
-  "totalErrors": 445,
+  "generatedAt": "2026-12-13T00:38:06.662Z",
+  "totalErrors": 404,
   "errors": {
     "e2e/PATCH603_SchedulerAI.spec.ts": {
       "no-console": 3
@@ -68,12 +68,6 @@
     "e2e/voice-assistant.spec.ts": {
       "no-console": 3
     },
-    "src/ai/adaptiveMetrics.ts": {
-      "no-case-declarations": 2
-    },
-    "src/ai/agents/consensus-builder.ts": {
-      "no-case-declarations": 2
-    },
     "src/ai/decision-simulator/SimulationVisualization.tsx": {
       "jsx-a11y/no-static-element-interactions": 1
     },
@@ -103,9 +97,6 @@
     },
     "src/components/compliance/ComplianceAlertHistory.tsx": {
       "jsx-a11y/no-static-element-interactions": 1
-    },
-    "src/components/compliance/SIREMockSimulator.tsx": {
-      "prefer-const": 1
     },
     "src/components/compliance/ai/ComplianceAutoChecklistGenerator.tsx": {
       "no-useless-escape": 2
@@ -186,8 +177,7 @@
       "jsx-a11y/no-static-element-interactions": 1
     },
     "src/components/lvs-aceitacao/LVSAcceptanceDashboard.tsx": {
-      "@typescript-eslint/no-unused-expressions": 2,
-      "prefer-const": 1
+      "@typescript-eslint/no-unused-expressions": 2
     },
     "src/components/lvs-aceitacao/LVSNotificationCenter.tsx": {
       "jsx-a11y/no-static-element-interactions": 1
@@ -214,11 +204,7 @@
       "no-constant-condition": 1
     },
     "src/components/mlc/MLCVoiceChat.tsx": {
-      "no-constant-condition": 1,
-      "prefer-const": 1
-    },
-    "src/components/mlc/MLCWorkRestEntry.tsx": {
-      "prefer-const": 1
+      "no-constant-condition": 1
     },
     "src/components/mlc/TelemedicineTab.tsx": {
       "jsx-a11y/no-static-element-interactions": 1
@@ -299,9 +285,6 @@
     "src/components/peotram/PeotramNCEscalation.tsx": {
       "@typescript-eslint/no-unsafe-function-type": 1
     },
-    "src/components/procurement/PurchaseOrdersManager.tsx": {
-      "prefer-const": 1
-    },
     "src/components/psc/PSCPackagePanel.tsx": {
       "jsx-a11y/no-static-element-interactions": 1
     },
@@ -359,17 +342,8 @@
     "src/components/ui/virtual-table.tsx": {
       "jsx-a11y/no-static-element-interactions": 1
     },
-    "src/core/interop/protocolAdapter.ts": {
-      "no-case-declarations": 9
-    },
     "src/hooks/useAuditAgentChat.ts": {
       "no-constant-condition": 1
-    },
-    "src/hooks/useClassSurveys.ts": {
-      "prefer-const": 2
-    },
-    "src/hooks/useRecentlyVisited.ts": {
-      "prefer-const": 1
     },
     "src/hooks/useUniversalExport.ts": {
       "@typescript-eslint/no-unsafe-function-type": 1
@@ -399,20 +373,8 @@
     "src/lib/monitoring/structured-logging.ts": {
       "no-console": 2
     },
-    "src/lib/offline/conflict-resolution.ts": {
-      "no-case-declarations": 1
-    },
     "src/lib/offline/db.ts": {
       "@typescript-eslint/no-this-alias": 1
-    },
-    "src/lib/offline/request-batcher.ts": {
-      "prefer-const": 1
-    },
-    "src/lib/pdf/generatePayslipPDF.ts": {
-      "prefer-const": 1
-    },
-    "src/lib/peotram-intelligence/lv-import.ts": {
-      "no-irregular-whitespace": 1
     },
     "src/lib/security/csp-config.ts": {
       "no-useless-escape": 1
@@ -425,9 +387,6 @@
     },
     "src/lib/security/iso27001-controls.ts": {
       "@typescript-eslint/no-unsafe-function-type": 1
-    },
-    "src/lib/syncEngine.ts": {
-      "no-case-declarations": 2
     },
     "src/lib/unified/logger.unified.ts": {
       "no-console": 3
@@ -450,26 +409,11 @@
     "src/middleware/security.middleware.ts": {
       "no-useless-escape": 2
     },
-    "src/mobile/ai/index.ts": {
-      "no-case-declarations": 1
-    },
-    "src/mobile/hooks/useRuntimeOptimization.ts": {
-      "react-hooks/rules-of-hooks": 1
-    },
     "src/mobile/services/data-compression.ts": {
       "no-constant-condition": 2
     },
-    "src/mobile/services/enhanced-sync-engine.ts": {
-      "no-case-declarations": 2
-    },
-    "src/mobile/services/syncQueue.ts": {
-      "no-case-declarations": 4
-    },
     "src/mobile/workers/heavy-computation.worker.ts": {
       "no-useless-escape": 1
-    },
-    "src/modules/analytics/AnalyticsCoreProfessional.tsx": {
-      "prefer-const": 1
     },
     "src/modules/compliance-hub/components/ComplianceAlertsPanel.tsx": {
       "jsx-a11y/no-static-element-interactions": 1
@@ -511,8 +455,7 @@
       "jsx-a11y/no-static-element-interactions": 1
     },
     "src/pages/DevRoutesDashboard.tsx": {
-      "jsx-a11y/no-static-element-interactions": 2,
-      "react-hooks/rules-of-hooks": 3
+      "jsx-a11y/no-static-element-interactions": 2
     },
     "src/pages/FlagStateCompliancePage.tsx": {
       "@typescript-eslint/no-unused-expressions": 1
@@ -552,9 +495,6 @@
     },
     "src/pages/workflow/WorkflowTabs.tsx": {
       "jsx-a11y/no-static-element-interactions": 1
-    },
-    "src/services/ai/agent-hierarchy.service.ts": {
-      "prefer-const": 1
     },
     "src/tests/accessibility-audit.test.tsx": {
       "no-console": 3
@@ -624,8 +564,7 @@
       "no-empty": 2
     },
     "tests/performance/lighthouse-v4.spec.ts": {
-      "no-console": 17,
-      "prefer-const": 1
+      "no-console": 17
     },
     "tests/regression-suite.test.tsx": {
       "no-console": 19
