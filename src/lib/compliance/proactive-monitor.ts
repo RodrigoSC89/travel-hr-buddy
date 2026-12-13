@@ -40,18 +40,24 @@ export interface ComplianceAlert {
   resolvedAt?: string;
 }
 
+export type ComplianceStatus = 'compliant' | 'warning' | 'non_compliant' | 'not_verified';
+
 export interface ComplianceModuleStatus {
   module: ComplianceStandard;
-  score: number;
-  status: 'compliant' | 'warning' | 'non_compliant';
+  /** null when the module could not be verified from real records. */
+  score: number | null;
+  status: ComplianceStatus;
+  /** Checks that were not performed, and why. Shown to the user, never hidden. */
+  notVerified: string[];
   gaps: ComplianceGap[];
   alerts: ComplianceAlert[];
   lastChecked: string;
 }
 
 export interface ComplianceMonitorResult {
-  overallScore: number;
-  overallStatus: 'compliant' | 'warning' | 'non_compliant';
+  /** Average of the verified modules only; null when none could be verified. */
+  overallScore: number | null;
+  overallStatus: ComplianceStatus;
   modules: ComplianceModuleStatus[];
   criticalAlerts: ComplianceAlert[];
   upcomingExpirations: ComplianceGap[];
@@ -95,21 +101,30 @@ async function checkSTCWCompliance(): Promise<ComplianceModuleStatus> {
   const gaps: ComplianceGap[] = [];
   const alerts: ComplianceAlert[] = [];
   const now = new Date();
+  let verified = false;
 
   try {
-    // Fetch crew members with certificates
-    const { data: crewMembers } = await supabase
-      .from('crew_members')
-      .select('id, full_name, position, created_at');
+    // Real certificates only (crew_certifications + crew_members). Nothing is simulated:
+    // an inspection package must never list gaps for people who do not exist.
+    const { data: certRows, error: certError } = await supabase
+      .from('crew_certifications')
+      .select('id, crew_member_id, certification_name, certification_type, expiry_date, crew_members!crew_certifications_crew_member_id_fkey(full_name)')
+      .not('expiry_date', 'is', null);
+    if (certError) throw certError;
+    // No certificate on record is not evidence of compliance.
+    verified = (certRows?.length ?? 0) > 0;
 
-    // Simulate certificate checking (would come from crew_certificates table)
-    const simulatedCertificates = [
-      { crewId: '1', crewName: 'João Silva', certType: 'STCW', expiryDate: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000) },
-      { crewId: '2', crewName: 'Maria Santos', certType: 'Medical', expiryDate: new Date(now.getTime() + 15 * 24 * 60 * 60 * 1000) },
-      { crewId: '3', crewName: 'Pedro Oliveira', certType: 'GMDSS', expiryDate: new Date(now.getTime() + 60 * 24 * 60 * 60 * 1000) },
-    ];
+    const certificates = (certRows || []).map((row) => {
+      const crew = row.crew_members as { full_name: string | null } | null;
+      return {
+        crewId: row.crew_member_id || row.id,
+        crewName: crew?.full_name || 'Tripulante sem nome',
+        certType: row.certification_type || row.certification_name || 'Certificado',
+        expiryDate: new Date(row.expiry_date as string),
+      };
+    });
 
-    for (const cert of simulatedCertificates) {
+    for (const cert of certificates) {
       const daysUntilExpiry = Math.ceil((cert.expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
       const requirement = STCW_CERTIFICATE_REQUIREMENTS[cert.certType] || { warningDays: 90 };
 
@@ -179,15 +194,34 @@ async function checkSTCWCompliance(): Promise<ComplianceModuleStatus> {
     logger.error('Error checking STCW compliance', { error });
   }
 
-  // Calculate score
+  return finalizeModule('STCW', gaps, alerts, now, verified
+    ? []
+    : ['Nenhum certificado de tripulação com validade pôde ser lido (crew_certifications).']);
+}
+
+/**
+ * Score a module from its gaps, or mark it "not verified" when no real record backed it.
+ * A module is never reported compliant because a query failed or a source is missing.
+ */
+function finalizeModule(
+  module: ComplianceStandard,
+  gaps: ComplianceGap[],
+  alerts: ComplianceAlert[],
+  now: Date,
+  notVerified: string[],
+  verified = notVerified.length === 0,
+): ComplianceModuleStatus {
+  if (!verified) {
+    return { module, score: null, status: 'not_verified', notVerified, gaps, alerts, lastChecked: now.toISOString() };
+  }
   const criticalCount = gaps.filter(g => g.severity === 'critical').length;
   const highCount = gaps.filter(g => g.severity === 'high').length;
   const score = Math.max(0, 100 - (criticalCount * 25) - (highCount * 10));
-
   return {
-    module: 'STCW',
+    module,
     score,
     status: score >= 90 ? 'compliant' : score >= 70 ? 'warning' : 'non_compliant',
+    notVerified,
     gaps,
     alerts,
     lastChecked: now.toISOString(),
@@ -195,192 +229,87 @@ async function checkSTCWCompliance(): Promise<ComplianceModuleStatus> {
 }
 
 /**
- * Check MLC compliance for working conditions
+ * MLC compliance. No work/rest-hour or medical-certificate source is wired to this
+ * monitor yet, so the module is reported as not verified instead of inventing violations.
  */
 async function checkMLCCompliance(): Promise<ComplianceModuleStatus> {
-  const gaps: ComplianceGap[] = [];
-  const alerts: ComplianceAlert[] = [];
-  const now = new Date();
-
-  try {
-    // Simulate work hour violations
-    const workHourViolations = [
-      { crewName: 'Carlos Lima', hoursWorked: 16, date: new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000) },
-    ];
-
-    for (const violation of workHourViolations) {
-      if (violation.hoursWorked > MLC_REQUIREMENTS.maxWorkHoursPerDay) {
-        gaps.push({
-          id: `mlc-work-hours-${violation.crewName}`,
-          standard: 'MLC',
-          category: 'Work Hours Violation',
-          description: `${violation.crewName} worked ${violation.hoursWorked}h (max ${MLC_REQUIREMENTS.maxWorkHoursPerDay}h)`,
-          severity: 'high',
-          affectedEntity: violation.crewName,
-          entityType: 'crew',
-          recommendation: 'Review scheduling to ensure compliance with MLC rest hour requirements',
-          regulatoryReference: 'MLC 2006 Regulation 2.3',
-          detectedAt: now.toISOString(),
-        });
-
-        alerts.push({
-          id: `alert-mlc-hours-${violation.crewName}`,
-          standard: 'MLC',
-          severity: 'high',
-          status: 'active',
-          title: 'Violação de Horas de Trabalho',
-          description: `${violation.crewName} excedeu limite de horas de trabalho diário`,
-          affectedItems: [violation.crewName],
-          recommendation: 'Revisar escala imediatamente. Garantir descanso mínimo.',
-          createdAt: now.toISOString(),
-        });
-      }
-    }
-
-    // Check medical certificates for MLC
-    const medicalExpiring = [
-      { crewName: 'Ana Costa', expiryDate: new Date(now.getTime() + 45 * 24 * 60 * 60 * 1000) },
-    ];
-
-    for (const medical of medicalExpiring) {
-      const daysUntilExpiry = Math.ceil((medical.expiryDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-      
-      if (daysUntilExpiry <= 60) {
-        gaps.push({
-          id: `mlc-medical-${medical.crewName}`,
-          standard: 'MLC',
-          category: 'Medical Certificate',
-          description: `Medical certificate for ${medical.crewName} expires in ${daysUntilExpiry} days`,
-          severity: daysUntilExpiry <= 30 ? 'high' : 'medium',
-          daysUntilExpiry,
-          affectedEntity: medical.crewName,
-          entityType: 'certificate',
-          recommendation: 'Schedule medical examination before expiry',
-          regulatoryReference: 'MLC 2006 Regulation 1.2',
-          detectedAt: now.toISOString(),
-        });
-      }
-    }
-  } catch (error) {
-    logger.error('Error checking MLC compliance', { error });
-  }
-
-  const criticalCount = gaps.filter(g => g.severity === 'critical').length;
-  const highCount = gaps.filter(g => g.severity === 'high').length;
-  const score = Math.max(0, 100 - (criticalCount * 25) - (highCount * 10));
-
-  return {
-    module: 'MLC',
-    score,
-    status: score >= 90 ? 'compliant' : score >= 70 ? 'warning' : 'non_compliant',
-    gaps,
-    alerts,
-    lastChecked: now.toISOString(),
-  };
+  return finalizeModule('MLC', [], [], new Date(), [
+    `Horas de trabalho/descanso (máx. ${MLC_REQUIREMENTS.maxWorkHoursPerDay}h/dia): sem fonte de registros ligada a este monitor.`,
+    'Certificados médicos: sem fonte de registros ligada a este monitor.',
+  ]);
 }
 
 /**
- * Check ISM compliance
+ * ISM compliance from the latest completed internal audit (internal_audits).
+ * Drill and SMS document-review schedules have no source here and are listed as not verified.
  */
 async function checkISMCompliance(): Promise<ComplianceModuleStatus> {
   const gaps: ComplianceGap[] = [];
   const alerts: ComplianceAlert[] = [];
   const now = new Date();
+  const notChecked = [
+    `Exercícios de emergência (a cada ${ISM_REQUIREMENTS.drillFrequencyMonths} meses): sem fonte de registros ligada a este monitor.`,
+    'Revisão anual de documentos do SGS: sem fonte de registros ligada a este monitor.',
+  ];
 
-  try {
-    // Check audit schedule
-    const lastAuditDate = new Date(now.getTime() - 10 * 30 * 24 * 60 * 60 * 1000); // 10 months ago
-    const nextAuditDue = new Date(lastAuditDate.getTime() + ISM_REQUIREMENTS.auditIntervalMonths * 30 * 24 * 60 * 60 * 1000);
-    const daysUntilAudit = Math.ceil((nextAuditDue.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+  const { data, error } = await supabase
+    .from('internal_audits')
+    .select('completed_date')
+    .not('completed_date', 'is', null)
+    .order('completed_date', { ascending: false })
+    .limit(1);
 
-    if (daysUntilAudit <= 60) {
-      gaps.push({
-        id: 'ism-audit-due',
-        standard: 'ISM',
-        category: 'Internal Audit',
-        description: `Internal ISM audit due in ${daysUntilAudit} days`,
-        severity: daysUntilAudit <= 30 ? 'high' : 'medium',
-        daysUntilExpiry: daysUntilAudit,
-        affectedEntity: 'Safety Management System',
-        entityType: 'document',
-        recommendation: 'Schedule and prepare for internal ISM audit',
-        regulatoryReference: 'ISM Code Section 12.1',
-        detectedAt: now.toISOString(),
-      });
-
-      if (daysUntilAudit <= 30) {
-        alerts.push({
-          id: 'alert-ism-audit',
-          standard: 'ISM',
-          severity: 'high',
-          status: 'active',
-          title: 'Auditoria ISM Pendente',
-          description: `Auditoria interna ISM deve ser realizada em ${daysUntilAudit} dias`,
-          affectedItems: ['Sistema de Gestão de Segurança'],
-          recommendation: 'Agendar auditoria interna imediatamente.',
-          dueDate: nextAuditDue.toISOString(),
-          createdAt: now.toISOString(),
-        });
-      }
-    }
-
-    // Check drill schedule
-    const lastDrillDate = new Date(now.getTime() - 2.5 * 30 * 24 * 60 * 60 * 1000); // 2.5 months ago
-    const nextDrillDue = new Date(lastDrillDate.getTime() + ISM_REQUIREMENTS.drillFrequencyMonths * 30 * 24 * 60 * 60 * 1000);
-    const daysUntilDrill = Math.ceil((nextDrillDue.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-
-    if (daysUntilDrill <= 30) {
-      gaps.push({
-        id: 'ism-drill-due',
-        standard: 'ISM',
-        category: 'Emergency Drill',
-        description: `Emergency drill due in ${daysUntilDrill} days`,
-        severity: daysUntilDrill <= 7 ? 'high' : 'medium',
-        daysUntilExpiry: daysUntilDrill,
-        affectedEntity: 'Emergency Procedures',
-        entityType: 'equipment',
-        recommendation: 'Schedule emergency drill with all crew',
-        regulatoryReference: 'ISM Code Section 8.1',
-        detectedAt: now.toISOString(),
-      });
-    }
-
-    // Check SMS document review
-    const lastDocReview = new Date(now.getTime() - 11 * 30 * 24 * 60 * 60 * 1000); // 11 months ago
-    const nextDocReview = new Date(lastDocReview.getTime() + ISM_REQUIREMENTS.documentReviewMonths * 30 * 24 * 60 * 60 * 1000);
-    const daysUntilReview = Math.ceil((nextDocReview.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
-
-    if (daysUntilReview <= 45) {
-      gaps.push({
-        id: 'ism-doc-review',
-        standard: 'ISM',
-        category: 'Document Review',
-        description: `SMS document review due in ${daysUntilReview} days`,
-        severity: daysUntilReview <= 15 ? 'high' : 'medium',
-        daysUntilExpiry: daysUntilReview,
-        affectedEntity: 'SMS Documentation',
-        entityType: 'document',
-        recommendation: 'Initiate annual SMS document review process',
-        regulatoryReference: 'ISM Code Section 11.3',
-        detectedAt: now.toISOString(),
-      });
-    }
-  } catch (error) {
-    logger.error('Error checking ISM compliance', { error });
+  if (error || !data || data.length === 0 || !data[0].completed_date) {
+    if (error) logger.error('Error checking ISM compliance', { error });
+    return finalizeModule('ISM', gaps, alerts, now, [
+      error
+        ? 'Auditorias internas não puderam ser lidas (internal_audits).'
+        : 'Nenhuma auditoria interna concluída registrada (internal_audits).',
+      ...notChecked,
+    ]);
   }
 
-  const criticalCount = gaps.filter(g => g.severity === 'critical').length;
-  const highCount = gaps.filter(g => g.severity === 'high').length;
-  const score = Math.max(0, 100 - (criticalCount * 25) - (highCount * 10));
+  const lastAuditDate = new Date(data[0].completed_date);
+  const nextAuditDue = new Date(lastAuditDate);
+  nextAuditDue.setMonth(nextAuditDue.getMonth() + ISM_REQUIREMENTS.auditIntervalMonths);
+  const daysUntilAudit = Math.ceil((nextAuditDue.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
 
-  return {
-    module: 'ISM',
-    score,
-    status: score >= 90 ? 'compliant' : score >= 70 ? 'warning' : 'non_compliant',
-    gaps,
-    alerts,
-    lastChecked: now.toISOString(),
-  };
+  if (daysUntilAudit <= 60) {
+    gaps.push({
+      id: 'ism-audit-due',
+      standard: 'ISM',
+      category: 'Internal Audit',
+      description: daysUntilAudit < 0
+        ? `Internal ISM audit overdue by ${Math.abs(daysUntilAudit)} days`
+        : `Internal ISM audit due in ${daysUntilAudit} days`,
+      severity: daysUntilAudit < 0 ? 'critical' : daysUntilAudit <= 30 ? 'high' : 'medium',
+      daysUntilExpiry: daysUntilAudit,
+      affectedEntity: 'Safety Management System',
+      entityType: 'document',
+      recommendation: 'Schedule and prepare for internal ISM audit',
+      regulatoryReference: 'ISM Code Section 12.1',
+      detectedAt: now.toISOString(),
+    });
+    if (daysUntilAudit <= 30) {
+      alerts.push({
+        id: 'alert-ism-audit',
+        standard: 'ISM',
+        severity: daysUntilAudit < 0 ? 'critical' : 'high',
+        status: 'active',
+        title: 'Auditoria ISM Pendente',
+        description: daysUntilAudit < 0
+          ? `Auditoria interna ISM vencida há ${Math.abs(daysUntilAudit)} dias`
+          : `Auditoria interna ISM deve ser realizada em ${daysUntilAudit} dias`,
+        affectedItems: ['Sistema de Gestão de Segurança'],
+        recommendation: 'Agendar auditoria interna.',
+        dueDate: nextAuditDue.toISOString(),
+        createdAt: now.toISOString(),
+      });
+    }
+  }
+
+  // The audit check ran on real data; the unchecked parts stay visible as notes.
+  return finalizeModule('ISM', gaps, alerts, now, notChecked, true);
 }
 
 /**
@@ -397,10 +326,11 @@ export async function runProactiveComplianceMonitor(): Promise<ComplianceMonitor
 
   const modules = [stcwStatus, mlcStatus, ismStatus];
 
-  // Calculate overall score
-  const overallScore = Math.round(
-    modules.reduce((sum, m) => sum + m.score, 0) / modules.length
-  );
+  // Overall score from verified modules only
+  const verifiedScores = modules.map(m => m.score).filter((v): v is number => v !== null);
+  const overallScore = verifiedScores.length > 0
+    ? Math.round(verifiedScores.reduce((sum, v) => sum + v, 0) / verifiedScores.length)
+    : null;
 
   // Collect all critical alerts
   const criticalAlerts = modules
@@ -419,7 +349,8 @@ export async function runProactiveComplianceMonitor(): Promise<ComplianceMonitor
 
   const result: ComplianceMonitorResult = {
     overallScore,
-    overallStatus: overallScore >= 90 ? 'compliant' : overallScore >= 70 ? 'warning' : 'non_compliant',
+    overallStatus: overallScore === null ? 'not_verified'
+      : overallScore >= 90 ? 'compliant' : overallScore >= 70 ? 'warning' : 'non_compliant',
     modules,
     criticalAlerts,
     upcomingExpirations,
