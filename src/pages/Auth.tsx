@@ -7,6 +7,7 @@ import { Navigate, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
 import { shouldRenderDecorative3D } from "@/lib/device-capabilities";
+import { isCorruptedStoredSession } from "@/lib/auth/stored-session";
 
 // Evaluated once per page load: slow/satellite links skip the 3D background
 const renderOcean3D = shouldRenderDecorative3D();
@@ -107,7 +108,7 @@ const Auth: React.FC = () => {
             const value = localStorage.getItem(key);
             if (value) {
               const parsed = JSON.parse(value);
-              if (parsed?.refresh_token && parsed.refresh_token.length < 20) {
+              if (isCorruptedStoredSession(parsed)) {
                 localStorage.removeItem(key);
               }
             }
