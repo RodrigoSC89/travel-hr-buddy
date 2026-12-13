@@ -31,33 +31,38 @@ const AnalyticsCommandCenter: React.FC = () => {
 
   const metrics: KPIMetric[] = (analyticsData?.metrics || []).map((m, i) => ({
     id: String(i + 1), name: m.name, value: m.value, unit: m.unit,
-    trend: (m.trend > 0 ? "up" : m.trend < 0 ? "down" : "stable") as "up" | "down" | "stable",
+    trend: m.trend === null ? null : m.trend > 0 ? "up" : m.trend < 0 ? "down" : "stable",
     change: m.trend, category: m.category
   }));
 
   const rawInsights = analyticsData?.insights || [];
-  const rawFleetMetrics = analyticsData ? true : false;
+  const metricValue = (name: string) => metrics.find((m) => m.name === name)?.value ?? null;
 
-  const fleetMetrics: FleetMetrics | null = rawFleetMetrics ? {
-    efficiency: metrics.find(m => m.category === 'performance')?.value || 85,
-    fuel_consumption: 245, operational_cost: 125000, revenue: 450000,
-    profit_margin: 64, vessel_utilization: metrics.find(m => m.category === 'performance')?.value || 85,
-    crew_efficiency: 89, safety_score: 96, environmental_score: 88,
+  // Only figures with a data source are filled; the rest stay null and render as "—".
+  const fleetMetrics: FleetMetrics | null = analyticsData ? {
+    efficiency: metricValue("Eficiência Operacional"),
+    fuel_consumption: null, operational_cost: null, revenue: null, profit_margin: null,
+    vessel_utilization: metricValue("Utilização da Frota"),
+    crew_efficiency: null, safety_score: null, environmental_score: null,
   } : null;
+
+  // Priority follows the impact computed from the data, not the list position.
+  const priorityOf = (impact: string): "high" | "medium" | "low" =>
+    impact === "Alto" ? "high" : impact === "Médio" ? "medium" : "low";
 
   const insights: AIInsight[] = rawInsights.map((ins, i: number) => ({
     id: ins.id || String(i), title: ins.title, content: ins.description,
     type: (ins.type === 'success' ? 'recommendation' : ins.type === 'warning' ? 'alert' : 'trend') as AIInsight['type'],
-    confidence: 90 - i * 5, priority: (i === 0 ? "high" : "medium") as "high" | "medium" | "low",
+    confidence: null, priority: priorityOf(ins.impact),
     createdAt: new Date(), actionable: ins.actionable,
   }));
 
-  const predictions: PredictiveInsight[] = rawInsights.filter((i) => i.type === 'warning' || i.type === 'info').map((ins, i: number) => ({
+  const predictions: PredictiveInsight[] = rawInsights.filter((i) => i.type === 'warning').map((ins, i: number) => ({
     id: `pred-${i}`, type: "maintenance" as const, title: ins.title, description: ins.description,
-    impact: (i === 0 ? "high" : "medium") as "high" | "medium" | "low",
-    confidence: 90 - i * 5, potential_savings: 15000 + i * 5000,
-    action_required: i === 0, timeline: `${7 + i * 7} dias`,
-    actions: ["Verificar dados", "Revisar métricas", "Implementar ação"],
+    impact: priorityOf(ins.impact),
+    confidence: null, potential_savings: null,
+    action_required: ins.actionable, timeline: null,
+    actions: [],
   }));
 
   const refreshData = async () => {

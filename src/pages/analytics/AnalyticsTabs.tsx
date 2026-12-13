@@ -22,9 +22,13 @@ import {
   MAINTENANCE_DATA, RISK_DATA, MODEL_ACCURACY
 } from "./types";
 import { Target } from "lucide-react";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
+
+const fmt = (v: number | null | undefined, unit = "") => (v === null || v === undefined ? "—" : `${v}${unit}`);
 
 // ============ HELPERS ============
-const getTrendIcon = (trend: string) => {
+const getTrendIcon = (trend: string | null) => {
+  if (trend === null) return null;
   switch (trend) {
     case "up": return <TrendingUp className="h-4 w-4 text-success" />;
     case "down": return <TrendingDown className="h-4 w-4 text-destructive" />;
@@ -51,6 +55,9 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
   <>
     {/* Core Tab */}
     <TabsContent value="core" className="space-y-6">
+      {metrics.length === 0 && (
+        <Card><CardContent className="pt-6 text-sm text-muted-foreground">Sem dados: nenhum indicador com fonte registrada.</CardContent></Card>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {metrics.slice(0, 8).map((metric) => (
           <Card key={metric.id}>
@@ -63,11 +70,13 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
                 <span className="text-2xl font-bold">{metric.value}</span>
                 <span className="text-sm text-muted-foreground">{metric.unit}</span>
               </div>
-              <div className="flex items-center gap-1 mt-1">
-                <span className={`text-xs ${metric.change >= 0 ? "text-success" : "text-destructive"}`}>
-                  {metric.change >= 0 ? "+" : ""}{metric.change}%
-                </span>
-              </div>
+              {metric.change !== null && (
+                <div className="flex items-center gap-1 mt-1">
+                  <span className={`text-xs ${metric.change >= 0 ? "text-success" : "text-destructive"}`}>
+                    {metric.change >= 0 ? "+" : ""}{metric.change}%
+                  </span>
+                </div>
+              )}
             </CardContent>
           </Card>
         ))}
@@ -75,7 +84,7 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
-          <CardHeader><CardTitle>Receita, Custos e Lucro</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2">Receita, Custos e Lucro <SampleDataBadge /></CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <ComposedChart data={REVENUE_DATA}>
@@ -89,7 +98,7 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Distribuição por Categoria</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2">Distribuição por Categoria <SampleDataBadge /></CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <RechartsPie>
@@ -110,7 +119,7 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
     <TabsContent value="advanced" className="space-y-6">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
-          <CardHeader><CardTitle>Eficiência de Combustível</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2">Eficiência de Combustível <SampleDataBadge /></CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <RechartsLineChart data={PERFORMANCE_DATA}>
@@ -122,7 +131,7 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Receita Diária</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2">Receita Diária <SampleDataBadge /></CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <AreaChart data={PERFORMANCE_DATA}>
@@ -140,9 +149,9 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
           <CardHeader><CardTitle className="flex items-center gap-2"><Users className="h-5 w-5" />Eficiência da Tripulação</CardTitle></CardHeader>
           <CardContent>
             <div className="space-y-4">
-              <div className="flex justify-between items-center"><span className="text-sm">Performance Geral</span><span className="font-semibold">{fleetMetrics?.crew_efficiency}%</span></div>
-              <Progress value={fleetMetrics?.crew_efficiency} className="h-2" />
-              <div className="text-xs text-success">+3.2% vs período anterior</div>
+              <div className="flex justify-between items-center"><span className="text-sm">Performance Geral</span><span className="font-semibold">{fmt(fleetMetrics?.crew_efficiency, "%")}</span></div>
+              <Progress value={fleetMetrics?.crew_efficiency ?? 0} className="h-2" />
+              {fleetMetrics?.crew_efficiency == null && <div className="text-xs text-muted-foreground">Sem fonte de dados</div>}
             </div>
           </CardContent>
         </Card>
@@ -150,9 +159,8 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
           <CardHeader><CardTitle className="flex items-center gap-2"><Fuel className="h-5 w-5" />Consumo de Combustível</CardTitle></CardHeader>
           <CardContent>
             <div className="space-y-4">
-              <div className="flex justify-between items-center"><span className="text-sm">Litros/Milha</span><span className="font-semibold">{fleetMetrics?.fuel_consumption}</span></div>
-              <Progress value={75} className="h-2" />
-              <div className="text-xs text-success">-5.8% vs período anterior</div>
+              <div className="flex justify-between items-center"><span className="text-sm">Litros/Milha</span><span className="font-semibold">{fmt(fleetMetrics?.fuel_consumption)}</span></div>
+              {fleetMetrics?.fuel_consumption == null && <div className="text-xs text-muted-foreground">Sem fonte de dados</div>}
             </div>
           </CardContent>
         </Card>
@@ -160,9 +168,9 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
           <CardHeader><CardTitle className="flex items-center gap-2"><Zap className="h-5 w-5" />Score Ambiental</CardTitle></CardHeader>
           <CardContent>
             <div className="space-y-4">
-              <div className="flex justify-between items-center"><span className="text-sm">Sustentabilidade</span><span className="font-semibold">{fleetMetrics?.environmental_score}%</span></div>
-              <Progress value={fleetMetrics?.environmental_score} className="h-2" />
-              <div className="text-xs text-success">+1.5% vs período anterior</div>
+              <div className="flex justify-between items-center"><span className="text-sm">Sustentabilidade</span><span className="font-semibold">{fmt(fleetMetrics?.environmental_score, "%")}</span></div>
+              <Progress value={fleetMetrics?.environmental_score ?? 0} className="h-2" />
+              {fleetMetrics?.environmental_score == null && <div className="text-xs text-muted-foreground">Sem fonte de dados</div>}
             </div>
           </CardContent>
         </Card>
@@ -175,7 +183,7 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
         {Object.entries(MODEL_ACCURACY).map(([key, value]) => (
           <Card key={key}>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Precisão {key.charAt(0).toUpperCase() + key.slice(1)}</CardTitle>
+              <CardTitle className="text-sm font-medium flex items-center gap-2">Precisão {key.charAt(0).toUpperCase() + key.slice(1)} <SampleDataBadge /></CardTitle>
               <Target className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
@@ -196,19 +204,27 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-sm"><span className="text-muted-foreground">Confiança</span><span className="font-medium">{prediction.confidence}%</span></div>
-                <Progress value={prediction.confidence} />
-              </div>
-              <div className="flex items-center gap-2 text-sm"><Clock className="h-4 w-4 text-muted-foreground" /><span>Prazo: {prediction.timeline}</span></div>
+              {prediction.confidence !== null && (
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between text-sm"><span className="text-muted-foreground">Confiança</span><span className="font-medium">{prediction.confidence}%</span></div>
+                  <Progress value={prediction.confidence} />
+                </div>
+              )}
+              {prediction.timeline && (
+                <div className="flex items-center gap-2 text-sm"><Clock className="h-4 w-4 text-muted-foreground" /><span>Prazo: {prediction.timeline}</span></div>
+              )}
               <p className="text-sm text-muted-foreground">{prediction.description}</p>
-              <div className="flex items-center gap-2 text-sm text-success"><DollarSign className="h-4 w-4" /><span>Economia potencial: R$ {prediction.potential_savings.toLocaleString()}</span></div>
-              <div className="space-y-2">
-                <div className="text-sm font-medium">Ações Recomendadas:</div>
-                <ul className="text-xs space-y-1">
-                  {prediction.actions.map((action) => (<li key={action} className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" />{action}</li>))}
-                </ul>
-              </div>
+              {prediction.potential_savings !== null && (
+                <div className="flex items-center gap-2 text-sm text-success"><DollarSign className="h-4 w-4" /><span>Economia potencial: R$ {prediction.potential_savings.toLocaleString()}</span></div>
+              )}
+              {prediction.actions.length > 0 && (
+                <div className="space-y-2">
+                  <div className="text-sm font-medium">Ações Recomendadas:</div>
+                  <ul className="text-xs space-y-1">
+                    {prediction.actions.map((action) => (<li key={action} className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" />{action}</li>))}
+                  </ul>
+                </div>
+              )}
               <div className="flex gap-2 pt-2">
                 <Button variant="outline" size="sm" className="flex-1"><Eye className="h-4 w-4 mr-2" />Detalhes</Button>
                 <Button size="sm" className="flex-1">Aplicar</Button>
@@ -220,7 +236,7 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
-          <CardHeader><CardTitle>Tendências de Manutenção Preditiva</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2">Tendências de Manutenção Preditiva <SampleDataBadge /></CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <RechartsLineChart data={MAINTENANCE_DATA}>
@@ -233,7 +249,7 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Distribuição de Riscos</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="flex items-center gap-2">Distribuição de Riscos <SampleDataBadge /></CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={300}>
               <RechartsPie>
@@ -267,8 +283,12 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
             </CardHeader>
             <CardContent className="space-y-4">
               <p className="text-sm text-muted-foreground">{insight.content}</p>
-              <div className="flex items-center justify-between text-sm"><span className="text-muted-foreground">Confiança</span><span className="font-medium">{insight.confidence}%</span></div>
-              <Progress value={insight.confidence} className="h-2" />
+              {insight.confidence !== null && (
+                <>
+                  <div className="flex items-center justify-between text-sm"><span className="text-muted-foreground">Confiança</span><span className="font-medium">{insight.confidence}%</span></div>
+                  <Progress value={insight.confidence} className="h-2" />
+                </>
+              )}
               <div className="flex items-center gap-2">
                 <Badge variant="outline">{insight.type}</Badge>
                 {insight.actionable && <Badge variant="secondary">Acionável</Badge>}
@@ -282,7 +302,7 @@ export const AnalyticsTabs = ({ metrics, insights, predictions, fleetMetrics }: 
       </div>
 
       <Card>
-        <CardHeader><CardTitle>Alertas de Risco</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2">Alertas de Risco <SampleDataBadge /></CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center gap-3 p-3 bg-destructive/10 rounded-lg">
             <AlertTriangle className="h-4 w-4 text-destructive" />

@@ -3,7 +3,7 @@
  */
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { TrendingUp, TrendingDown, Target, DollarSign, Ship, CheckCircle, Brain } from "lucide-react";
+import { Target, DollarSign, Ship, CheckCircle, Brain } from "lucide-react";
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, Legend,
   ResponsiveContainer, PieChart as RechartsPie, Pie, Cell,
@@ -11,6 +11,10 @@ import {
 } from "recharts";
 import type { FleetMetrics, AIInsight } from "./types";
 import { CHART_COLORS, REVENUE_DATA, TREND_DATA, CATEGORY_DATA } from "./types";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
+
+const fmtPct = (v: number | null) => (v === null ? "—" : `${v}%`);
+const NoSource = () => <span className="text-xs text-muted-foreground">Sem fonte de dados</span>;
 
 interface OverviewTabProps {
   fleetMetrics: FleetMetrics | null;
@@ -27,11 +31,8 @@ export const OverviewTab = ({ fleetMetrics, insights }: OverviewTabProps) => (
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Eficiência Geral</p>
-                  <p className="text-3xl font-bold">{fleetMetrics.efficiency}%</p>
-                  <div className="flex items-center gap-1 mt-1">
-                    <TrendingUp className="h-3 w-3 text-success" />
-                    <span className="text-xs text-success">+2.3%</span>
-                  </div>
+                  <p className="text-3xl font-bold">{fmtPct(fleetMetrics.efficiency)}</p>
+                  {fleetMetrics.efficiency === null && <NoSource />}
                 </div>
                 <Target className="h-8 w-8 text-primary" />
               </div>
@@ -42,11 +43,8 @@ export const OverviewTab = ({ fleetMetrics, insights }: OverviewTabProps) => (
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Margem de Lucro</p>
-                  <p className="text-3xl font-bold">{fleetMetrics.profit_margin}%</p>
-                  <div className="flex items-center gap-1 mt-1">
-                    <TrendingUp className="h-3 w-3 text-success" />
-                    <span className="text-xs text-success">+5.1%</span>
-                  </div>
+                  <p className="text-3xl font-bold">{fmtPct(fleetMetrics.profit_margin)}</p>
+                  {fleetMetrics.profit_margin === null && <NoSource />}
                 </div>
                 <DollarSign className="h-8 w-8 text-success" />
               </div>
@@ -57,11 +55,8 @@ export const OverviewTab = ({ fleetMetrics, insights }: OverviewTabProps) => (
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Utilização da Frota</p>
-                  <p className="text-3xl font-bold">{fleetMetrics.vessel_utilization}%</p>
-                  <div className="flex items-center gap-1 mt-1">
-                    <TrendingDown className="h-3 w-3 text-destructive" />
-                    <span className="text-xs text-destructive">-1.2%</span>
-                  </div>
+                  <p className="text-3xl font-bold">{fmtPct(fleetMetrics.vessel_utilization)}</p>
+                  {fleetMetrics.vessel_utilization === null && <NoSource />}
                 </div>
                 <Ship className="h-8 w-8 text-primary" />
               </div>
@@ -72,11 +67,8 @@ export const OverviewTab = ({ fleetMetrics, insights }: OverviewTabProps) => (
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm text-muted-foreground">Score de Segurança</p>
-                  <p className="text-3xl font-bold">{fleetMetrics.safety_score}%</p>
-                  <div className="flex items-center gap-1 mt-1">
-                    <CheckCircle className="h-3 w-3 text-success" />
-                    <span className="text-xs text-success">Excelente</span>
-                  </div>
+                  <p className="text-3xl font-bold">{fmtPct(fleetMetrics.safety_score)}</p>
+                  {fleetMetrics.safety_score === null && <NoSource />}
                 </div>
                 <CheckCircle className="h-8 w-8 text-success" />
               </div>
@@ -88,7 +80,7 @@ export const OverviewTab = ({ fleetMetrics, insights }: OverviewTabProps) => (
 
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <Card>
-        <CardHeader><CardTitle>Receita vs Custos</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2">Receita vs Custos <SampleDataBadge /></CardTitle></CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={300}>
             <AreaChart data={REVENUE_DATA}>
@@ -101,7 +93,7 @@ export const OverviewTab = ({ fleetMetrics, insights }: OverviewTabProps) => (
         </CardContent>
       </Card>
       <Card>
-        <CardHeader><CardTitle>Tendências de Eficiência</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2">Tendências de Eficiência <SampleDataBadge /></CardTitle></CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={300}>
             <RechartsLineChart data={TREND_DATA}>
@@ -118,7 +110,7 @@ export const OverviewTab = ({ fleetMetrics, insights }: OverviewTabProps) => (
 
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       <Card>
-        <CardHeader><CardTitle>Distribuição de Custos</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2">Distribuição de Custos <SampleDataBadge /></CardTitle></CardHeader>
         <CardContent>
           <ResponsiveContainer width="100%" height={250}>
             <RechartsPie>

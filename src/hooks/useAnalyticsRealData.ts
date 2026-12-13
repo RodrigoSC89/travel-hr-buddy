@@ -10,7 +10,8 @@ export interface MetricData {
   name: string;
   value: number;
   target: number;
-  trend: number;
+  /** Change vs a previous period. null: there is no stored history to compare with. */
+  trend: number | null;
   unit: string;
   category: "performance" | "customer" | "financial" | "operational";
 }
@@ -65,9 +66,10 @@ export function useAnalyticsRealData() {
 
       // Calculate operational efficiency
       const maintenanceTotal = (completedMaintenance || 0) + (pendingMaintenance || 0);
-      const operationalEfficiency = maintenanceTotal > 0 
+      // Without the source data a metric is left out, never defaulted.
+      const operationalEfficiency: number | null = maintenanceTotal > 0
         ? Math.round(((completedMaintenance || 0) / maintenanceTotal) * 100)
-        : 85;
+        : null;
 
       // Crew satisfaction: average of the real wellbeing scores (crew_wellbeing_scores),
       // as in the MLC overview. With no scores the metric is left out, not defaulted.
@@ -84,68 +86,31 @@ export function useAnalyticsRealData() {
         : null;
 
       // Fleet utilization
-      const fleetUtilization = totalVessels 
-        ? Math.round(((activeVoyages || 0) / (totalVessels || 1)) * 100)
-        : 78;
+      const fleetUtilization: number | null = totalVessels
+        ? Math.round(((activeVoyages || 0) / totalVessels) * 100)
+        : null;
 
       // Crew availability
-      const crewAvailability = totalCrew 
-        ? Math.round(((activeCrew || 0) / (totalCrew || 1)) * 100)
-        : 95;
+      const crewAvailability: number | null = totalCrew
+        ? Math.round(((activeCrew || 0) / totalCrew) * 100)
+        : null;
 
-      const metrics: MetricData[] = ([
-        { 
-          name: "Eficiência Operacional", 
-          value: operationalEfficiency, 
-          target: 90, 
-          trend: 5.2, 
-          unit: "%", 
-          category: "performance" 
-        },
-        { 
-          name: "Satisfação da Tripulação", 
-          value: crewSatisfaction as number, 
-          target: 95, 
-          trend: 2.1, 
-          unit: "%", 
-          category: "customer" 
-        },
-        { 
-          name: "Utilização da Frota", 
-          value: fleetUtilization, 
-          target: 85, 
-          trend: -1.5, 
-          unit: "%", 
-          category: "operational" 
-        },
-        { 
-          name: "Disponibilidade de Tripulação", 
-          value: crewAvailability, 
-          target: 98, 
-          trend: 0.8, 
-          unit: "%", 
-          category: "operational" 
-        },
-      ] as MetricData[]).filter((m) => m.name !== "Satisfação da Tripulação" || crewSatisfaction !== null);
+      // No historical series is stored, so trend is null (not an invented percentage).
+      const candidates: Array<Omit<MetricData, "value"> & { value: number | null }> = [
+        { name: "Eficiência Operacional", value: operationalEfficiency, target: 90, trend: null, unit: "%", category: "performance" },
+        { name: "Satisfação da Tripulação", value: crewSatisfaction, target: 95, trend: null, unit: "%", category: "customer" },
+        { name: "Utilização da Frota", value: fleetUtilization, target: 85, trend: null, unit: "%", category: "operational" },
+        { name: "Disponibilidade de Tripulação", value: crewAvailability, target: 98, trend: null, unit: "%", category: "operational" },
+      ];
+      const metrics: MetricData[] = candidates.filter((m): m is MetricData => m.value !== null);
 
-      // Generate chart data from daily logs
-      const last7Days = Array.from({ length: 7 }, (_, i) => {
-        const date = new Date();
-        date.setDate(date.getDate() - (6 - i));
-        return date;
-      });
-
-      const chartData: ChartDataPoint[] = last7Days.map((date, index) => ({
-        name: date.toLocaleDateString("pt-BR", { weekday: "short" }),
-        value: operationalEfficiency - 5 + (index * 3) % 10,
-        target: 90,
-        date: date.toISOString().split("T")[0],
-      }));
+      // No daily history is stored; an empty series instead of a synthetic one.
+      const chartData: ChartDataPoint[] = [];
 
       // Generate insights based on real data
       const insights: PerformanceInsight[] = [];
 
-      if (operationalEfficiency >= 90) {
+      if (operationalEfficiency !== null && operationalEfficiency >= 90) {
         insights.push({
           id: "1",
           type: "success",
@@ -154,7 +119,7 @@ export function useAnalyticsRealData() {
           impact: "Alto",
           actionable: false,
         });
-      } else if (operationalEfficiency < 80) {
+      } else if (operationalEfficiency !== null && operationalEfficiency < 80) {
         insights.push({
           id: "1",
           type: "warning",
