@@ -73,6 +73,14 @@ export default defineConfig(({ mode }) => ({
       output: {
         // PATCH v26: Advanced chunk splitting for optimal bundle size
         manualChunks(id) {
+          // Build-runtime helpers (dynamic-import preload, CommonJS interop) get their own
+          // tiny chunk. Left alone, Rollup places them inside whichever vendor chunk uses
+          // them first, and the entry then statically imports that whole chunk: the preload
+          // helper landed in pdf-vendor and the CJS helper in charts-vendor, so ~870 KB of
+          // jsPDF and Recharts loaded on every first visit.
+          if (id.includes('vite/preload-helper') || id.includes('commonjsHelpers')) {
+            return 'runtime-helpers';
+          }
           // Core React - cached indefinitely
           if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
             return 'react-vendor';
