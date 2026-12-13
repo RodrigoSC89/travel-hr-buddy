@@ -66,7 +66,7 @@ export function DPOCompetenceTracker() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crew_members")
-        .select("id, first_name, last_name, rank, status")
+        .select("id, full_name, rank, status")
         .or("rank.ilike.%DPO%,rank.ilike.%DP Operator%,rank.ilike.%Dynamic%");
       if (error) throw error;
       return data || [];
@@ -81,7 +81,7 @@ export function DPOCompetenceTracker() {
       const { data, error } = await supabase
         .from("crew_certifications")
         .select("*")
-        .ilike("certificate_name", "%DP%");
+        .ilike("certification_name", "%DP%");
       if (error) throw error;
       return data || [];
     },
@@ -89,24 +89,19 @@ export function DPOCompetenceTracker() {
   });
 
   const operators: DPOperator[] = useMemo(() => {
-    if (!crewData || crewData.length === 0) {
-      // Fallback data for demo
-      return [
-        { id: "1", name: "Carlos Mendes", rank: "Sr. DPO", dpCertLevel: "DP Unlimited", certNumber: "IMCA-DP-UNL-2023-0456", certExpiry: "2027-03-15", certStatus: "valid", schemePhase: "unlimited", totalDPHours: 5840, requiredHours: 3600, dpClassHours: { DP1: 1200, DP2: 3400, DP3: 1240 }, complianceScore: 98 },
-        { id: "2", name: "Ricardo Ferreira", rank: "DPO", dpCertLevel: "DP Advanced", certNumber: "IMCA-DP-ADV-2024-0789", certExpiry: "2026-06-20", certStatus: "expiring", schemePhase: "scheme_2", totalDPHours: 2100, requiredHours: 1200, dpClassHours: { DP1: 400, DP2: 1500, DP3: 200 }, complianceScore: 85 },
-        { id: "3", name: "Ana Costa", rank: "DPO Trainee", dpCertLevel: "DP Basic", certNumber: "IMCA-DP-BAS-2025-0123", certExpiry: "2028-01-10", certStatus: "valid", schemePhase: "scheme_1", totalDPHours: 320, requiredHours: 480, dpClassHours: { DP1: 120, DP2: 200, DP3: 0 }, complianceScore: 67 },
-      ];
-    }
+    // No invented operators: without crew records the list stays empty.
+    if (!crewData || crewData.length === 0) return [];
 
     return crewData.map((crew: any) => {
-      const cert = certsData?.find((c: any) => c.employee_id === crew.id && c.certification_name?.includes("DP"));
-      const expiry = cert?.expiry_date || "2027-01-01";
-      const certStatus = getCertStatus(expiry);
+      const cert = certsData?.find((c: any) => c.crew_member_id === crew.id && c.certification_name?.includes("DP"));
+      // A missing certificate or expiry date is "pending", never assumed valid.
+      const expiry: string = cert?.expiry_date || "";
+      const certStatus: CertStatus = expiry ? getCertStatus(expiry) : "pending";
       return {
         id: crew.id,
-        name: `${crew.first_name} ${crew.last_name}`,
+        name: crew.full_name || "—",
         rank: crew.rank || "DPO",
-        dpCertLevel: cert?.certification_name || "DP Advanced",
+        dpCertLevel: cert?.certification_name || "Sem certificação DP registrada",
         certNumber: cert?.certificate_number || "N/A",
         certExpiry: expiry,
         certStatus,
@@ -114,7 +109,7 @@ export function DPOCompetenceTracker() {
         totalDPHours: 0,
         requiredHours: 1200,
         dpClassHours: { DP1: 0, DP2: 0, DP3: 0 },
-        complianceScore: certStatus === "valid" ? 90 : certStatus === "expiring" ? 70 : 40,
+        complianceScore: certStatus === "valid" ? 90 : certStatus === "expiring" ? 70 : certStatus === "expired" ? 40 : 0,
       };
     });
   }, [crewData, certsData]);
@@ -210,6 +205,8 @@ export function DPOCompetenceTracker() {
       <div className="space-y-3">
         {isLoading ? (
           <Card><CardContent className="py-8 text-center text-muted-foreground">Carregando DPOs...</CardContent></Card>
+        ) : filtered.length === 0 ? (
+          <Card><CardContent className="py-8 text-center text-muted-foreground">Nenhum DPO cadastrado em Tripulação (cargo DPO / DP Operator).</CardContent></Card>
         ) : filtered.map(op => {
           const hoursProgress = op.requiredHours > 0 ? Math.min(100, Math.round((op.totalDPHours / op.requiredHours) * 100)) : 100;
           const schemeConfig = SCHEME_CONFIG[op.schemePhase] || SCHEME_CONFIG.scheme_2;
@@ -229,7 +226,7 @@ export function DPOCompetenceTracker() {
                     </div>
                     <div className="flex items-center gap-4 text-xs text-muted-foreground">
                       <span className="flex items-center gap-1"><BookOpen className="h-3 w-3" /> Cert: {op.certNumber}</span>
-                      <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> Validade: {op.certExpiry}</span>
+                      <span className="flex items-center gap-1"><Calendar className="h-3 w-3" /> Validade: {op.certExpiry || "não informada"}</span>
                     </div>
                   </div>
                   <div className="text-right shrink-0">

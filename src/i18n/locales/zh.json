@@ -174,7 +174,8 @@
     "enableHighContrast": "启用高对比度",
     "disableHighContrast": "禁用高对比度",
     "commandPalette": "命令面板 (⌘K)",
-    "breadcrumb": "面包屑导航"
+    "breadcrumb": "面包屑导航",
+    "home": "首页"
   },
   "breadcrumbs": {
     "dashboard": "仪表板",

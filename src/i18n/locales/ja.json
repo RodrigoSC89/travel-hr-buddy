@@ -281,7 +281,8 @@
     "enableHighContrast": "ハイコントラストを有効にする",
     "disableHighContrast": "ハイコントラストを無効にする",
     "commandPalette": "コマンドパレット (⌘K)",
-    "breadcrumb": "パンくずリスト"
+    "breadcrumb": "パンくずリスト",
+    "home": "ホーム"
   },
   "breadcrumbs": {
     "dashboard": "ダッシュボード",

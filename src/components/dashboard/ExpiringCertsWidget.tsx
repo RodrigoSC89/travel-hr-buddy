@@ -34,7 +34,7 @@ export function ExpiringCertsWidget() {
 
       const { data, error } = await supabase
         .from('crew_certifications')
-        .select('id, certificate_name, expiry_date, crew_member_id, crew_members!crew_certifications_crew_member_id_fkey(full_name)')
+        .select('id, certification_name, expiry_date, crew_member_id, crew_members!crew_certifications_crew_member_id_fkey(full_name)')
         .not('expiry_date', 'is', null)
         .lte('expiry_date', ninetyDays.toISOString())
         .order('expiry_date', { ascending: true })
@@ -47,7 +47,7 @@ export function ExpiringCertsWidget() {
         const days = differenceInDays(expiryDate, now);
         return {
           id: cert.id,
-          certificate_name: cert.certificate_name || 'Certificado',
+          certificate_name: cert.certification_name || 'Certificado',
           expiry_date: cert.expiry_date,
           crew_member_id: cert.crew_member_id,
           crew_name: cert.crew_members?.full_name || 'N/A',

@@ -281,7 +281,8 @@
     "enableHighContrast": "Hoog contrast inschakelen",
     "disableHighContrast": "Hoog contrast uitschakelen",
     "commandPalette": "Opdrachtpalet (⌘K)",
-    "breadcrumb": "Broodkruimel"
+    "breadcrumb": "Broodkruimel",
+    "home": "Startpagina"
   },
   "breadcrumbs": {
     "dashboard": "Dashboard",

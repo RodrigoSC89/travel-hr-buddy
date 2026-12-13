@@ -537,7 +537,8 @@
     "enableHighContrast": "Ativar alto contraste",
     "disableHighContrast": "Desativar alto contraste",
     "commandPalette": "Paleta de Comandos (⌘K)",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "home": "Página inicial"
   },
   "breadcrumbs": {
     "dashboard": "Painel",

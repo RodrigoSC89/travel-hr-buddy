@@ -115,8 +115,10 @@ export const Header: FC = () => {
             <button
               onClick={() => navigate('/command')}
               className="text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-accent/50"
+              aria-label={t('header.home')}
+              title={t('header.home')}
             >
-              <Home className="h-3.5 w-3.5" />
+              <Home className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
             {breadcrumbs.map((crumb) => (
               <div key={crumb.path} className="flex items-center gap-1">
