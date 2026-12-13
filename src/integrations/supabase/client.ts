@@ -260,3 +260,4 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
 
 // Export URL for health checks
 export const SUPABASE_PROJECT_URL = SUPABASE_URL;
+export const SUPABASE_PROJECT_KEY = SUPABASE_PUBLISHABLE_KEY;

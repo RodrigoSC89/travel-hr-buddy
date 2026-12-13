@@ -37,6 +37,8 @@ import {
   type ChatMessage as PersistentMessage, 
   type ChatSession 
 } from "@/hooks/use-audit-chat-persistence";
+import { getEdgeFunctionUrl } from "@/lib/supabase/edge-function-helper";
+import { SUPABASE_PROJECT_KEY } from "@/integrations/supabase/client";
 
 export interface Message {
   id: string;
@@ -71,8 +73,8 @@ const PEODP_QUICK_ACTIONS = [
   { label: "Analisar Incidente DP", prompt: "Como investigar e reportar um incidente DP conforme IMCA DPOIS? Liste os passos, classificação e documentação." },
 ];
 
-const CHAT_URL = `https://vnbptmixvwropvanyhdb.supabase.co/functions/v1/module-ai-chat`;
-const ANON_KEY = `eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuYnB0bWl4dndyb3B2YW55aGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg1NzczNTEsImV4cCI6MjA3NDE1MzM1MX0.-LivvlGPJwz_Caj5nVk_dhVeheaXPCROmXc4G8UsJcE`;
+const CHAT_URL = getEdgeFunctionUrl("module-ai-chat");
+const ANON_KEY = SUPABASE_PROJECT_KEY;
 
 // Helper to convert between Message types
 const toMessage = (pm: PersistentMessage): Message => ({

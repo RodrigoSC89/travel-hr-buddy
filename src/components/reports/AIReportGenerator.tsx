@@ -9,6 +9,8 @@ import { FileText, Download, Loader2, Sparkles, Users, Settings, BarChart3, Targ
 import { Checkbox } from "@/components/ui/checkbox";
 import ReactMarkdown from "react-markdown";
 import { logger } from '@/lib/logger';
+import { getEdgeFunctionUrl } from "@/lib/supabase/edge-function-helper";
+import { SUPABASE_PROJECT_KEY } from "@/integrations/supabase/client";
 
 interface AIReportGeneratorProps {
   onReportGenerated?: (report: GeneratedReport) => void;
@@ -74,11 +76,11 @@ const AIReportGenerator: React.FC<AIReportGeneratorProps> = ({ onReportGenerated
     try {
       logger.debug("[AIReportGenerator] Starting report generation:", { reportType, format, dateRange });
       
-      const response = await fetch("https://vnbptmixvwropvanyhdb.supabase.co/functions/v1/generate-ai-report", {
+      const response = await fetch(getEdgeFunctionUrl("generate-ai-report"), {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "apikey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuYnB0bWl4dndyb3B2YW55aGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg1NzczNTEsImV4cCI6MjA3NDE1MzM1MX0.-LivvlGPJwz_Caj5nVk_dhVeheaXPCROmXc4G8UsJcE",
+          "apikey": SUPABASE_PROJECT_KEY,
         },
         body: JSON.stringify({
           type: reportType,

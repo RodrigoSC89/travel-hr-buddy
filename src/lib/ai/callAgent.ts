@@ -3,9 +3,10 @@
  * Routes agent calls through Supabase Edge Functions (secure, no API keys in browser).
  * Supports both streaming (SSE) and non-streaming modes.
  */
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, SUPABASE_PROJECT_KEY } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 import { AGENT_CONTEXTS } from "./agentContexts";
+import { getEdgeFunctionUrl } from "@/lib/supabase/edge-function-helper";
 
 export interface Message {
   role: "user" | "assistant";
@@ -21,7 +22,7 @@ interface CallAgentOptions {
   stream?: boolean;
 }
 
-const AGENT_CHAT_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai-agent-chat`;
+const AGENT_CHAT_URL = getEdgeFunctionUrl("ai-agent-chat");
 
 /**
  * Call an agent and get a complete response (non-streaming).
@@ -94,7 +95,7 @@ export async function streamAgent(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
+        Authorization: `Bearer ${SUPABASE_PROJECT_KEY}`,
       },
       body: JSON.stringify({
         agentId,

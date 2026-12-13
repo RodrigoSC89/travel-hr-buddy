@@ -3,6 +3,8 @@
  * Uses Lovable AI Gateway via audit-agent-chat edge function
  */
 import { useState, useCallback, useRef } from "react";
+import { getEdgeFunctionUrl } from "@/lib/supabase/edge-function-helper";
+import { SUPABASE_PROJECT_KEY } from "@/integrations/supabase/client";
 
 interface ChatMessage {
   id: string;
@@ -12,7 +14,7 @@ interface ChatMessage {
   agentId?: string;
 }
 
-const CHAT_URL = `https://vnbptmixvwropvanyhdb.supabase.co/functions/v1/audit-agent-chat`;
+const CHAT_URL = getEdgeFunctionUrl("audit-agent-chat");
 
 export function useAuditAgentChat(agentId: string) {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -45,7 +47,7 @@ export function useAuditAgentChat(agentId: string) {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          Authorization: `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuYnB0bWl4dndyb3B2YW55aGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg1NzczNTEsImV4cCI6MjA3NDE1MzM1MX0.-LivvlGPJwz_Caj5nVk_dhVeheaXPCROmXc4G8UsJcE`,
+          Authorization: `Bearer ${SUPABASE_PROJECT_KEY}`,
         },
         body: JSON.stringify({
           message: input,

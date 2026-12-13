@@ -4,9 +4,11 @@
  * Eliminates usage of VITE_SUPABASE_* environment variables
  */
 
-// Hardcoded Supabase URL - matches integrations/supabase/client.ts
-const SUPABASE_URL = "https://vnbptmixvwropvanyhdb.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuYnB0bWl4dndyb3B2YW55aGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg1NzczNTEsImV4cCI6MjA3NDE1MzM1MX0.-LivvlGPJwz_Caj5nVk_dhVeheaXPCROmXc4G8UsJcE";
+import { SUPABASE_PROJECT_URL, SUPABASE_PROJECT_KEY } from "@/integrations/supabase/client";
+
+// Single source: the configured client (production, or the isolated QA target in `vite --mode qa`).
+const SUPABASE_URL = SUPABASE_PROJECT_URL;
+const SUPABASE_ANON_KEY = SUPABASE_PROJECT_KEY;
 
 /**
  * Get the full URL for an Edge Function

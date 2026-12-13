@@ -16,6 +16,8 @@ import {
   HelpCircle, Loader2, MessageSquare, Clock, TrendingUp,
   History, Sparkles, Shield, BookOpen
 } from 'lucide-react';
+import { getEdgeFunctionUrl } from "@/lib/supabase/edge-function-helper";
+import { SUPABASE_PROJECT_KEY } from "@/integrations/supabase/client";
 
 interface Message {
   id: string;
@@ -83,12 +85,12 @@ export default function HRChatbotPage() {
 
     try {
       const response = await fetch(
-        `https://vnbptmixvwropvanyhdb.supabase.co/functions/v1/hr-chatbot-ai`,
+        getEdgeFunctionUrl("hr-chatbot-ai"),
         {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuYnB0bWl4dndyb3B2YW55aGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg1NzczNTEsImV4cCI6MjA3NDE1MzM1MX0.-LivvlGPJwz_Caj5nVk_dhVeheaXPCROmXc4G8UsJcE`,
+            'Authorization': `Bearer ${SUPABASE_PROJECT_KEY}`,
           },
           body: JSON.stringify({
             message: messageText,
