@@ -458,6 +458,22 @@ export const AppRoutes = () => (
       <Route path="/fleet-tracking" element={<Navigate to="/tracking" replace />} />
       <Route path="/fleet-management" element={<Navigate to="/fleet-command" replace />} />
       <Route path="/maritime-certifications" element={<Navigate to="/maritime-command" replace />} />
+      {/* Paths the app still links to (search, nav bar, onboarding, notifications, module
+          registry) that had no route and showed "Rota não encontrada". */}
+      <Route path="/admin/control-center" element={<Navigate to="/admin" replace />} />
+      <Route path="/admin/errors" element={<Navigate to="/health-monitor" replace />} />
+      <Route path="/admin/performance" element={<Navigate to="/performance-monitor" replace />} />
+      <Route path="/ai-adoption" element={<Navigate to="/ai?tab=analytics" replace />} />
+      <Route path="/ai-dashboard" element={<Navigate to="/ai" replace />} />
+      <Route path="/ai-insights" element={<Navigate to="/ai?tab=analytics" replace />} />
+      <Route path="/command-center" element={<Navigate to="/command" replace />} />
+      <Route path="/control-hub" element={<Navigate to="/command" replace />} />
+      <Route path="/document-hub" element={<Navigate to="/documents" replace />} />
+      <Route path="/finance" element={<Navigate to="/workbench?section=finance" replace />} />
+      <Route path="/fleet-manager" element={<Navigate to="/ops?tab=fleet" replace />} />
+      <Route path="/inspections" element={<Navigate to="/compliance?tab=audits" replace />} />
+      <Route path="/intelligent-maintenance" element={<Navigate to="/maintenance?tab=predictive" replace />} />
+      <Route path="/satellite-tracker" element={<Navigate to="/tracking?tab=satcom" replace />} />
       <Route path="/checklists" element={<Navigate to="/admin/checklists" replace />} />
       <Route path="/nautilus-command" element={<Navigate to="/nauti-command" replace />} />
       <Route path="/maintenance/planner" element={<Navigate to="/maintenance" replace />} />

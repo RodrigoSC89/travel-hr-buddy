@@ -33,6 +33,13 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
       null,
       { timeout: 30000 },
     );
+    // A first sign-in shows the welcome tour over every screen; the saved user has already
+    // dismissed it, like a returning user (flag kept in localStorage).
+    const skipTour = page.getByRole("button", { name: /Pular por agora/i });
+    await skipTour.waitFor({ timeout: 10000 }).then(() => skipTour.click(), () => undefined);
+    await page.waitForFunction(() => localStorage.getItem("nauti-onboarding-complete") === "true", null, {
+      timeout: 10000,
+    }).catch(() => undefined);
     await page.context().storageState({ path: AUTH_STATE });
   } finally {
     await browser.close();
