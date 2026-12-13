@@ -42,32 +42,51 @@ $SUPABASE start -x "$EXCLUDE" >"$WORK/report/start.log" 2>&1 || { tail -20 "$WOR
 
 psql_db() { docker exec -i "$DB" psql -U postgres -d postgres -q "$@"; }
 
-if [ "$(psql_db -tAc "select to_regclass('public.qa_local_marker') is not null")" != "t" ]; then
-  log "Applying repository migrations (several passes for out-of-order dependencies)."
-  pending=$(ls "$ROOT"/supabase/migrations/*.sql | sort)
-  : >"$WORK/report/migrations-failed.txt"
+# Applies the given migration files in up to four passes (out-of-order dependencies).
+# Leaves the files that still fail in $pending and their first error in report/$1-*.txt.
+apply_passes() {
+  local label=$1; shift
+  pending=$(printf '%s\n' "$@" | sed '/^$/d')
+  rm -f "$WORK/report/$label-pass"*.txt
   for pass in 1 2 3 4; do
-    failed=""
+    local failed=""
     for f in $pending; do
       if ! psql_db -v ON_ERROR_STOP=1 --single-transaction <"$f" >/dev/null 2>"$WORK/report/last.err"; then
         failed="$failed $f"
-        echo "$(basename "$f")|$(grep -m1 ERROR "$WORK/report/last.err" | sed -E 's/^psql:[^:]*:[0-9]+: //')" >>"$WORK/report/migrations-pass$pass.txt"
+        echo "$(basename "$f")|$(grep -m1 ERROR "$WORK/report/last.err" | sed -E 's/^psql:[^:]*:[0-9]+: //')" >>"$WORK/report/$label-pass$pass.txt"
       fi
     done
-    remaining=$(echo $failed | wc -w)
-    log "  pass $pass: $remaining migrations still failing"
-    next=$(echo $failed | tr ' ' '\n' | sed '/^$/d')
-    [ "$remaining" = 0 ] || [ "$next" = "$pending" ] && { pending=$next; break; }
+    local next; next=$(echo $failed | tr ' ' '\n' | sed '/^$/d')
+    log "  $label pass $pass: $(echo $failed | wc -w) still failing"
+    if [ -z "$next" ] || [ "$next" = "$pending" ]; then pending=$next; break; fi
     pending=$next
   done
-  for f in $pending; do grep "^$(basename "$f")|" "$WORK/report/migrations-pass"*.txt | tail -1 | cut -d: -f2-; done >"$WORK/report/migrations-failed.txt"
+}
+
+reconcile() {
+  (cd "$ROOT" && node scripts/qa-local/reconcile-schema.mjs) >"$WORK/report/reconcile.sql" 2>"$WORK/report/reconcile.log"
+  psql_db -v ON_ERROR_STOP=0 <"$WORK/report/reconcile.sql" >/dev/null 2>"$WORK/report/reconcile.err" || true
+  log "  reconcile statements with errors: $(grep -c ERROR "$WORK/report/reconcile.err" || true)"
+}
+
+if [ "$(psql_db -tAc "select to_regclass('public.qa_local_marker') is not null")" != "t" ]; then
+  ALL=$(ls "$ROOT"/supabase/migrations/*.sql | sort)
+  log "Applying repository migrations."
+  apply_passes initial $ALL
+  log "Reconciling the schema with src/integrations/supabase/types.ts, then retrying the failures."
+  reconcile
+  apply_passes retry $pending
+  for f in $pending; do grep -h "^$(basename "$f")|" "$WORK/report/retry-pass"*.txt | tail -1; done >"$WORK/report/migrations-failed.txt"
+  # Retried (older) migrations ran after newer ones; replay everything in order once so the
+  # latest definitions of functions, policies and triggers are the ones left in place.
+  log "Replaying all migrations in chronological order."
+  for f in $ALL; do psql_db -v ON_ERROR_STOP=1 --single-transaction <"$f" >/dev/null 2>&1 || true; done
   psql_db -c "create table public.qa_local_marker(created_at timestamptz default now());"
 fi
 
 log "Reconciling the local schema with src/integrations/supabase/types.ts."
-(cd "$ROOT" && node scripts/qa-local/reconcile-schema.mjs) >"$WORK/report/reconcile.sql" 2>"$WORK/report/reconcile.log"
-psql_db -v ON_ERROR_STOP=0 <"$WORK/report/reconcile.sql" >/dev/null 2>"$WORK/report/reconcile.err" || true
-log "  reconcile statements with errors: $(grep -c ERROR "$WORK/report/reconcile.err" || true)"
+reconcile
+log "  migrations that never applied: $(grep -c . "$WORK/report/migrations-failed.txt" || true) (report/migrations-failed.txt)"
 
 eval "$($SUPABASE status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"
 PASS_FILE="$WORK/qa-user.pass"
