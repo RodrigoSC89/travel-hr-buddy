@@ -28,6 +28,9 @@ CONFIG=supabase/config.jsonc
 [ -f "$CONFIG" ] || { log "supabase init did not create $CONFIG (CLI 3.x expected)."; exit 2; }
 # Same Postgres major as the hosted project; fixed project id so container names are known.
 sed -i -E 's/"project_id": "[^"]*"/"project_id": "'"$PROJECT_ID"'"/; s/"major_version": [0-9]+/"major_version": 15/' "$CONFIG"
+# Long E2E runs reuse one saved session; a 6 h access token avoids mid-run refreshes
+# (local QA only; the hosted project keeps its own setting).
+sed -i -E 's/"jwt_expiry": [0-9]+/"jwt_expiry": 21600/' "$CONFIG"
 
 if [ "${1:-}" = "--reset" ]; then
   log "Stopping and discarding the local database."
@@ -70,7 +73,17 @@ reconcile() {
 }
 
 if [ "$(psql_db -tAc "select to_regclass('public.qa_local_marker') is not null")" != "t" ]; then
-  ALL=$(ls "$ROOT"/supabase/migrations/*.sql | sort)
+  # Production was built from the migrations Lovable generated (<14 digits>_<uuid>.sql):
+  # 537 of the 538 tables they create are in the generated types, against 77 of the 417
+  # created only by the other files, which were never applied there. QA_MIGRATIONS=all
+  # applies every file instead.
+  if [ "${QA_MIGRATIONS:-lovable}" = "all" ]; then
+    ALL=$(ls "$ROOT"/supabase/migrations/*.sql | sort)
+  else
+    ALL=$( (ls "$ROOT"/supabase/migrations/*.sql | grep -E '/[0-9]{14}_[0-9a-f-]{36}\.sql$'
+            grep -vE '^\s*(#|$)' "$ROOT/scripts/qa-local/pending-migrations.txt" | sed "s|^|$ROOT/supabase/migrations/|") | sort)
+  fi
+  log "  $(echo "$ALL" | wc -l) migration files selected (QA_MIGRATIONS=${QA_MIGRATIONS:-lovable})."
   log "Applying repository migrations."
   apply_passes initial $ALL
   log "Reconciling the schema with src/integrations/supabase/types.ts, then retrying the failures."
@@ -80,7 +93,9 @@ if [ "$(psql_db -tAc "select to_regclass('public.qa_local_marker') is not null")
   # Retried (older) migrations ran after newer ones; replay everything in order once so the
   # latest definitions of functions, policies and triggers are the ones left in place.
   log "Replaying all migrations in chronological order."
-  for f in $ALL; do psql_db -v ON_ERROR_STOP=1 --single-transaction <"$f" >/dev/null 2>&1 || true; done
+  # Statement by statement (no single transaction): a CREATE that already exists must not
+  # roll back the DROPs and redefinitions in the same file.
+  for f in $ALL; do psql_db -v ON_ERROR_STOP=0 <"$f" >/dev/null 2>&1 || true; done
   psql_db -c "create table public.qa_local_marker(created_at timestamptz default now());"
 fi
 

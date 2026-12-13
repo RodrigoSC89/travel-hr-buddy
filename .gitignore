@@ -138,3 +138,4 @@ reports/stress-screenshots/*.png
 
 # QA local isolado (scripts/qa-local)
 .qa-local/
+playwright/.auth/
