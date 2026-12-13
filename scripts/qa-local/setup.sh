@@ -101,6 +101,13 @@ fi
 
 log "Reconciling the local schema with src/integrations/supabase/types.ts."
 reconcile
+# The module catalog seed upserts ON CONFLICT (slug). types.ts carries no unique keys, so the
+# reconciled table lacks one and the seed fails; without the catalog every non-core module
+# (including the dashboard) shows "Módulo Bloqueado" to non-admin users. Add the key and
+# replay that one file.
+psql_db -c "create unique index if not exists qa_system_modules_slug on public.system_modules(slug);" >/dev/null
+psql_db -v ON_ERROR_STOP=0 <"$ROOT/supabase/migrations/20260223222153_c7f9ef40-a50f-4f13-87b7-09abdb3bfb1a.sql" >/dev/null 2>&1 || true
+log "  system modules seeded: $(psql_db -tAc 'select count(*) from public.system_modules')"
 log "  migrations that never applied: $(grep -c . "$WORK/report/migrations-failed.txt" || true) (report/migrations-failed.txt)"
 
 eval "$($SUPABASE status -o env 2>/dev/null | grep -E '^(API_URL|ANON_KEY|SERVICE_ROLE_KEY)=')"

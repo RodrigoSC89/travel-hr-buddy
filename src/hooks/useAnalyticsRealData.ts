@@ -10,7 +10,8 @@ export interface MetricData {
   name: string;
   value: number;
   target: number;
-  trend: number;
+  /** Change vs a previous period. null: there is no stored history to compare with. */
+  trend: number | null;
   unit: string;
   category: "performance" | "customer" | "financial" | "operational";
 }
@@ -65,87 +66,51 @@ export function useAnalyticsRealData() {
 
       // Calculate operational efficiency
       const maintenanceTotal = (completedMaintenance || 0) + (pendingMaintenance || 0);
-      const operationalEfficiency = maintenanceTotal > 0 
+      // Without the source data a metric is left out, never defaulted.
+      const operationalEfficiency: number | null = maintenanceTotal > 0
         ? Math.round(((completedMaintenance || 0) / maintenanceTotal) * 100)
-        : 85;
+        : null;
 
-      // Calculate crew satisfaction (based on health checkins)
-      const { count: healthyCheckins } = await supabase
-        .from("crew_health_checkins")
-        .select("*", { count: "exact", head: true })
-        .gte("wellness_score", 70);
-      
-      const { count: totalCheckins } = await supabase
-        .from("crew_health_checkins")
-        .select("*", { count: "exact", head: true });
-
-      const crewSatisfaction = totalCheckins 
-        ? Math.round(((healthyCheckins || 0) / totalCheckins) * 100)
-        : 92;
+      // Crew satisfaction: average of the real wellbeing scores (crew_wellbeing_scores),
+      // as in the MLC overview. With no scores the metric is left out, not defaulted.
+      const { data: wellbeing } = await supabase
+        .from("crew_wellbeing_scores")
+        .select("overall_score")
+        .order("calculated_at", { ascending: false })
+        .limit(200);
+      const wellbeingScores = (wellbeing || [])
+        .map((w: { overall_score: number | null }) => w.overall_score)
+        .filter((v): v is number => v !== null);
+      const crewSatisfaction: number | null = wellbeingScores.length
+        ? Math.round(wellbeingScores.reduce((a, v) => a + v, 0) / wellbeingScores.length)
+        : null;
 
       // Fleet utilization
-      const fleetUtilization = totalVessels 
-        ? Math.round(((activeVoyages || 0) / (totalVessels || 1)) * 100)
-        : 78;
+      const fleetUtilization: number | null = totalVessels
+        ? Math.round(((activeVoyages || 0) / totalVessels) * 100)
+        : null;
 
       // Crew availability
-      const crewAvailability = totalCrew 
-        ? Math.round(((activeCrew || 0) / (totalCrew || 1)) * 100)
-        : 95;
+      const crewAvailability: number | null = totalCrew
+        ? Math.round(((activeCrew || 0) / totalCrew) * 100)
+        : null;
 
-      const metrics: MetricData[] = [
-        { 
-          name: "Eficiência Operacional", 
-          value: operationalEfficiency, 
-          target: 90, 
-          trend: 5.2, 
-          unit: "%", 
-          category: "performance" 
-        },
-        { 
-          name: "Satisfação da Tripulação", 
-          value: crewSatisfaction, 
-          target: 95, 
-          trend: 2.1, 
-          unit: "%", 
-          category: "customer" 
-        },
-        { 
-          name: "Utilização da Frota", 
-          value: fleetUtilization, 
-          target: 85, 
-          trend: -1.5, 
-          unit: "%", 
-          category: "operational" 
-        },
-        { 
-          name: "Disponibilidade de Tripulação", 
-          value: crewAvailability, 
-          target: 98, 
-          trend: 0.8, 
-          unit: "%", 
-          category: "operational" 
-        },
+      // No historical series is stored, so trend is null (not an invented percentage).
+      const candidates: Array<Omit<MetricData, "value"> & { value: number | null }> = [
+        { name: "Eficiência Operacional", value: operationalEfficiency, target: 90, trend: null, unit: "%", category: "performance" },
+        { name: "Satisfação da Tripulação", value: crewSatisfaction, target: 95, trend: null, unit: "%", category: "customer" },
+        { name: "Utilização da Frota", value: fleetUtilization, target: 85, trend: null, unit: "%", category: "operational" },
+        { name: "Disponibilidade de Tripulação", value: crewAvailability, target: 98, trend: null, unit: "%", category: "operational" },
       ];
+      const metrics: MetricData[] = candidates.filter((m): m is MetricData => m.value !== null);
 
-      // Generate chart data from daily logs
-      const last7Days = Array.from({ length: 7 }, (_, i) => {
-        const date = new Date();
-        date.setDate(date.getDate() - (6 - i));
-        return date;
-      });
-
-      const chartData: ChartDataPoint[] = last7Days.map((date, index) => ({
-        name: date.toLocaleDateString("pt-BR", { weekday: "short" }),
-        value: operationalEfficiency - 5 + (index * 3) % 10,
-        target: 90,
-        date: date.toISOString().split("T")[0],
-      }));
+      // No daily history is stored; an empty series instead of a synthetic one.
+      const chartData: ChartDataPoint[] = [];
 
       // Generate insights based on real data
       const insights: PerformanceInsight[] = [];
 
-      if (operationalEfficiency >= 90) {
+      if (operationalEfficiency !== null && operationalEfficiency >= 90) {
         insights.push({
           id: "1",
           type: "success",
@@ -154,7 +119,7 @@ export function useAnalyticsRealData() {
           impact: "Alto",
           actionable: false,
         });
-      } else if (operationalEfficiency < 80) {
+      } else if (operationalEfficiency !== null && operationalEfficiency < 80) {
         insights.push({
           id: "1",
           type: "warning",
@@ -176,7 +141,7 @@ export function useAnalyticsRealData() {
         });
       }
 
-      if (crewSatisfaction >= 90) {
+      if (crewSatisfaction !== null && crewSatisfaction >= 90) {
         insights.push({
           id: "3",
           type: "success",
@@ -222,17 +187,18 @@ export function useComplianceChartData() {
       const complianceData = await Promise.all(
         vessels.map(async (vessel) => {
           const { count: totalCerts } = await supabase
-            .from("maritime_certificates")
+            .from("vessel_certificates")
             .select("*", { count: "exact", head: true })
             .eq("vessel_id", vessel.id);
 
           const { count: validCerts } = await supabase
-            .from("maritime_certificates")
+            .from("vessel_certificates")
             .select("*", { count: "exact", head: true })
             .eq("vessel_id", vessel.id)
             .gt("expiry_date", new Date().toISOString());
 
-          const score = totalCerts ? Math.round(((validCerts || 0) / totalCerts) * 100) : 100;
+          // No certificates registered: no score (null), not 100%.
+          const score: number | null = totalCerts ? Math.round(((validCerts || 0) / totalCerts) * 100) : null;
 
           return {
             name: vessel.name || "N/A",

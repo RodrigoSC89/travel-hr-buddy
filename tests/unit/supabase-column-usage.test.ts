@@ -13,27 +13,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
-const KNOWN_UNRESOLVED = new Set([
-  "src/components/ai/AIPredictiveInsights.tsx|certificates|crew_member_id",
-  "src/components/compliance/SmartEvidencePackGenerator.tsx|maritime_certificates|certificate_name",
-  "src/components/compliance/SmartEvidencePackGenerator.tsx|maritime_certificates|certificate_type",
-  "src/components/compliance/SmartEvidencePackGenerator.tsx|maritime_certificates|vessel_id",
-  "src/components/compliance/roadmap/CalendarIntegration.tsx|maritime_certificates|cert_name",
-  "src/components/crew/AllotmentManagementTab.tsx|crew_payroll|crew_name",
-  "src/components/crew/CrewFatiguePredictorDashboard.tsx|crew_members|boarding_date",
-  "src/components/operations/operations-dashboard.tsx|vessel_status|fuel_consumption",
-  "src/components/operations/operations-dashboard.tsx|vessel_status|updated_at",
-  "src/components/dashboard/ReliabilityMetricsPanel.tsx|maintenance_records|component",
-  "src/components/analytics/FleetBenchmarkDashboard.tsx|crew_certifications|vessel_id",
-  "src/ai/predictiveEngine.ts|incidents|module",
-  "src/ai/agents/RiskSentinelAgent.ts|maintenance_records|equipment_id",
-  "src/ai/agents/RiskSentinelAgent.ts|trust_compliance_logs|action",
-  "src/ai/agents/RiskSentinelAgent.ts|trust_compliance_logs|status",
-  "src/hooks/useAnalyticsRealData.ts|crew_health_checkins|wellness_score",
-  "src/hooks/useAnalyticsRealData.ts|maritime_certificates|vessel_id",
-  "src/hooks/usePeopleDashboardData.ts|crew_documents|expiry_date",
-  "src/services/domain/voyages-service.ts|bunker_operations|voyage_id",
-]);
+const KNOWN_UNRESOLVED = new Set<string>([]);
 
 function productionTables(): Map<string, Set<string>> {
   const src = readFileSync("src/integrations/supabase/types.ts", "utf8");

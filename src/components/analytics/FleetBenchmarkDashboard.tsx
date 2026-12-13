@@ -43,8 +43,11 @@ export function FleetBenchmarkDashboard() {
   const { data: certs = [] } = useQuery({
     queryKey: ["fleet-benchmark-certs"],
     queryFn: async () => {
-      const { data } = await supabase.from("crew_certifications").select("id, vessel_id, expiry_date, status");
-      return data || [];
+      // crew_certifications has no vessel_id: the vessel comes from the crew member
+      const { data } = await supabase
+        .from("crew_certifications")
+        .select("id, expiry_date, status, crew_members(vessel_id)");
+      return (data || []).map((c: any) => ({ ...c, vessel_id: c.crew_members?.vessel_id ?? null }));
     },
   });
 

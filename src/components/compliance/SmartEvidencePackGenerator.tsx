@@ -75,7 +75,7 @@ export function SmartEvidencePackGenerator() {
     enabled: !!selectedVessel,
     queryFn: async () => {
       const { data } = await supabase
-        .from("maritime_certificates")
+        .from("vessel_certificates")
         .select("id, certificate_name, certificate_type, status, expiry_date, updated_at")
         .eq("vessel_id", selectedVessel)
         .limit(100);
@@ -396,22 +396,26 @@ function generateCategoryDocs(
 
   const categoryMappings: Record<string, () => EvidenceDocument[]> = {
     "Certificates": () => {
-      const certDocs: EvidenceDocument[] = [
-        { id: `cert-doc`, name: "Certificate of Registry", category, source: "maritime_certificates", status: certificates.some(c => c.certificate_type === "registry") ? "ready" : "missing" },
-        { id: `cert-class`, name: "Class Certificate", category, source: "maritime_certificates", status: certificates.some(c => c.certificate_type === "class") ? "ready" : "missing" },
-        { id: `cert-safety`, name: "Safety Management Certificate (SMC)", category, source: "maritime_certificates", status: "ready" },
-        { id: `cert-issc`, name: "ISSC", category, source: "maritime_certificates", status: "ready" },
-        { id: `cert-loadline`, name: "International Load Line Certificate", category, source: "maritime_certificates", status: "ready" },
-        { id: `cert-tonnage`, name: "International Tonnage Certificate", category, source: "maritime_certificates", status: "ready" },
+      // Status comes only from the vessel's certificates in vessel_certificates:
+      // ready when a matching certificate exists and is not expired, expired when every
+      // match is past its expiry date, missing when there is none.
+      const required: Array<{ id: string; name: string; keywords: string[] }> = [
+        { id: "cert-doc", name: "Certificate of Registry", keywords: ["registry", "registro"] },
+        { id: "cert-class", name: "Class Certificate", keywords: ["class", "classe"] },
+        { id: "cert-safety", name: "Safety Management Certificate (SMC)", keywords: ["smc", "safety management"] },
+        { id: "cert-issc", name: "ISSC", keywords: ["issc", "ship security"] },
+        { id: "cert-loadline", name: "International Load Line Certificate", keywords: ["load line", "loadline", "borda livre"] },
+        { id: "cert-tonnage", name: "International Tonnage Certificate", keywords: ["tonnage", "arqueação"] },
       ];
-      // Check real cert expiry dates
-      certificates.forEach(c => {
-        if (c.expiry_date && new Date(c.expiry_date) < now) {
-          const existing = certDocs.find(d => d.name.toLowerCase().includes(c.certificate_type?.toLowerCase() || ""));
-          if (existing) existing.status = "expired";
-        }
+      return required.map(({ id, name, keywords }) => {
+        const matches = certificates.filter(c => {
+          const text = `${c.certificate_type ?? ""} ${c.certificate_name ?? ""}`.toLowerCase();
+          return keywords.some(k => text.includes(k));
+        });
+        const valid = matches.some(c => !c.expiry_date || new Date(c.expiry_date) >= now);
+        const status: EvidenceDocument["status"] = matches.length === 0 ? "missing" : valid ? "ready" : "expired";
+        return { id, name, category, source: "vessel_certificates", status };
       });
-      return certDocs;
     },
     "Crew": () => [
       { id: `crew-list`, name: "Crew List (IMO FAL 5)", category, source: "crew_members", status: crew.length > 0 ? "ready" : "missing" },

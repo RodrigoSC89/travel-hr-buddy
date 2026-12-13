@@ -5,6 +5,38 @@ import { test, expect } from "@playwright/test";
  * Tests components across different resolutions
  */
 
+/**
+ * Regions whose content depends on the clock or on async timing, not on layout:
+ * clock times, relative times, toasts and the proactive-alerts banner (it loads after
+ * network idle and changes the page height). Masked or hidden so the comparison covers
+ * the layout itself; the pixel tolerance is unchanged.
+ */
+const VOLATILE_STYLE =
+  '[data-testid="proactive-alerts-banner"], [data-sonner-toaster] { display: none !important; }';
+const volatileMasks = (page: import("@playwright/test").Page) => [
+  page.getByText(/Atualizado:?\s*\d{1,2}:\d{2}/),
+  page.getByText(/(há|ha)\s+(cerca de |mais de |quase |menos de )?(um|uma|\d+)\s+(segundo|minuto|hora|dia|mes|mês|ano)/i),
+  page.getByText(/\d+\s*(s|min|h|d)\s+atrás/),
+];
+
+/** Waits until the document height has not changed for 1 s (at most 10 s), so a full-page
+ * capture is not taken while lazy sections are still mounting. */
+async function waitForStableLayout(page: import("@playwright/test").Page) {
+  let last = -1;
+  let stableSince = Date.now();
+  const deadline = Date.now() + 10_000;
+  while (Date.now() < deadline) {
+    const h = await page.evaluate(() => document.documentElement.scrollHeight);
+    if (h !== last) {
+      last = h;
+      stableSince = Date.now();
+    } else if (Date.now() - stableSince >= 1_000) {
+      return;
+    }
+    await page.waitForTimeout(200);
+  }
+}
+
 const viewports = [
   { name: "mobile-small", width: 320, height: 568 },
   { name: "mobile-medium", width: 375, height: 667 },
@@ -26,6 +58,7 @@ test.describe("UI Visual Validation", () => {
       test("should render homepage without layout issues", async ({ page }) => {
         await page.goto("/");
         await page.waitForLoadState("networkidle");
+        await waitForStableLayout(page);
         
         // Check for horizontal scroll (shouldn't exist)
         const hasHorizontalScroll = await page.evaluate(() => {
@@ -38,6 +71,8 @@ test.describe("UI Visual Validation", () => {
         await expect(page).toHaveScreenshot(`homepage-${viewport.name}.png`, {
           fullPage: true,
           maxDiffPixels: 100,
+          mask: volatileMasks(page),
+          style: VOLATILE_STYLE,
         });
       });
 
@@ -83,6 +118,8 @@ test.describe("UI Visual Validation", () => {
           await expect(page).toHaveScreenshot(`dashboard-${viewport.name}.png`, {
             fullPage: true,
             maxDiffPixels: 100,
+            mask: volatileMasks(page),
+            style: VOLATILE_STYLE,
           });
         }
       });
@@ -105,6 +142,8 @@ test.describe("UI Visual Validation", () => {
           
           await expect(page).toHaveScreenshot(`dp-intelligence-${viewport.name}.png`, {
             maxDiffPixels: 100,
+            mask: volatileMasks(page),
+            style: VOLATILE_STYLE,
           });
         }
       });
@@ -127,6 +166,8 @@ test.describe("UI Visual Validation", () => {
           
           await expect(page).toHaveScreenshot(`forecast-${viewport.name}.png`, {
             maxDiffPixels: 100,
+            mask: volatileMasks(page),
+            style: VOLATILE_STYLE,
           });
         }
       });
@@ -154,6 +195,8 @@ test.describe("UI Visual Validation", () => {
           
           await expect(page).toHaveScreenshot(`documents-${viewport.name}.png`, {
             maxDiffPixels: 100,
+            mask: volatileMasks(page),
+            style: VOLATILE_STYLE,
           });
         }
       });
@@ -161,6 +204,7 @@ test.describe("UI Visual Validation", () => {
       test("should render navigation menu properly", async ({ page }) => {
         await page.goto("/");
         await page.waitForLoadState("networkidle");
+        await waitForStableLayout(page);
         
         // Check navigation
         const nav = page.locator("nav").first();
@@ -179,6 +223,8 @@ test.describe("UI Visual Validation", () => {
           
           await expect(page).toHaveScreenshot(`navigation-${viewport.name}.png`, {
             maxDiffPixels: 100,
+            mask: volatileMasks(page),
+            style: VOLATILE_STYLE,
           });
         }
       });

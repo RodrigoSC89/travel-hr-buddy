@@ -18,7 +18,8 @@ interface OperationalMetrics {
   active_rotations: number;
   pending_checklists: number;
   active_alerts: number;
-  avg_fuel_efficiency: number;
+  /** null when no vessel_performance evaluation exists. */
+  avg_fuel_efficiency: number | null;
   total_voyages: number;
 }
 
@@ -30,7 +31,7 @@ export function OperationsDashboard() {
     active_rotations: 0,
     pending_checklists: 0,
     active_alerts: 0,
-    avg_fuel_efficiency: 0,
+    avg_fuel_efficiency: null,
     total_voyages: 0
   });
   const [aiSuggestions, setAiSuggestions] = useState<string[]>([]);
@@ -70,18 +71,18 @@ export function OperationsDashboard() {
         supabase.from("maintenance_alerts").select("id", { count: "exact", head: true }).eq("status", "active")
       ]);
 
-      // Get fuel efficiency from vessel_status
+      // Fuel efficiency rating from the latest fleet performance evaluations
       const fuelRes = await supabase
-        .from("vessel_status")
-        .select("fuel_consumption")
-        .order("updated_at", { ascending: false })
+        .from("vessel_performance")
+        .select("fuel_efficiency_score")
+        .not("fuel_efficiency_score", "is", null)
+        .order("evaluation_period_end", { ascending: false })
         .limit(10);
 
-      // Calculate average fuel efficiency
-      const fuelData = fuelRes.data as Array<{ fuel_consumption?: number }> | null;
-      const avgEfficiency = fuelData && fuelData.length > 0
-        ? fuelData.reduce((sum: number, f) => sum + (f.fuel_consumption || 0), 0) / fuelData.length
-        : 0;
+      const scores = (fuelRes.data ?? [])
+        .map((f) => Number(f.fuel_efficiency_score))
+        .filter((n) => Number.isFinite(n));
+      const avgEfficiency = scores.length > 0 ? scores.reduce((sum, n) => sum + n, 0) / scores.length : null;
 
       setMetrics({
         total_vessels: vesselsRes.count || 0,
@@ -199,7 +200,7 @@ export function OperationsDashboard() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">
-              {metrics.avg_fuel_efficiency.toFixed(1)}
+              {metrics.avg_fuel_efficiency !== null ? metrics.avg_fuel_efficiency.toFixed(1) : "—"}
             </div>
             <p className="text-xs text-muted-foreground">
               Average rating across fleet

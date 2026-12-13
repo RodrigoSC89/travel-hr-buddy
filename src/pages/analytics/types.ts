@@ -7,8 +7,9 @@ export interface KPIMetric {
   name: string;
   value: number;
   unit: string;
-  trend: "up" | "down" | "stable";
-  change: number;
+  /** null: no previous period stored, so no trend is shown. */
+  trend: "up" | "down" | "stable" | null;
+  change: number | null;
   category: string;
   icon?: React.ReactNode;
 }
@@ -18,7 +19,8 @@ export interface AIInsight {
   title: string;
   content: string;
   type: "prediction" | "recommendation" | "alert" | "trend";
-  confidence: number;
+  /** Only set when a model reports it; never estimated in the UI. */
+  confidence: number | null;
   priority: "high" | "medium" | "low";
   createdAt: Date;
   actionable: boolean;
@@ -30,27 +32,30 @@ export interface PredictiveInsight {
   title: string;
   description: string;
   impact: "high" | "medium" | "low";
-  confidence: number;
-  potential_savings: number;
+  /** Only set when a model reports them; null otherwise and not rendered. */
+  confidence: number | null;
+  potential_savings: number | null;
   action_required: boolean;
-  timeline: string;
+  timeline: string | null;
   actions: string[];
 }
 
+/** null: no data source for that figure; the UI shows "—". */
 export interface FleetMetrics {
-  efficiency: number;
-  fuel_consumption: number;
-  operational_cost: number;
-  revenue: number;
-  profit_margin: number;
-  vessel_utilization: number;
-  crew_efficiency: number;
-  safety_score: number;
-  environmental_score: number;
+  efficiency: number | null;
+  fuel_consumption: number | null;
+  operational_cost: number | null;
+  revenue: number | null;
+  profit_margin: number | null;
+  vessel_utilization: number | null;
+  crew_efficiency: number | null;
+  safety_score: number | null;
+  environmental_score: number | null;
 }
 
 export const CHART_COLORS = ["hsl(var(--primary))", "hsl(var(--success))", "hsl(var(--warning))", "hsl(var(--destructive))", "hsl(var(--accent))", "hsl(var(--secondary))", "hsl(var(--info))", "hsl(var(--chart-5))"];
 
+// Illustrative datasets below: every chart that renders them carries a SampleDataBadge.
 export const REVENUE_DATA = [
   { month: "Jan", receita: 45000, custos: 28000, lucro: 17000 },
   { month: "Fev", receita: 52000, custos: 30000, lucro: 22000 },
