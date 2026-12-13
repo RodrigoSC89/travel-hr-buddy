@@ -12,6 +12,28 @@ Branch `claude/dead-code-cleanup`. As três migrações abaixo foram validadas *
 
 Detalhes da migração 1: `handle_new_user_role()` insere o papel `'user'`, que não existe no enum `user_role` (os tipos gerados da produção não o listam), e não trata erro. Por isso todo cadastro posterior a 25/02/2026 deve estar falhando. É uma hipótese de alta probabilidade, ainda não verificada na produção.
 
+## Situação em 13/12/2026
+
+- **Código:** a branch foi mesclada na `main` do GitHub (PR #1709, merge `520c014`).
+- **Lovable sem sincronizar:** o repositório interno do Lovable parou no commit `7c1572e`, de 28/02/2026. Nem os commits de novembro nem o merge de 13/12 chegaram. Por isso:
+  - o site publicado continua com o código de fevereiro;
+  - publicar agora pelo Lovable republicaria esse código antigo;
+  - pedir as migrações ao agente do Lovable faria ele gravar arquivos num repositório defasado, com efeito desconhecido sobre a `main`.
+- **Banco:** o Supabase de produção é externo ao Lovable Cloud. O conector não consegue consultá-lo diretamente.
+
+### Ordem recomendada
+
+1. **Reconectar o GitHub no editor do Lovable.** No projeto, abra a integração do GitHub. Confira:
+   - se o repositório conectado é este;
+   - se o app do Lovable no GitHub ainda tem acesso a ele.
+
+   Reconecte, se for o caso, e aguarde o último commit da `main` aparecer no histórico do projeto.
+2. **Migrações 1 e 3:** podem ser aplicadas a qualquer momento, porque não dependem do código.
+3. **Publicar** o código novo. Ele funciona com o bucket público ou privado.
+4. **Migração 2:** só depois da publicação. Se for aplicada antes, as fotos PEOTRAM deixam de abrir no código antigo.
+
+Alternativa sem depender do Lovable para o SQL: colar cada arquivo no SQL Editor do Supabase da produção, na mesma ordem. Nesse caminho não há gravação de arquivo no repositório.
+
 ## Como aplicar (exige sua aprovação)
 
 1. **Antes:** confirme no painel do Lovable Cloud que existe um backup recente do banco.
