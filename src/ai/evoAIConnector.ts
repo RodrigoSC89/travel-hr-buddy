@@ -493,7 +493,7 @@ class EvoAIConnector {
       const { data: deltasData } = await supabase
         .from("training_deltas")
         .select("*")
-        .order("generated_at", { ascending: false })
+        .order("created_at", { ascending: false })
         .limit(1)
         .single();
 

@@ -18,7 +18,7 @@ const PortPerformanceAnalytics: React.FC = () => {
       const { data, error } = await supabase
         .from('port_calls')
         .select('id, port_name, ata, atd, status, purpose, vessel_id, eta')
-        .order('arrival_date', { ascending: false })
+        .order('ata', { ascending: false })
         .limit(50);
       if (error) throw error;
       return data || [];

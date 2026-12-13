@@ -73,7 +73,7 @@ const PSCReadinessPage = () => {
   const handleScan = async () => {
     setScanning(true);
     try {
-      const { error } = await supabase.from("psc_inspections").select("id, status").limit(5);
+      const { error } = await supabase.from("psc_inspections").select("id").limit(5);
       if (error) throw error;
     } catch {
       // Continue with offline data

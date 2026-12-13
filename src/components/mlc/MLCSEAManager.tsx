@@ -81,7 +81,7 @@ export function MLCSEAManager() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crew_members")
-        .select("id, first_name, last_name, rank, nationality, status, contract_start, contract_end")
+        .select("id, full_name, rank, nationality, status, contract_start, contract_end")
         .not("contract_start", "is", null)
         .order("contract_end", { ascending: true });
       if (error) throw error;
@@ -98,7 +98,7 @@ export function MLCSEAManager() {
       const status = getContractStatus(endDate);
       return {
         id: crew.id,
-        seafarerName: `${crew.first_name} ${crew.last_name}`,
+        seafarerName: crew.full_name || "—",
         rank: crew.rank || "Marinheiro",
         nationality: crew.nationality || "BR",
         seaBook: `${(crew.nationality || "BR").substring(0,2).toUpperCase()}-${crew.id.substring(0,6)}`,

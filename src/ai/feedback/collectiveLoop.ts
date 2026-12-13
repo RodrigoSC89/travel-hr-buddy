@@ -205,10 +205,10 @@ class CollectiveLoopEngine {
       let query = supabase
         .from("feedback_events")
         .select("*")
-        .gte("timestamp", cutoffDate.toISOString());
+        .gte("created_at", cutoffDate.toISOString());
 
       if (moduleName) {
-        query = query.eq("source_module", moduleName);
+        query = query.eq("module_name", moduleName);
       }
 
       const { data, error } = await query;
@@ -296,10 +296,10 @@ class CollectiveLoopEngine {
       let query = supabase
         .from("feedback_events")
         .select("*")
-        .order("timestamp", { ascending: false });
+        .order("created_at", { ascending: false });
 
       if (filters?.moduleName) {
-        query = query.eq("source_module", filters.moduleName);
+        query = query.eq("module_name", filters.moduleName);
       }
       if (filters?.feedbackType) {
         query = query.eq("feedback_type", filters.feedbackType);
@@ -604,7 +604,7 @@ class CollectiveLoopEngine {
     return {
       id: String(row.id),
       feedbackType: String(row.feedback_type) as FeedbackType,
-      sourceModule: String(row.source_module),
+      sourceModule: String(row.module_name),
       feedbackCategory: String(row.feedback_category) as FeedbackCategory,
       rating: row.rating ? Number(row.rating) : undefined,
       content: row.content ? String(row.content) : undefined,
@@ -614,7 +614,7 @@ class CollectiveLoopEngine {
       processed: Boolean(row.processed),
       learningApplied: Boolean(row.learning_applied),
       learningResults: (row.learning_results as Record<string, unknown>) || undefined,
-      timestamp: new Date(String(row.timestamp))
+      timestamp: new Date(String(row.created_at))
     };
   }
 }

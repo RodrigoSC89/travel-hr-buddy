@@ -201,7 +201,7 @@ export class NautilusAPI {
       const { data, error } = await supabase
         .from("crew_members")
         .select("*")
-        .order("name", { ascending: true });
+        .order("full_name", { ascending: true });
 
       if (error) throw error;
 

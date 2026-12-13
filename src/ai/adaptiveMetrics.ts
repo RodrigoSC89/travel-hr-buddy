@@ -430,7 +430,7 @@ class AdaptiveMetricsEngine {
       const { data, error } = await supabase
         .from("parameter_adjustments")
         .select("*")
-        .order("adjusted_at", { ascending: false })
+        .order("created_at", { ascending: false })
         .limit(limit);
 
       if (error) throw error;

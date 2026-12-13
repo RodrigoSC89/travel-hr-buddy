@@ -62,7 +62,7 @@ export function MLCMedicalCareTracker() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crew_members")
-        .select("id, first_name, last_name, rank")
+        .select("id, full_name, rank")
         .or("rank.ilike.%medic%,rank.ilike.%nurse%,rank.ilike.%doctor%,rank.ilike.%enfermeiro%");
       if (error) throw error;
       return data || [];

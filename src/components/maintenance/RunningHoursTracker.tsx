@@ -57,7 +57,7 @@ export function RunningHoursTracker() {
         .from('iot_sensors')
         .select('*, vessels:vessel_id(name)')
         .eq('sensor_type', 'running_hours')
-        .order('sensor_name');
+        .order('sensor_id');
 
       return (data || []).map((sensor: Record<string, unknown>) => {
         const currentHours = (sensor.current_value as number) || 0;
@@ -70,7 +70,7 @@ export function RunningHoursTracker() {
 
         return {
           id: sensor.id as string,
-          equipment_name: sensor.sensor_name as string,
+          equipment_name: sensor.sensor_id as string,
           equipment_type: (sensor.unit as string) || 'Motor',
           current_hours: currentHours,
           last_service_hours: lastServiceHours,

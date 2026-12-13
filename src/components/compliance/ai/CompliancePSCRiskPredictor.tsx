@@ -82,7 +82,7 @@ export function CompliancePSCRiskPredictor({
     queryKey: ["psc-predictor-vessels"],
     queryFn: async () => {
       const { data } = await supabase.from("vessels")
-        .select("id, name, vessel_type, flag_state, imo_number, status, built_year")
+        .select("id, name, vessel_type, flag_state, imo_number, status")
         .limit(20);
       return data || [];
     },

@@ -53,7 +53,7 @@ export const ESGAnalyticsBenchmark: React.FC = () => {
     queryFn: async () => {
       const [emissionsRes, complianceRes, wellbeingRes, insightsRes] = await Promise.all([
         supabase.from("emissions_records").select("*").order("created_at", { ascending: false }).limit(100),
-        supabase.from("compliance_items").select("id, status, category").limit(200),
+        supabase.from("compliance_items").select("id, status").limit(200),
         supabase.from("crew_wellbeing_scores").select("overall_score, created_at").order("created_at", { ascending: false }).limit(50),
         supabase.from("ai_insights").select("*").eq("category", "esg").order("created_at", { ascending: false }).limit(10),
       ]);
@@ -64,7 +64,7 @@ export const ESGAnalyticsBenchmark: React.FC = () => {
       const insights = insightsRes.data || [];
 
       // Calculate scores
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- compliance_items dynamic select with category column
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any -- compliance_items dynamic select
       const compliantCount = compliance.filter((c: any) => c.status === "compliant" || c.status === "active").length;
       const governanceScore = compliance.length > 0 ? Math.round((compliantCount / compliance.length) * 100) : 0;
       const socialScore = wellbeing.length > 0 ? Math.round(wellbeing.reduce((s, w) => s + (w.overall_score || 0), 0) / wellbeing.length) : 0;

@@ -68,7 +68,7 @@ export function GeofencingTab() {
   const { data: vessels = [] } = useQuery({
     queryKey: ["vessels-geofence"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("vessels").select("id, name, current_position, status").limit(50);
+      const { data, error } = await supabase.from("vessels").select("id, name, current_location, status").limit(50);
       if (error) throw error;
       return data || [];
     },

@@ -20,7 +20,7 @@ export default function VesselETAPredictor() {
         .from('voyage_plans')
         .select('id, voyage_number, origin_port, destination_port, arrival_date, departure_date, status, vessel_id, distance_nm')
         .in('status', ['in_progress', 'planned', 'departed'])
-        .order('eta', { ascending: true })
+        .order('arrival_date', { ascending: true })
         .limit(20);
       if (error) throw error;
       return data || [];

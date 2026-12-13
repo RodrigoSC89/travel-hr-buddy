@@ -52,7 +52,7 @@ const FleetAnalytics: React.FC = () => {
   const { data: complianceItems = [] } = useQuery({
     queryKey: ['fleet-analytics-compliance'],
     queryFn: async () => {
-      const { data, error } = await supabase.from('compliance_items').select('id, status, severity, vessel_id');
+      const { data, error } = await supabase.from('compliance_items').select('id, status, priority, vessel_id');
       if (error) throw error;
       return data || [];
     },

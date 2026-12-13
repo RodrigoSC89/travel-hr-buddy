@@ -124,7 +124,7 @@ export class RiskSentinelAgent extends BaseAgent {
       // 4. Check crew status
       const { data: crew } = await supabase
         .from("crew_members")
-        .select("id, first_name, last_name, status")
+        .select("id, full_name, status")
         .in("status", ["inactive", "medical_leave"])
         .limit(20);
 

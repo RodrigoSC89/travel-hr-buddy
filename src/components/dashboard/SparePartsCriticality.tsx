@@ -18,7 +18,7 @@ export function SparePartsCriticality() {
     queryFn: async () => {
       const { data } = await supabase
         .from("inventory_items")
-        .select("id, item_name, quantity, minimum_stock, category, unit_cost, criticality")
+        .select("id, name, quantity, min_quantity, category, unit_cost, criticality")
         .order("quantity", { ascending: true })
         .limit(100);
       return data || [];
@@ -28,10 +28,10 @@ export function SparePartsCriticality() {
 
   const metrics = useMemo(() => {
     const total = parts.length;
-    const belowMin = parts.filter((p: any) => p.quantity <= (p.minimum_stock || 0)).length;
+    const belowMin = parts.filter((p: any) => p.quantity <= (p.min_quantity || 0)).length;
     const outOfStock = parts.filter((p: any) => p.quantity === 0).length;
     const criticalLow = parts.filter((p: any) => 
-      (p.criticality === "critical" || p.criticality === "high") && p.quantity <= (p.minimum_stock || 0)
+      (p.criticality === "critical" || p.criticality === "high") && p.quantity <= (p.min_quantity || 0)
     ).length;
     const totalValue = parts.reduce((a: number, p: any) => a + (p.quantity || 0) * (p.unit_cost || 0), 0);
 
@@ -41,7 +41,7 @@ export function SparePartsCriticality() {
   // Top items needing reorder
   const reorderItems = useMemo(() => {
     return parts
-      .filter((p: any) => p.quantity <= (p.minimum_stock || 0))
+      .filter((p: any) => p.quantity <= (p.min_quantity || 0))
       .sort((a: any, b: any) => {
         const critOrder: Record<string, number> = { critical: 0, high: 1, medium: 2, low: 3 };
         return (critOrder[a.criticality] || 3) - (critOrder[b.criticality] || 3);
@@ -102,8 +102,8 @@ export function SparePartsCriticality() {
             {reorderItems.map((item: any, i: number) => {
               const crit = item.criticality || "low";
               const colors = critColorMap[crit] || critColorMap.low;
-              const stockPct = item.minimum_stock > 0 
-                ? Math.round((item.quantity / item.minimum_stock) * 100) 
+              const stockPct = item.min_quantity > 0 
+                ? Math.round((item.quantity / item.min_quantity) * 100) 
                 : 0;
 
               return (
@@ -122,10 +122,10 @@ export function SparePartsCriticality() {
                     </TooltipTrigger>
                     <TooltipContent>Criticidade: {crit}</TooltipContent>
                   </Tooltip>
-                  <span className="flex-1 truncate font-medium">{item.item_name}</span>
+                  <span className="flex-1 truncate font-medium">{item.name}</span>
                   <div className="flex items-center gap-2 text-xs">
                     <span className={item.quantity === 0 ? "text-destructive font-bold" : "text-warning"}>
-                      {item.quantity}/{item.minimum_stock || "—"}
+                      {item.quantity}/{item.min_quantity || "—"}
                     </span>
                     <div className="w-12 h-1.5 bg-muted rounded-full overflow-hidden">
                       <div 

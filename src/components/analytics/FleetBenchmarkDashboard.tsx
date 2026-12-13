@@ -35,7 +35,7 @@ export function FleetBenchmarkDashboard() {
   const { data: maintenance = [] } = useQuery({
     queryKey: ["fleet-benchmark-maint"],
     queryFn: async () => {
-      const { data } = await supabase.from("maintenance_tasks").select("id, status, priority, vessel_id, created_at, completed_at");
+      const { data } = await supabase.from("maintenance_tasks").select("id, status, priority, vessel_id, created_at, completed_date");
       return data || [];
     },
   });

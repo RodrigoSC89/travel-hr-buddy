@@ -102,7 +102,7 @@ export function MLCInspectionOverview({
       const { data } = await supabase
         .from("crew_wellbeing_scores")
         .select("overall_score")
-        .order("assessment_date", { ascending: false })
+        .order("calculated_at", { ascending: false })
         .limit(50);
       if (!data?.length) return { crewSatisfaction: 85, workingHoursCompliance: 75 };
       const avg = Math.round(data.reduce((a: number, d: { overall_score: number | null }) => a + (d.overall_score || 0), 0) / data.length);

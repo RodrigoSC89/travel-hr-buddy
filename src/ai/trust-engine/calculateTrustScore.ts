@@ -47,8 +47,8 @@ export async function calculateTrustScore(input: TrustInput): Promise<TrustScore
     const { data: historicalEvents, error: historyError } = await supabase
       .from("trust_events")
       .select("*")
-      .eq("source_system", entityId)
-      .order("timestamp", { ascending: false })
+      .eq("entity_id", entityId)
+      .order("created_at", { ascending: false })
       .limit(50);
 
     if (historyError && historyError.code !== "PGRST116") {

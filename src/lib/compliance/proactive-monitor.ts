@@ -100,7 +100,7 @@ async function checkSTCWCompliance(): Promise<ComplianceModuleStatus> {
     // Fetch crew members with certificates
     const { data: crewMembers } = await supabase
       .from('crew_members')
-      .select('id, name, position, created_at');
+      .select('id, full_name, position, created_at');
 
     // Simulate certificate checking (would come from crew_certificates table)
     const simulatedCertificates = [

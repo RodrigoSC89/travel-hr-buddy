@@ -65,7 +65,7 @@ export function OperationsDashboard() {
       ] = await Promise.all([
         supabase.from("vessels").select("id", { count: "exact", head: true }),
         supabase.from("vessel_status").select("id", { count: "exact", head: true }).in("status", ["underway", "at_anchor"]),
-        supabase.from("crew_assignments").select("id", { count: "exact", head: true }).eq("assignment_status", "active"),
+        supabase.from("crew_assignments").select("id", { count: "exact", head: true }).eq("status", "active"),
         supabase.from("crew_embarkations").select("id", { count: "exact", head: true }),
         supabase.from("maintenance_alerts").select("id", { count: "exact", head: true }).eq("status", "active")
       ]);

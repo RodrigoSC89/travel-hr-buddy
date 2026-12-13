@@ -65,7 +65,7 @@ export function CrewVisaTracker() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crew_certifications")
-        .select("id, crew_member_id, certification_name, certification_type, certification_number, issuing_authority, issue_date, expiry_date, status")
+        .select("id, crew_member_id, certification_name, certification_type, certificate_number, issuing_authority, issue_date, expiry_date, status")
         .order("expiry_date", { ascending: true })
         .limit(200);
       if (error) throw error;
@@ -80,7 +80,7 @@ export function CrewVisaTracker() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crew_members")
-        .select("id, full_name, rank, nationality, passport_number, passport_expiry")
+        .select("id, full_name, rank, nationality, passport_number")
         .limit(200);
       if (error) return [];
       return data || [];
@@ -109,7 +109,7 @@ export function CrewVisaTracker() {
         rank: crew?.rank || "N/A",
         nationality: crew?.nationality || "N/A",
         documentType: cert.certification_type || cert.certification_name || "certificate",
-        documentNumber: cert.certification_number || "N/A",
+        documentNumber: cert.certificate_number || "N/A",
         issuingCountry: cert.issuing_authority || "N/A",
         issueDate: cert.issue_date || "",
         expiryDate: cert.expiry_date || "",
@@ -118,7 +118,8 @@ export function CrewVisaTracker() {
       });
     });
 
-    // Add passport data from crew_members (if they have passport info)
+    // Passports are listed only with a known expiry date. crew_members has no
+    // passport expiry column, so no passport row is shown rather than an invented date.
     crewMembers.forEach((crew: any) => {
       if (crew.passport_number && crew.passport_expiry) {
         const { status, daysRemaining } = computeDocStatus(crew.passport_expiry);
