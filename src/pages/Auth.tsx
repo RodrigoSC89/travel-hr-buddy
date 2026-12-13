@@ -1067,25 +1067,7 @@ const Auth: React.FC = () => {
               Conheça o Sistema Nauti One
             </Button>
 
-            {/* Live System Stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.6 }}
-              className="flex items-center justify-center gap-4 text-[10px]"
-              style={{ color: 'hsla(210,30%,50%,0.5)' }}
-            >
-              <span className="flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Sistema Online
-              </span>
-              <span>•</span>
-              <span>720+ tabelas</span>
-              <span>•</span>
-              <span>100% RLS</span>
-              <span>•</span>
-              <span>Enterprise Grade</span>
-            </motion.div>
+            {/* Static status claims ("Sistema Online", "100% RLS") were not backed by any check: removed. */}
           </motion.div>
 
           {/* Footer */}
