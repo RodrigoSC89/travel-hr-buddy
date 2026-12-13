@@ -311,7 +311,7 @@ test.describe('🌐 Network Efficiency', () => {
   });
 
   test('should use HTTP/2', async ({ page }) => {
-    let http2Responses = 0;
+    const http2Responses = 0;
     let totalResponses = 0;
     
     page.on('response', async (response) => {

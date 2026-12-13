@@ -20,7 +20,7 @@ import {
   Search, TrendingUp, Clock, Shield, Globe, Waves, Loader2, Save, TestTube
 } from "lucide-react";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
+import { supabase, SUPABASE_PROJECT_URL } from "@/integrations/supabase/client";
 
 interface APIIntegration {
   id: string;
@@ -40,7 +40,7 @@ interface APIIntegration {
 
 // Real integration configuration state (not mock data)
 const CONFIGURED_INTEGRATIONS: APIIntegration[] = [
-  { id: "supabase", name: "supabase", displayName: "Supabase (Database)", category: "ai", status: "active", isEnabled: true, latency: 50, quota: { used: 0, limit: 0 }, lastSync: new Date().toISOString(), endpoint: "https://vnbptmixvwropvanyhdb.supabase.co" },
+  { id: "supabase", name: "supabase", displayName: "Supabase (Database)", category: "ai", status: "active", isEnabled: true, latency: 50, quota: { used: 0, limit: 0 }, lastSync: new Date().toISOString(), endpoint: SUPABASE_PROJECT_URL },
   { id: "openmeteo", name: "openmeteo", displayName: "Open-Meteo Weather", category: "weather", status: "active", isEnabled: true, latency: 200, quota: { used: 0, limit: 0 }, lastSync: new Date().toISOString(), endpoint: "https://api.open-meteo.com" },
   { id: "marinetraffic", name: "marinetraffic", displayName: "MarineTraffic AIS", category: "maritime", status: "not_configured", isEnabled: false, latency: 0, quota: { used: 0, limit: 2000 }, lastSync: "" },
   { id: "openai", name: "openai", displayName: "OpenAI GPT-4", category: "ai", status: "not_configured", isEnabled: false, latency: 0, quota: { used: 0, limit: 100000 }, lastSync: "" },

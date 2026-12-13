@@ -29,6 +29,7 @@ import {
   FileText, Clock, Users, Sparkles, Copy, Download, Zap,
   ArrowRight, Shield, Search, GitBranch, Wrench
 } from "lucide-react";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 export interface ComplianceAutoNCResolverProps {
   moduleId: string;
@@ -179,7 +180,7 @@ Gere a resolução completa com análise de causa raiz, ações corretivas com p
 
       setProgress(80);
 
-      const text = data?.choices?.[0]?.message?.content || "";
+      const text = aiChatText(data) || "";
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);

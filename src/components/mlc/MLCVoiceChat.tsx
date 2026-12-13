@@ -245,7 +245,7 @@ export function MLCVoiceChat({ onQuestionAsked }: MLCVoiceChatProps) {
       const reader = response.body?.getReader();
       const decoder = new TextDecoder();
       let assistantContent = '';
-      let assistantId = `assistant_${Date.now()}`;
+      const assistantId = `assistant_${Date.now()}`;
 
       if (reader) {
         while (true) {

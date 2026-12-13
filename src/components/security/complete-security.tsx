@@ -202,7 +202,7 @@ export const CompleteSecurity: React.FC = () => {
       </Card>
 
       <Tabs defaultValue="threats" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-5">
           <TabsTrigger value="threats">Ameaças</TabsTrigger>
           <TabsTrigger value="vulnerabilities">Vulnerabilidades</TabsTrigger>
           <TabsTrigger value="access">Controle de Acesso</TabsTrigger>

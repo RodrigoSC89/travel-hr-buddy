@@ -177,7 +177,7 @@ export const SafetyDashboardComplete: React.FC = () => {
       <AIAlertsPanel alerts={alerts} onMarkAsRead={markAlertAsRead} onMarkAllAsRead={markAllAlertsAsRead} unreadCount={unreadAlertsCount} />
 
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
-        <TabsList className="grid grid-cols-5 w-full max-w-2xl">
+        <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-5 w-full max-w-2xl">
           <TabsTrigger value="incidents" className="gap-2"><AlertTriangle className="h-4 w-4" /><span className="hidden sm:inline">Ocorrências</span></TabsTrigger>
           <TabsTrigger value="dds" className="gap-2"><FileText className="h-4 w-4" /><span className="hidden sm:inline">DDS</span></TabsTrigger>
           <TabsTrigger value="training" className="gap-2"><GraduationCap className="h-4 w-4" /><span className="hidden sm:inline">Treinamentos</span></TabsTrigger>

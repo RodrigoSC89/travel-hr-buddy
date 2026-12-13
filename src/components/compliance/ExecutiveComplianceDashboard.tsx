@@ -27,6 +27,7 @@ import {
 } from 'recharts';
 import { getJsPDF } from '@/lib/pdf/lazy-pdf';
 import { toast } from 'sonner';
+import { SampleDataBadge } from '@/components/ui/sample-data-badge';
 
 // Types
 interface ModuleKPI {
@@ -94,7 +95,7 @@ const useOAuthStatus = (): OAuthStatus => {
 const useExecutiveKPIs = () => {
   return useQuery({
     queryKey: ['executive-compliance-kpis'],
-    queryFn: async (): Promise<{ modules: ModuleKPI[], metrics: ExecutiveMetrics, trends: TrendDataPoint[] }> => {
+    queryFn: async (): Promise<{ modules: ModuleKPI[], metrics: ExecutiveMetrics | null, trends: TrendDataPoint[], hasData: boolean }> => {
       // Parallel fetch from compliance tables
       const [
         { data: complianceItems },
@@ -111,21 +112,8 @@ const useExecutiveKPIs = () => {
         ) || [];
         
         if (items.length === 0) {
-          // Fallback to simulated data if no real data
-          const baseScores: Record<string, number> = {
-            'peotram': 78,
-            'peo-dp': 82,
-            'mlc': 85,
-            'sgso': 88
-          };
-          const baseScore = baseScores[moduleId] || 75;
-          const variance = [-3, 2, -1, 4][Object.keys(baseScores).indexOf(moduleId)] || 0;
-          return {
-            score: Math.max(40, Math.min(100, baseScore + variance)),
-            ncs: [5, 3, 7, 4][Object.keys(baseScores).indexOf(moduleId)] || 4,
-            critical: [1, 0, 2, 1][Object.keys(baseScores).indexOf(moduleId)] || 1,
-            total: [32, 28, 45, 38][Object.keys(baseScores).indexOf(moduleId)] || 30
-          };
+          // Sem dados reais para este módulo: não inventar números (módulo é omitido)
+          return { score: 0, ncs: 0, critical: 0, total: 0 };
         }
         
         const conformeItems = items.filter(i => i.status === 'resolved');
@@ -210,7 +198,12 @@ const useExecutiveKPIs = () => {
         generateModuleKPI('peo-dp', 'PEO-DP 2026', 'PEO-DP', Ship, 'hsl(var(--accent))'),
         generateModuleKPI('mlc', 'MLC 2006', 'MLC', Shield, 'hsl(var(--success))'),
         generateModuleKPI('sgso', 'SGSO ANP 46/2016', 'SGSO', FileCheck, 'hsl(var(--warning))'),
-      ];
+      ].filter(m => m.totalItems > 0);
+
+      // Sem nenhum dado real de auditoria: estado vazio honesto (sem scores inventados)
+      if (modules.length === 0) {
+        return { modules: [], metrics: null, trends: [], hasData: false };
+      }
       
       const overallScore = Math.round(modules.reduce((sum, m) => sum + m.score, 0) / modules.length);
       const previousOverall = Math.round(modules.reduce((sum, m) => sum + m.previousScore, 0) / modules.length);
@@ -254,7 +247,7 @@ const useExecutiveKPIs = () => {
         );
       }
       
-      return { modules, metrics, trends };
+      return { modules, metrics, trends, hasData: true };
     },
     refetchInterval: 60000,
   });
@@ -386,6 +379,24 @@ export function ExecutiveComplianceDashboard() {
     );
   }
   
+  if (data && !data.hasData) {
+    return (
+      <Card>
+        <CardContent className="flex flex-col items-center justify-center py-12 text-center gap-3">
+          <FileCheck className="h-10 w-10 text-muted-foreground" />
+          <h3 className="text-lg font-semibold">Sem dados de auditoria ainda</h3>
+          <p className="text-sm text-muted-foreground max-w-md">
+            Registre itens de compliance ou realize uma auditoria (PEOTRAM, PEO-DP, MLC ou SGSO) para ver os KPIs consolidados aqui.
+          </p>
+          <Button onClick={() => refetch()} variant="outline" size="sm">
+            <RefreshCw className="h-4 w-4 mr-2" />
+            Atualizar
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (!metrics) return null;
 
   return (
@@ -510,7 +521,10 @@ export function ExecutiveComplianceDashboard() {
         {/* ROI */}
         <Card className="bg-gradient-to-br from-success/5 to-transparent">
           <CardContent className="pt-6">
-            <p className="text-sm font-medium text-muted-foreground mb-2">ROI Compliance</p>
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <p className="text-sm font-medium text-muted-foreground">ROI Compliance</p>
+              <SampleDataBadge />
+            </div>
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold text-success">{metrics.complianceROI}%</span>
               <TrendingUp className="h-5 w-5 text-success" />
@@ -683,6 +697,7 @@ export function ExecutiveComplianceDashboard() {
               <CardTitle className="flex items-center gap-2">
                 <TrendingUp className="h-5 w-5" />
                 Evolução de Compliance (12 Meses)
+                <SampleDataBadge />
               </CardTitle>
               <CardDescription>Tendência histórica de todos os módulos</CardDescription>
             </CardHeader>

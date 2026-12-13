@@ -387,7 +387,7 @@ export const IncidentReporting: React.FC = () => {
         <CardContent>
           <Tabs defaultValue="all" className="space-y-4">
             <div className="flex items-center justify-between">
-              <TabsList className="grid grid-cols-5 w-auto">
+              <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-5 w-auto">
                 <TabsTrigger value="all">Todos ({filteredIncidents.length})</TabsTrigger>
                 <TabsTrigger value="open">Abertos ({openCount})</TabsTrigger>
                 <TabsTrigger value="critical">Críticos ({criticalCount})</TabsTrigger>

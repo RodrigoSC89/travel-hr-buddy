@@ -165,7 +165,7 @@ export function FleetCommandDashboard() {
       const { data: alertsData, error: alertsError } = await supabase
         .from("soc_alerts")
         .select("*")
-        .eq("status", "open")
+        .is("resolved_at", null)
         .order("created_at", { ascending: false })
         .limit(20);
 

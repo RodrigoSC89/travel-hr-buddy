@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { logger } from '@/lib/logger';
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface VesselInspection {
   id: string;
@@ -600,6 +601,8 @@ export function ComplianceMapWithGeofencing({
                 Tempo Real
               </Badge>
             )}
+            {/* Datas de vencimento (e posições sem coordenadas) são geradas por hash do navio */}
+            {vessels.length > 0 && <SampleDataBadge />}
           </CardTitle>
           {showControls && (
             <div className="flex items-center gap-3">

@@ -30,6 +30,7 @@ import {
 } from '@/hooks/useHRAdmissions';
 import { HRAdmissionModal } from './HRAdmissionModal';
 import { toast } from 'sonner';
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 const PIPELINE_STAGES = [
   { id: 'pending', label: 'Pendente', color: 'bg-muted-foreground' },
@@ -42,6 +43,7 @@ const PIPELINE_STAGES = [
 ];
 
 export function HRAdmissionPipeline() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [isModalOpen, setIsModalOpen] = useState(false);
   
   // Real data from Supabase
@@ -62,7 +64,12 @@ export function HRAdmissionPipeline() {
   };
 
   const handleCancel = async (id: string) => {
-    if (confirm('Tem certeza que deseja cancelar esta admissão?')) {
+    if (await confirm({
+      title: 'Cancelar esta admissão?',
+      description: 'O processo de admissão será cancelado.',
+      confirmLabel: 'Cancelar admissão',
+      cancelLabel: 'Voltar',
+    })) {
       await cancelAdmission.mutateAsync(id);
     }
   };
@@ -283,6 +290,7 @@ export function HRAdmissionPipeline() {
         open={isModalOpen}
         onClose={() => setIsModalOpen(false)}
       />
+      {ConfirmDialogElement}
     </div>
   );
 }

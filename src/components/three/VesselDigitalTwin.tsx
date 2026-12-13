@@ -4,7 +4,8 @@
  */
 import React, { Suspense, useRef, useState, useMemo, useCallback } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, Environment, Float } from "@react-three/drei";
+import { OrbitControls, Float } from "@react-three/drei";
+import { SafeEnvironment } from "@/components/3d/SafeEnvironment";
 import { MathUtils, type Group as ThreeGroup, type Mesh as ThreeMesh, type MeshStandardMaterial } from "three";
 import { motion, AnimatePresence } from "framer-motion";
 import { Badge } from "@/components/ui/badge";
@@ -243,7 +244,7 @@ export const VesselDigitalTwin: React.FC<VesselTwinProps> = ({
               autoRotate 
               autoRotateSpeed={0.5}
             />
-            <Environment preset="night" />
+            <SafeEnvironment />
           </Canvas>
 
           {/* Speed overlay */}

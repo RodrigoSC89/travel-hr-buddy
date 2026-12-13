@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 import {
   ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip,
   RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar,
@@ -93,6 +94,8 @@ const useVesselKPIs = () => {
           completedVoyages,
           ciiValue: Math.round(ciiValue * 10) / 10,
           ciiRating,
+          /** true quando o CII é estimado a partir do GT (sem eexi_attained real) */
+          ciiEstimated: !v.eexi_attained,
           complianceScore: Math.max(0, 100 - (overdueMaint * 5) - (openDefects * 3)),
           trend: overdueMaint === 0 && openDefects <= 2 ? "improving" as const :
             overdueMaint > 3 ? "declining" as const : "stable" as const,
@@ -203,6 +206,7 @@ export function VesselKPIDashboard() {
                     <Badge variant="outline" className="text-[10px]">{v.flag}</Badge>
                     {v.trend === "improving" && <TrendingUp className="h-4 w-4 text-success" />}
                     {v.trend === "declining" && <TrendingDown className="h-4 w-4 text-destructive" />}
+                    {v.ciiEstimated && <SampleDataBadge label="CII estimado" />}
                   </CardTitle>
                   <div className={`w-8 h-8 rounded-full ${getCIIColor(v.ciiRating)} text-white flex items-center justify-center font-bold text-sm`}>
                     {v.ciiRating}
@@ -357,7 +361,10 @@ export function VesselKPIDashboard() {
                 {displayVessels.map(v => (
                   <div key={v.id} className="p-3 rounded-lg bg-muted/50 border">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="font-medium text-sm">{v.vessel}</span>
+                      <span className="font-medium text-sm flex items-center gap-2">
+                        {v.vessel}
+                        {v.ciiEstimated && <SampleDataBadge label="CII estimado" />}
+                      </span>
                       <div className={`px-3 py-1 rounded-full text-white text-xs font-bold ${getCIIColor(v.ciiRating)}`}>
                         CII: {v.ciiRating} ({v.ciiValue})
                       </div>

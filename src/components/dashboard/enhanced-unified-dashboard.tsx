@@ -1,4 +1,5 @@
 import React, { useState, useMemo, memo, useCallback, Suspense } from "react";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 import { useTranslation } from "react-i18next";
 import { useOptimizedPolling } from "@/hooks/use-optimized-polling";
 import { useQuery } from "@tanstack/react-query";
@@ -177,13 +178,13 @@ const EnhancedUnifiedDashboard = () => {
     },
     operationalMetrics: {
       vesselUtilization: realStats?.vessel_utilization ?? 0,
-      safetyScore: realStats?.safety_score ?? 100,
-      complianceRate: realStats?.compliance_score ?? 100,
+      safetyScore: realStats?.safety_score ?? null,
+      complianceRate: realStats?.compliance_score ?? null,
     },
     alerts: realStats?.alerts ?? [],
     recentActivities: realStats?.activities ?? [],
     systemHealth: {
-      uptime: 99.9,
+      uptime: null as number | null, // no uptime source: not shown as a number
       activeUsers: tenantUsage?.active_users || 0,
     },
     moduleStats: {
@@ -213,19 +214,28 @@ const EnhancedUnifiedDashboard = () => {
     { name: "Analytics", value: 17, color: "hsl(0, 72%, 51%)", growth: 22.1 },
   ], []);
 
-  const operationalData = useMemo(() => [
-    { metric: t('ui.vesselUtilization'), value: dashboardData.operationalMetrics.vesselUtilization || 87.3, target: 90, status: "warning" as const },
-    { metric: t('ui.fuelEfficiency'), value: 92.1, target: 88, status: "success" as const },
-    { metric: t('ui.safetyScore'), value: dashboardData.operationalMetrics.safetyScore, target: 95, status: "success" as const },
-    { metric: t('ui.complianceRate'), value: dashboardData.operationalMetrics.complianceRate, target: 98, status: "success" as const },
-  ], [t, dashboardData.operationalMetrics]);
+  // Values come from get_dashboard_stats only; a metric without data shows "—" and no
+  // status, and status is computed against the target instead of being fixed to success.
+  const operationalData = useMemo(() => {
+    const row = (metric: string, value: number | null | undefined, target: number) => {
+      const v = value ?? null;
+      const status = v === null ? ("unknown" as const) : v >= target ? ("success" as const) : ("warning" as const);
+      return { metric, value: v, target, status };
+    };
+    return [
+      row(t('ui.vesselUtilization'), dashboardData.operationalMetrics.vesselUtilization || null, 90),
+      row(t('ui.fuelEfficiency'), null, 88),
+      row(t('ui.safetyScore'), dashboardData.operationalMetrics.safetyScore, 95),
+      row(t('ui.complianceRate'), dashboardData.operationalMetrics.complianceRate, 98),
+    ];
+  }, [t, dashboardData.operationalMetrics]);
 
   const quickActions = useMemo(() => [
     { title: t('ui.peotramAudits'), description: t('ui.completeAuditSystem'), icon: FileText, path: "/peotram", color: "from-blue-600 to-blue-700", count: dashboardData.moduleStats.peotram.audits, subtitle: t('ui.avgScore', { score: 0 }), metric: t('ui.completed', { percent: 0 }) },
     { title: t('ui.fleetManagement'), description: t('ui.advancedVesselMonitoring'), icon: Ship, path: "/fleet-dashboard", color: "from-purple-600 to-purple-700", count: dashboardData.moduleStats.fleet.vessels, subtitle: t('ui.utilization', { percent: dashboardData.operationalMetrics.vesselUtilization }), metric: t('ui.activeRoutes', { count: 0 }) },
     { title: t('ui.advancedAnalytics'), description: t('ui.businessIntelligenceReports'), icon: BarChart3, path: "/advanced-analytics", color: "from-green-600 to-green-700", count: dashboardData.moduleStats.reports.generated, subtitle: t('ui.automatic', { count: 0 }), metric: t('ui.realTime', { count: 0 }) },
     { title: t('ui.aiAutomation'), description: t('ui.appliedAI'), icon: Brain, path: "/ai-insights", color: "from-cyan-600 to-cyan-700", count: dashboardData.moduleStats.documents.ai_analyzed, subtitle: t('ui.compliance', { percent: 0 }), metric: t('ui.digitized', { percent: 0 }) },
-    { title: t('ui.maritimeCenter'), description: t('ui.completeOpsHub'), icon: Anchor, path: "/maritime-command", color: "from-indigo-600 to-indigo-700", count: dashboardData.systemHealth.activeUsers, subtitle: t('ui.safety', { percent: dashboardData.operationalMetrics.safetyScore }), metric: t('ui.availability', { percent: dashboardData.systemHealth.uptime }) },
+    { title: t('ui.maritimeCenter'), description: t('ui.completeOpsHub'), icon: Anchor, path: "/maritime-command", color: "from-indigo-600 to-indigo-700", count: dashboardData.systemHealth.activeUsers, subtitle: t('ui.safety', { percent: dashboardData.operationalMetrics.safetyScore ?? "—" }), metric: "" },
     { title: t('ui.smartScanner'), description: t('ui.aiDocumentProcessing'), icon: Zap, path: "/documents", color: "from-orange-600 to-orange-700", count: dashboardData.moduleStats.documents.processed, subtitle: t('ui.analyzed', { count: 0 }), metric: t('ui.precision') },
   ], [t, dashboardData]);
 
@@ -350,7 +360,7 @@ const EnhancedUnifiedDashboard = () => {
                     <div className="flex items-center justify-end gap-2 px-3 py-1.5 rounded-full bg-success/10 border border-success/20">
                       <div className="w-2 h-2 bg-success rounded-full animate-pulse" />
                       <span className="text-sm font-medium text-success">
-                        {t('ui.systemOperational')} - {dashboardData.systemHealth.uptime}% {t('ui.uptime')}
+                        {t('ui.systemOperational')}
                       </span>
                     </div>
                   </div>
@@ -446,7 +456,7 @@ const EnhancedUnifiedDashboard = () => {
                       <div className="flex items-center justify-between mb-3">
                         <div className="flex items-center gap-3">
                           <div className={`w-3 h-3 rounded-full shadow-lg ${
-                            item.status === "success" ? "bg-success shadow-success/50" : "bg-warning shadow-warning/50"
+                            item.status === "success" ? "bg-success shadow-success/50" : item.status === "warning" ? "bg-warning shadow-warning/50" : "bg-muted"
                           }`} />
                           <span className="text-sm font-semibold text-foreground">{item.metric}</span>
                         </div>
@@ -454,10 +464,10 @@ const EnhancedUnifiedDashboard = () => {
                       </div>
                       <div className="flex items-end justify-between">
                         <div className="space-y-1">
-                          <div className="text-2xl font-bold text-foreground">{item.value}%</div>
+                          <div className="text-2xl font-bold text-foreground">{item.value === null ? "—" : `${item.value}%`}</div>
                           <div className="text-xs text-muted-foreground">{t('ui.target')}: {item.target}%</div>
                         </div>
-                        <Progress value={item.value} className="w-32 h-2" />
+                        <Progress value={item.value ?? 0} className="w-32 h-2" />
                       </div>
                     </motion.div>
                   ))}
@@ -527,6 +537,7 @@ const EnhancedUnifiedDashboard = () => {
                   <span className="text-xl font-bold bg-gradient-to-r from-blue-700 to-blue-600 bg-clip-text text-transparent">
                     {t('ui.realTimePerformance')}
                   </span>
+                  <SampleDataBadge />
                 </CardTitle>
                 <CardDescription>{t('ui.monitoring247')}</CardDescription>
               </CardHeader>
@@ -567,6 +578,7 @@ const EnhancedUnifiedDashboard = () => {
                   <span className="text-xl font-bold bg-gradient-to-r from-purple-700 to-purple-600 bg-clip-text text-transparent">
                     {t('ui.moduleDistribution')}
                   </span>
+                  <SampleDataBadge />
                 </CardTitle>
                 <CardDescription>{t('ui.usageAnalysisByCategory')}</CardDescription>
               </CardHeader>

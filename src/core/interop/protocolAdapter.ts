@@ -136,40 +136,45 @@ export async function parse(message: ProtocolMessage): Promise<ParsedMessage> {
 
   try {
     switch (message.protocol) {
-    case "json-rpc":
+    case "json-rpc": {
       const rpcResult = parseJsonRpc(message.payload);
       data = rpcResult.data;
       isValid = rpcResult.isValid;
       errors.push(...rpcResult.errors);
       break;
+    }
 
-    case "graphql":
+    case "graphql": {
       const gqlResult = parseGraphQL(message.payload);
       data = gqlResult.data;
       isValid = gqlResult.isValid;
       errors.push(...gqlResult.errors);
       break;
+    }
 
-    case "ais":
+    case "ais": {
       const aisResult = parseAIS(message.payload);
       data = aisResult.data;
       isValid = aisResult.isValid;
       errors.push(...aisResult.errors);
       break;
+    }
 
-    case "gmdss":
+    case "gmdss": {
       const gmdssResult = parseGMDSS(message.payload);
       data = gmdssResult.data;
       isValid = gmdssResult.isValid;
       errors.push(...gmdssResult.errors);
       break;
+    }
 
-    case "nato-stanag":
+    case "nato-stanag": {
       const stanagResult = parseStanag(message.payload);
       data = stanagResult.data;
       isValid = stanagResult.isValid;
       errors.push(...stanagResult.errors);
       break;
+    }
 
     default:
       errors.push(`Unknown protocol: ${message.protocol}`);
@@ -446,7 +451,7 @@ function validateSchema(protocol: ProtocolType, data: unknown): string[] {
   case "graphql":
     // Additional GraphQL schema validation could go here
     break;
-  case "ais":
+  case "ais": {
     const ais = data as AisMessage;
     if (ais.latitude && (ais.latitude < -90 || ais.latitude > 90)) {
       errors.push("Latitude out of range");
@@ -455,16 +460,18 @@ function validateSchema(protocol: ProtocolType, data: unknown): string[] {
       errors.push("Longitude out of range");
     }
     break;
+  }
   case "gmdss":
     // GMDSS schema validation
     break;
-  case "nato-stanag":
+  case "nato-stanag": {
     const stanag = data as StanagMessage;
     const validClassifications = ["UNCLASSIFIED", "CONFIDENTIAL", "SECRET", "TOP_SECRET"];
     if (stanag.classification && !validClassifications.includes(stanag.classification)) {
       errors.push("Invalid classification level");
     }
     break;
+  }
   }
 
   return errors;
@@ -473,9 +480,10 @@ function validateSchema(protocol: ProtocolType, data: unknown): string[] {
 function determineRouteDestination(protocol: ProtocolType, data: unknown): string {
   // Route based on protocol and data content
   switch (protocol) {
-  case "json-rpc":
+  case "json-rpc": {
     const rpc = data as JsonRpcRequest;
     return `rpc-handler:${rpc.method}`;
+  }
   case "graphql":
     return "graphql-resolver";
   case "ais":

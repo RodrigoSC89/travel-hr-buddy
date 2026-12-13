@@ -840,7 +840,7 @@ Este relatório apresenta uma análise abrangente dos principais indicadores de 
 
   // Filter Functions
   const getFilteredNotifications = useCallback(() => {
-    let filtered = notifications.filter(n => {
+    const filtered = notifications.filter(n => {
       if (filters.showOnlyUnread && n.isRead) return false;
       if (filters.categories.length > 0 && !filters.categories.includes(n.category)) return false;
       if (filters.notificationTypes.length > 0 && !filters.notificationTypes.includes(n.type)) return false;
@@ -1396,7 +1396,7 @@ Este relatório apresenta uma análise abrangente dos principais indicadores de 
       </header>
 
       {/* Main Content */}
-      <main className="container mx-auto px-4 py-6 space-y-6">
+      <div className="container mx-auto px-4 py-6 space-y-6">
         {/* Quick Stats */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
           {metrics.slice(0, 4).map((metric, index) => (
@@ -2040,7 +2040,7 @@ Este relatório apresenta uma análise abrangente dos principais indicadores de 
             )}
           </TabsContent>
         </Tabs>
-      </main>
+      </div>
     </div>
   );
 };

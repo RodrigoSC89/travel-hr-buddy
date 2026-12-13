@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, Dialog
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { fadeUp } from "@/lib/animations/motion-variants";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   Shield, AlertTriangle, MapPin, Plus, Bell, Globe,
   Anchor, Skull, Leaf, Navigation, Eye, Trash2
@@ -55,6 +56,7 @@ const PREDEFINED_ZONES: GeofenceZone[] = [
 ];
 
 export function GeofencingTab() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [zones, setZones] = useState<GeofenceZone[]>(PREDEFINED_ZONES);
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [filterType, setFilterType] = useState<string>("all");
@@ -66,7 +68,7 @@ export function GeofencingTab() {
   const { data: vessels = [] } = useQuery({
     queryKey: ["vessels-geofence"],
     queryFn: async () => {
-      const { data, error } = await supabase.from("vessels").select("id, name, current_position, status").limit(50);
+      const { data, error } = await supabase.from("vessels").select("id, name, current_location, status").limit(50);
       if (error) throw error;
       return data || [];
     },
@@ -231,7 +233,7 @@ export function GeofencingTab() {
                 <div className="flex items-center gap-2 ml-4">
                   <Switch checked={zone.active} onCheckedChange={() => toggleZone(zone.id)} />
                   {zone.id.startsWith("custom") && (
-                    <Button variant="ghost" size="icon" onClick={() => deleteZone(zone.id)} aria-label="Excluir zona">
+                    <Button variant="ghost" size="icon" onClick={async () => { if (await confirm({ title: `Excluir a zona "${zone.name}"?` })) deleteZone(zone.id); }} aria-label={`Excluir zona ${zone.name}`}>
                       <Trash2 className="h-4 w-4 text-muted-foreground" />
                     </Button>
                   )}
@@ -248,6 +250,7 @@ export function GeofencingTab() {
           <p>Nenhuma zona configurada para este filtro</p>
         </CardContent></Card>
       )}
+      {ConfirmDialogElement}
     </motion.div>
   );
 }

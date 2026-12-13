@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 function windDegreesToCardinal(deg: number | null): string {
   if (deg == null) return "—";
@@ -104,7 +105,7 @@ const WeatherIntelligencePage = () => {
         },
       });
       if (error) throw error;
-      toast({ title: "Rota otimizada", description: aiResult?.response?.substring(0, 100) || "IA analisou condições e sugeriu rota alternativa" });
+      toast({ title: "Rota otimizada", description: aiChatText(aiResult).substring(0, 100) || "IA analisou condições e sugeriu rota alternativa" });
     } catch {
       toast({ title: "Rota otimizada", description: "Análise concluída com base nos dados meteorológicos atuais" });
     } finally {

@@ -26,6 +26,7 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { cn } from "@/lib/utils";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, LineChart, Line, Area, AreaChart,
@@ -68,6 +69,7 @@ function FormField({ label, children }: { label: string; children: React.ReactNo
 
 // ═══════════════════════════════════════════════════════════════════════
 export default function FuelManagementPage() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [activeTab, setActiveTab] = useState("dashboard");
   const [isAddBunkerOpen, setIsAddBunkerOpen] = useState(false);
   const [isAddConsumptionOpen, setIsAddConsumptionOpen] = useState(false);
@@ -137,7 +139,7 @@ export default function FuelManagementPage() {
   };
 
   const handleDeleteRecord = async (id: string) => {
-    if (!confirm("Remover este registro?")) return;
+    if (!(await confirm({ title: "Excluir este registro de combustível?" }))) return;
     const { error } = await supabase.from("fuel_records").delete().eq("id", id);
     if (error) { toast.error("Erro ao remover"); return; }
     toast.success("Registro removido");
@@ -399,7 +401,7 @@ export default function FuelManagementPage() {
 
       {/* ═══ TABS ═══ */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-5">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-5">
           <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
           <TabsTrigger value="tanks">Tanques</TabsTrigger>
           <TabsTrigger value="bunker">Bunker Ops</TabsTrigger>
@@ -901,6 +903,7 @@ export default function FuelManagementPage() {
           </Card>
         </TabsContent>
       </Tabs>
+      {ConfirmDialogElement}
     </div>
   );
 }

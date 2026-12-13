@@ -145,7 +145,7 @@ export async function generatePayslipPDF(data: PayslipData): Promise<void> {
   }
 
   // Calcular posição Y para a tabela
-  let currentY = 98;
+  const currentY = 98;
 
   // Tabela de Proventos
   autoTable(doc, {

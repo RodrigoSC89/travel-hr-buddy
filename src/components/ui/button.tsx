@@ -88,7 +88,9 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         onClick={isDisabled ? undefined : onClick}
         role="button"
         tabIndex={0}
-        aria-label={ariaLabel || label || (typeof children === "string" ? children : "Botão Nautilus")}
+        // Only an explicit label overrides the accessible name; otherwise it comes from the
+        // visible content (a generic fallback named every button "Botão Nautilus").
+        aria-label={ariaLabel || label || undefined}
         {...props}
       >
         {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}

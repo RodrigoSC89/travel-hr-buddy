@@ -31,6 +31,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 // Compliance Dashboard
 function ComplianceDashboard() {
@@ -115,7 +116,7 @@ function ComplianceDashboard() {
       });
       if (error) throw error;
       toast.success("Análise de Conformidade Concluída", {
-        description: data?.response?.substring(0, 120) || "Análise gerada com sucesso",
+        description: aiChatText(data).substring(0, 120) || "Análise gerada com sucesso",
         duration: 8000,
       });
     } catch (error: unknown) {

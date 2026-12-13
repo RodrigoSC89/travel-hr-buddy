@@ -61,7 +61,7 @@ export function ComplianceScoreRealTime({ vesselId, module = "ISM" }: Compliance
               .in("status", ["open", "in_progress"])
               .limit(100),
         // Recent audits
-        supabase.from("internal_audits").select("status, audit_type, overall_score").limit(20),
+        supabase.from("internal_audits").select("status, audit_type, score").limit(20),
       ]);
 
       const certs = certsRes.data ?? [];

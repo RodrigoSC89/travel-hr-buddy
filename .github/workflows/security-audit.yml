@@ -22,11 +22,23 @@ permissions:
   security-events: write
   pull-requests: write
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
+  # INFORMATIVO (não bloqueante): em 12/2026 há vulnerabilidades críticas/altas pré-existentes
+  # (prod: 8 critical, 22 high). Baseline de CVEs não é confiável (advisories novos surgem sem
+  # mudança de código), então o bloqueio de vulnerabilidades NOVAS é feito por
+  # `dependency-review` em PRs. Este job fica vermelho enquanto houver critical.
   npm-audit:
-    name: NPM Security Audit
-    runs-on: ubuntu-latest
-    
+    name: NPM Security Audit (informativo)
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    outputs:
+      high: ${{ steps.parse_audit.outputs.high }}
+      critical: ${{ steps.parse_audit.outputs.critical }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -34,23 +46,100 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Run npm audit (high severity)
+      # Antes: `--json > file 2>&1 || true` misturava stderr no JSON (jq quebrava => "0 critical").
+      - name: Run npm audit (JSON)
         id: npm_audit
-        continue-on-error: true
         run: |
-          npm audit --audit-level=high --json > npm-audit-results.json 2>&1 || true
-          cat npm-audit-results.json
+          set +e
+          npm audit --json > npm-audit-results.json
+          code=$?
+          set -e
+          echo "npm audit exit: $code"
+          jq -e '.metadata.vulnerabilities' npm-audit-results.json
 
+      # Os steps abaixo ficavam no job snyk-scan (outro runner, sem npm-audit-results.json):
+      # o parse sempre via "arquivo ausente" => 0 critical => o job nunca falhava.
+      - name: Parse audit results
+        id: parse_audit
+        run: |
+          if [ -f npm-audit-results.json ]; then
+            VULNERABILITIES=$(jq -e '.metadata.vulnerabilities' npm-audit-results.json)
+            HIGH=$(echo "$VULNERABILITIES" | jq '.high // 0')
+            CRITICAL=$(echo "$VULNERABILITIES" | jq '.critical // 0')
+
+            echo "high=$HIGH" >> $GITHUB_OUTPUT
+            echo "critical=$CRITICAL" >> $GITHUB_OUTPUT
+
+            if [ "$HIGH" -gt 0 ] || [ "$CRITICAL" -gt 0 ]; then
+              echo "has_vulnerabilities=true" >> $GITHUB_OUTPUT
+            else
+              echo "has_vulnerabilities=false" >> $GITHUB_OUTPUT
+            fi
+          else
+            echo "::error::npm-audit-results.json não foi gerado"
+            exit 1
+          fi
+
+      - name: Upload audit results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: npm-audit-results
+          path: npm-audit-results.json
+          retention-days: 30
+
+      - name: Comment on PR
+        if: github.event_name == 'pull_request' && steps.parse_audit.outputs.has_vulnerabilities == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const high = '${{ steps.parse_audit.outputs.high }}';
+            const critical = '${{ steps.parse_audit.outputs.critical }}';
+
+            const body = `## 🔐 Security Audit Results
+
+            | Severity | Count |
+            |----------|-------|
+            | 🔴 Critical | ${critical} |
+            | 🟠 High | ${high} |
+
+            Please review and fix these vulnerabilities before merging.
+
+            Run \`npm audit\` locally for details.`;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: body
+            });
+
+      - name: Fail on critical vulnerabilities
+        if: steps.parse_audit.outputs.critical > 0
+        run: |
+          echo "❌ Critical vulnerabilities found: ${{ steps.parse_audit.outputs.critical }}"
+          exit 1
+
+
+  # INFORMATIVO (não bloqueante). Antes: auth/test/code com continue-on-error + `|| true`, e o
+  # parse transformava qualquer erro em "0 vulnerabilidades". Agora falha (vermelho, sem bloquear)
+  # se o token não existir ou se o JSON do Snyk não puder ser lido.
   snyk-scan:
-    name: Snyk Security Scan
-    runs-on: ubuntu-latest
-    
+    name: Snyk Security Scan (informativo)
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    outputs:
+      high: ${{ steps.parse_snyk.outputs.high }}
+      critical: ${{ steps.parse_snyk.outputs.critical }}
+    env:
+      SNYK_TOKEN: ${{ secrets.SNYK_TOKEN }}
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -58,7 +147,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
@@ -67,39 +156,50 @@ jobs:
       - name: Install Snyk CLI
         run: npm install -g snyk
 
-      - name: Authenticate Snyk
-        run: snyk auth ${{ secrets.SNYK_TOKEN }}
-        continue-on-error: true
+      - name: Verifica SNYK_TOKEN
+        run: |
+          if [ -z "$SNYK_TOKEN" ]; then
+            echo "::error::Secret SNYK_TOKEN não configurado — Snyk NÃO rodou."
+            exit 1
+          fi
 
+      # Exit 1 do snyk = vulnerabilidades encontradas (tratado no parse); >= 2 = erro do snyk.
       - name: Run Snyk vulnerability test
         id: snyk_test
-        continue-on-error: true
         run: |
-          snyk test --severity-threshold=high --json > snyk-results.json 2>&1 || true
-          
+          set +e
+          snyk test --severity-threshold=high --json > snyk-results.json
+          code=$?
+          set -e
+          if [ "$code" -ge 2 ]; then echo "::error::snyk test falhou (exit $code)"; exit "$code"; fi
+
       - name: Run Snyk code analysis
-        continue-on-error: true
         run: |
-          snyk code test --json > snyk-code-results.json 2>&1 || true
+          set +e
+          snyk code test --json > snyk-code-results.json
+          code=$?
+          set -e
+          if [ "$code" -ge 2 ]; then echo "::error::snyk code test falhou (exit $code)"; exit "$code"; fi
 
       - name: Parse Snyk results
         id: parse_snyk
         run: |
           if [ -f snyk-results.json ]; then
-            VULNS=$(cat snyk-results.json | jq '.vulnerabilities | length // 0' 2>/dev/null || echo "0")
-            HIGH=$(cat snyk-results.json | jq '[.vulnerabilities[] | select(.severity == "high")] | length // 0' 2>/dev/null || echo "0")
-            CRITICAL=$(cat snyk-results.json | jq '[.vulnerabilities[] | select(.severity == "critical")] | length // 0' 2>/dev/null || echo "0")
-            
+            # Sem `|| echo "0"`: JSON inválido agora falha o step em vez de virar "0 vulnerabilidades".
+            VULNS=$(jq '.vulnerabilities | length' snyk-results.json)
+            HIGH=$(jq '[.vulnerabilities[] | select(.severity == "high")] | length' snyk-results.json)
+            CRITICAL=$(jq '[.vulnerabilities[] | select(.severity == "critical")] | length' snyk-results.json)
+
             echo "total=$VULNS" >> $GITHUB_OUTPUT
             echo "high=$HIGH" >> $GITHUB_OUTPUT
             echo "critical=$CRITICAL" >> $GITHUB_OUTPUT
           else
-            echo "total=0" >> $GITHUB_OUTPUT
-            echo "high=0" >> $GITHUB_OUTPUT
-            echo "critical=0" >> $GITHUB_OUTPUT
+            echo "::error::snyk-results.json não foi gerado"
+            exit 1
           fi
 
       - name: Upload Snyk results
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: snyk-results
@@ -116,19 +216,19 @@ jobs:
             const total = '${{ steps.parse_snyk.outputs.total }}';
             const high = '${{ steps.parse_snyk.outputs.high }}';
             const critical = '${{ steps.parse_snyk.outputs.critical }}';
-            
+
             const body = `## 🔍 Snyk Security Scan Results
-            
+
             | Severity | Count |
             |----------|-------|
             | 🔴 Critical | ${critical} |
             | 🟠 High | ${high} |
             | 📊 Total | ${total} |
-            
+
             Review the uploaded artifacts for detailed vulnerability information.
-            
+
             Run \`npx snyk test\` locally for details.`;
-            
+
             github.rest.issues.createComment({
               issue_number: context.issue.number,
               owner: context.repo.owner,
@@ -136,72 +236,13 @@ jobs:
               body: body
             });
 
-      - name: Parse audit results
-        id: parse_audit
-        run: |
-          if [ -f npm-audit-results.json ]; then
-            VULNERABILITIES=$(cat npm-audit-results.json | jq '.metadata.vulnerabilities // {}')
-            HIGH=$(echo $VULNERABILITIES | jq '.high // 0')
-            CRITICAL=$(echo $VULNERABILITIES | jq '.critical // 0')
-            
-            echo "high=$HIGH" >> $GITHUB_OUTPUT
-            echo "critical=$CRITICAL" >> $GITHUB_OUTPUT
-            
-            if [ "$HIGH" -gt 0 ] || [ "$CRITICAL" -gt 0 ]; then
-              echo "has_vulnerabilities=true" >> $GITHUB_OUTPUT
-            else
-              echo "has_vulnerabilities=false" >> $GITHUB_OUTPUT
-            fi
-          else
-            echo "high=0" >> $GITHUB_OUTPUT
-            echo "critical=0" >> $GITHUB_OUTPUT
-            echo "has_vulnerabilities=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Upload audit results
-        uses: actions/upload-artifact@v4
-        with:
-          name: npm-audit-results
-          path: npm-audit-results.json
-          retention-days: 30
-
-      - name: Comment on PR
-        if: github.event_name == 'pull_request' && steps.parse_audit.outputs.has_vulnerabilities == 'true'
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const high = '${{ steps.parse_audit.outputs.high }}';
-            const critical = '${{ steps.parse_audit.outputs.critical }}';
-            
-            const body = `## 🔐 Security Audit Results
-            
-            | Severity | Count |
-            |----------|-------|
-            | 🔴 Critical | ${critical} |
-            | 🟠 High | ${high} |
-            
-            Please review and fix these vulnerabilities before merging.
-            
-            Run \`npm audit\` locally for details.`;
-            
-            github.rest.issues.createComment({
-              issue_number: context.issue.number,
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              body: body
-            });
-
-      - name: Fail on critical vulnerabilities
-        if: steps.parse_audit.outputs.critical > 0
-        run: |
-          echo "❌ Critical vulnerabilities found: ${{ steps.parse_audit.outputs.critical }}"
-          exit 1
-
+  # BLOQUEANTE em PR: falha se o PR introduzir dependência com vulnerabilidade high+ ou licença negada.
+  # (Requer dependency graph habilitado; em repositório privado, GitHub Advanced Security.)
   dependency-review:
     name: Dependency Review
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: github.event_name == 'pull_request'
-    
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -215,8 +256,8 @@ jobs:
 
   license-check:
     name: License Compliance
-    runs-on: ubuntu-latest
-    
+    runs-on: ubuntu-24.04
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -224,7 +265,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
@@ -234,7 +275,7 @@ jobs:
         run: |
           npx license-checker --summary --production > license-summary.txt
           cat license-summary.txt
-          
+
           # Check for problematic licenses
           if grep -E "(GPL-3.0|AGPL|SSPL)" license-summary.txt; then
             echo "⚠️ Warning: Potentially problematic licenses found"
@@ -249,8 +290,8 @@ jobs:
 
   outdated-check:
     name: Check Outdated Dependencies
-    runs-on: ubuntu-latest
-    
+    runs-on: ubuntu-24.04
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -258,7 +299,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version-file: .nvmrc
           cache: 'npm'
 
       - name: Install dependencies
@@ -266,12 +307,16 @@ jobs:
 
       - name: Check outdated packages
         run: |
-          npm outdated --json > outdated.json || true
-          
+          # `npm outdated` sai 1 quando há pacotes desatualizados; aqui é só relatório.
+          set +e
+          npm outdated --json > outdated.json
+          set -e
+          jq -e 'type == "object"' outdated.json > /dev/null
+
           # Count outdated packages
           OUTDATED_COUNT=$(cat outdated.json | jq 'length')
           echo "Found $OUTDATED_COUNT outdated packages"
-          
+
           # Show major updates
           echo "### Major updates available:"
           cat outdated.json | jq -r 'to_entries | .[] | select(.value.current != .value.latest) | "\(.key): \(.value.current) → \(.value.latest)"' || echo "None"
@@ -285,39 +330,22 @@ jobs:
 
   security-summary:
     name: Security Summary
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     needs: [npm-audit, snyk-scan, license-check, outdated-check]
     if: always()
-    
+
     steps:
       - name: Generate summary
         run: |
           echo "## 🛡️ Security Audit Summary" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          
+
           echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
           echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
-          
-          if [ "${{ needs.npm-audit.result }}" == "success" ]; then
-            echo "| NPM Audit | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| NPM Audit | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-          fi
-          
-          if [ "${{ needs.snyk-scan.result }}" == "success" ]; then
-            echo "| Snyk Scan | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| Snyk Scan | ⚠️ Check results |" >> $GITHUB_STEP_SUMMARY
-          fi
-          
-          if [ "${{ needs.license-check.result }}" == "success" ]; then
-            echo "| License Check | ✅ Passed |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| License Check | ❌ Failed |" >> $GITHUB_STEP_SUMMARY
-          fi
-          
-          if [ "${{ needs.outdated-check.result }}" == "success" ]; then
-            echo "| Outdated Check | ✅ Completed |" >> $GITHUB_STEP_SUMMARY
-          else
-            echo "| Outdated Check | ⚠️ Check logs |" >> $GITHUB_STEP_SUMMARY
-          fi
+
+          # Jobs com `continue-on-error: true` aparecem como "success" em needs.<job>.result mesmo
+          # quando falham; por isso o resumo mostra as CONTAGENS, não o result. "?" = não rodou/sem dado.
+          echo "| NPM Audit (informativo) | critical: ${{ needs.npm-audit.outputs.critical || '?' }} / high: ${{ needs.npm-audit.outputs.high || '?' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Snyk (informativo) | critical: ${{ needs.snyk-scan.outputs.critical || '?' }} / high: ${{ needs.snyk-scan.outputs.high || '?' }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| License Check | ${{ needs.license-check.result }} |" >> $GITHUB_STEP_SUMMARY
+          echo "| Outdated Check | ${{ needs.outdated-check.result }} |" >> $GITHUB_STEP_SUMMARY

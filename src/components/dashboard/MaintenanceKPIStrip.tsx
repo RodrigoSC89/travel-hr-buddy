@@ -26,7 +26,7 @@ export function MaintenanceKPIStrip() {
     queryFn: async () => {
       const { data } = await supabase
         .from("maintenance_tasks")
-        .select("status, priority, created_at, completed_at")
+        .select("status, priority, created_at, completed_date")
         .limit(500);
       return data || [];
     },

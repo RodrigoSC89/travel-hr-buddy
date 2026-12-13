@@ -186,7 +186,7 @@ const AccessibleDataTable: React.FC<AccessibleDataTableProps> = ({
           
           <div className="flex gap-2">
             <Tabs value={selectedStatus} onValueChange={setSelectedStatus}>
-              <TabsList className="grid grid-cols-5 bg-muted/50">
+              <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-5 bg-muted/50">
                 <TabsTrigger value="all" className="text-xs">Todos</TabsTrigger>
                 <TabsTrigger value="active" className="text-xs">Ativos</TabsTrigger>
                 <TabsTrigger value="warning" className="text-xs">Atenção</TabsTrigger>

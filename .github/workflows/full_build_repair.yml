@@ -1,15 +1,17 @@
+# DESATIVADO EM PUSH/SCHEDULE (só manual) — ver docs/mission/AUDITORIA_CI.md.
+# Motivo: scripts/fix-full-build.sh não existe; e um 'reparo' que altera o código antes do build mascara o estado real (não é verificação).
 name: 🧩 Full Build & Preview Repair
 
 on:
-  push:
-    branches:
-      - main
-      - "copilot/**"
   workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   build_and_repair:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: 🧭 Checkout código
         uses: actions/checkout@v4
@@ -17,7 +19,7 @@ jobs:
       - name: 🧩 Instala Node.js e dependências
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: "npm"
 
       - name: 🧹 Executa script de correção

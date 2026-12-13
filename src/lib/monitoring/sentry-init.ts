@@ -13,7 +13,9 @@ export function initializeSentry() {
   const dsn = import.meta.env.VITE_SENTRY_DSN;
   const env = import.meta.env.MODE;
 
-  if (!dsn) {
+  // Placeholders such as "your-sentry-dsn" are treated as "not configured"
+  const isRealDsn = typeof dsn === 'string' && /^https:\/\/[^\s]+@[^\s]+\/\d+$/.test(dsn.trim());
+  if (!isRealDsn) {
     if (import.meta.env.DEV) {
       logger.info('[Sentry] VITE_SENTRY_DSN não configurado — monitoramento desativado');
     }

@@ -38,7 +38,7 @@ export function MARPOLCompliancePanel() {
     queryKey: ["marpol-compliance"],
     queryFn: async () => {
       const [compRes, vesselRes, certRes, actionsRes] = await Promise.all([
-        supabase.from("compliance_items").select("*").ilike("category", "%MARPOL%").limit(100),
+        supabase.from("compliance_items").select("*").ilike("regulation", "%MARPOL%").limit(100),
         supabase.from("vessels").select("id, name, vessel_type, status").limit(50),
         supabase.from("certificates").select("id, certificate_type, status, expiry_date, vessel_id").limit(200),
         supabase.from("action_items").select("id, title, status, priority, vessel_id").in("status", ["open", "in_progress", "pending"]).limit(50),
@@ -52,7 +52,7 @@ export function MARPOLCompliancePanel() {
       // Map compliance to annexes
       const annexData = MARPOL_ANNEXES.map((def, idx) => {
         const relatedComps = compItems.filter((c: any) =>
-          c.title?.includes(`Anexo ${def.number}`) || c.description?.includes(def.title) || c.category?.includes(`MARPOL ${def.number}`)
+          c.title?.includes(`Anexo ${def.number}`) || c.description?.includes(def.title) || c.regulation?.includes(`MARPOL ${def.number}`)
         );
         const compliantCount = relatedComps.filter((c: any) => c.status === "compliant" || c.status === "active").length;
         const total = Math.max(relatedComps.length, def.reqNames.length);

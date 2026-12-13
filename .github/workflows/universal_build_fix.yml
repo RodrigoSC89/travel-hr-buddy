@@ -1,13 +1,17 @@
+# DESATIVADO EM PUSH/SCHEDULE (só manual) — ver docs/mission/AUDITORIA_CI.md.
+# Motivo: scripts/fix-typescript-universal.sh não existe, não havia npm ci, e o if com 'secrets' era inválido (workflow nem carregava).
 name: 🧩 TypeScript Universal Fix & Build Repair
 
 on:
-  push:
-    branches: [ main ]
   workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
 
 jobs:
   fix_and_build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: 🧭 Checkout código
         uses: actions/checkout@v4
@@ -15,7 +19,7 @@ jobs:
       - name: 🧰 Instala dependências
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version-file: .nvmrc
           cache: "npm"
 
       - name: 🔧 Executa script de correção universal
@@ -23,14 +27,6 @@ jobs:
           chmod +x scripts/fix-typescript-universal.sh
           bash scripts/fix-typescript-universal.sh
 
-      - name: 🚀 Deploy Preview (Vercel) - Opcional
-        if: ${{ secrets.VERCEL_TOKEN != '' }}
-        env:
-          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
-        run: |
-          npm install -g vercel
-          vercel build --prod --token=$VERCEL_TOKEN
-          echo "✅ Deploy preview criado."
-        continue-on-error: true
+      # Removido o step "Deploy Preview (Vercel)": usava `if: secrets...` (inválido em step `if`,
+      # o arquivo nem era aceito pelo GitHub), tinha continue-on-error e só rodava `vercel build`
+      # (não implanta) antes de imprimir "✅ Deploy preview criado.".

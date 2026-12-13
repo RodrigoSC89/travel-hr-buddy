@@ -49,7 +49,18 @@ const statusColors: Record<string, string> = {
   compliant: 'bg-success/20 text-success',
   warning: 'bg-warning/20 text-warning',
   non_compliant: 'bg-destructive/20 text-destructive',
+  not_verified: 'bg-muted text-muted-foreground',
 };
+
+const statusLabel: Record<string, string> = {
+  compliant: 'Conforme',
+  warning: 'Atenção',
+  non_compliant: 'Não Conforme',
+  not_verified: 'Não verificado',
+};
+
+const scoreColor = (score: number | null) =>
+  score === null ? 'text-muted-foreground' : score >= 90 ? 'text-success' : score >= 70 ? 'text-warning' : 'text-destructive';
 
 export const ProactiveComplianceMonitor: React.FC = () => {
   const [result, setResult] = useState<ComplianceMonitorResult | null>(null);
@@ -77,23 +88,18 @@ export const ProactiveComplianceMonitor: React.FC = () => {
     try {
       const pkg = await generateInspectionPackage({
         inspectionType: type,
-        vesselName: 'Embarcação Principal',
+        vesselName: 'Frota (todas as embarcações)',
         includeDocuments: true,
         includeLogs: true,
         includeAudits: true,
         includeCertificates: true,
         includeCrewData: true,
         format,
-        digitalSignature: {
-          name: 'Sistema Nauti One',
-          position: 'Geração Automática',
-          timestamp: new Date(),
-        },
       });
       downloadPackage(pkg);
-      toast.success(`Pacote ${type} gerado com sucesso!`);
+      toast.success(`Pacote ${type} preparado. Revise e assine antes de enviar.`);
     } catch (error) {
-      toast.error('Erro ao gerar pacote');
+      toast.error(error instanceof Error ? error.message : 'Erro ao gerar pacote');
     } finally {
       setGenerating(false);
     }
@@ -147,15 +153,18 @@ export const ProactiveComplianceMonitor: React.FC = () => {
               </p>
             </div>
             <div className="text-right">
-              <div className={`text-4xl font-bold ${result.overallScore >= 90 ? 'text-success' : result.overallScore >= 70 ? 'text-warning' : 'text-destructive'}`}>
-                {result.overallScore}%
+              <div className={`text-4xl font-bold ${scoreColor(result.overallScore)}`}>
+                {result.overallScore === null ? '—' : `${result.overallScore}%`}
               </div>
               <Badge className={statusColors[result.overallStatus]}>
-                {result.overallStatus === 'compliant' ? 'Conforme' : result.overallStatus === 'warning' ? 'Atenção' : 'Não Conforme'}
+                {statusLabel[result.overallStatus]}
               </Badge>
             </div>
           </div>
-          <Progress value={result.overallScore} className="mt-4 h-3" />
+          <Progress value={result.overallScore ?? 0} className="mt-4 h-3" />
+          <p className="mt-2 text-xs text-muted-foreground">
+            Média apenas dos módulos verificados com registros reais. Módulos sem fonte de dados aparecem como "Não verificado".
+          </p>
         </CardContent>
       </Card>
 
@@ -170,10 +179,15 @@ export const ProactiveComplianceMonitor: React.FC = () => {
                   <span className="font-semibold">{module.module}</span>
                 </div>
                 <Badge className={statusColors[module.status]}>
-                  {module.score}%
+                  {module.score === null ? statusLabel.not_verified : `${module.score}%`}
                 </Badge>
               </div>
-              <Progress value={module.score} className="h-2 mb-2" />
+              <Progress value={module.score ?? 0} className="h-2 mb-2" />
+              {module.notVerified.length > 0 && (
+                <ul className="mb-2 list-disc pl-4 text-xs text-muted-foreground">
+                  {module.notVerified.map((n) => <li key={n}>{n}</li>)}
+                </ul>
+              )}
               <div className="flex justify-between text-sm text-muted-foreground">
                 <span>{module.gaps.length} gaps</span>
                 <span>{module.alerts.length} alertas</span>

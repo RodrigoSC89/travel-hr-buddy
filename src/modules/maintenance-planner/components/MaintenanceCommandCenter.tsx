@@ -340,7 +340,7 @@ export function MaintenanceCommandCenter() {
       {/* Tabs */}
       <Tabs value={selectedTab} onValueChange={setSelectedTab} className="space-y-4">
         <div className="flex items-center justify-between">
-          <TabsList className="grid grid-cols-5 lg:w-auto lg:inline-grid">
+          <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-5 lg:w-auto lg:inline-grid">
             <TabsTrigger value="overview" className="gap-2">
               <BarChart3 className="h-4 w-4" />
               <span className="hidden sm:inline">Visão Geral</span>

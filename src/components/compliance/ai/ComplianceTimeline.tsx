@@ -46,7 +46,7 @@ export function ComplianceTimeline({
     queryKey: ["timeline-audits"],
     queryFn: async () => {
       const { data } = await supabase.from("internal_audits")
-        .select("id, audit_number, audit_type, status, start_date, end_date, created_at")
+        .select("id, audit_number, audit_type, status, scheduled_date, completed_date, created_at")
         .order("created_at", { ascending: false })
         .limit(20);
       return data || [];
@@ -84,7 +84,7 @@ export function ComplianceTimeline({
 
     // Add audits
     audits.forEach((audit: any) => {
-      const date = new Date(audit.start_date || audit.created_at);
+      const date = new Date(audit.scheduled_date || audit.created_at);
       const isCompleted = audit.status === "completed" || audit.status === "closed";
       events.push({
         id: `audit-${audit.id}`,

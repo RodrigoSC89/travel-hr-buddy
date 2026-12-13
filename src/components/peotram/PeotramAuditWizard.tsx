@@ -21,6 +21,7 @@ import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { PEOTRAM_ELEMENTS } from "@/data/peotram-elements-data";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface ElementPrep {
   elementId: number;
@@ -102,7 +103,7 @@ Gere o guia de preparação completo para este elemento.`
         });
 
         if (error) throw error;
-        const raw = data?.choices?.[0]?.message?.content || data?.response || "{}";
+        const raw = aiChatText(data) || "{}";
         let parsed: any;
         try {
           const jsonMatch = raw.match(/\{[\s\S]*\}/);

@@ -236,7 +236,7 @@ export function PurchaseOrdersManager() {
 
   // Sorting & Filtering
   const sortedOrders = useMemo(() => {
-    let filtered = orders.filter(o => {
+    const filtered = orders.filter(o => {
       if (filterStatus !== 'all' && o.status !== filterStatus) return false;
       if (searchQuery) {
         const q = searchQuery.toLowerCase();

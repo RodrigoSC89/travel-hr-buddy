@@ -14,7 +14,7 @@ import React, { useState, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { useSidebarActions } from "@/hooks/use-sidebar-actions";
 import { 
-  ChevronDown, LogOut, Building2, Search, Star, Clock, X,
+  ChevronDown, LogOut, Search, Star, Clock, X,
   Sparkles, Wifi, WifiOff
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -25,6 +25,7 @@ import { useOrganization } from "@/contexts/OrganizationContext";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { resolveActiveNavPath } from "@/lib/nav-active";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sidebar,
@@ -158,11 +159,23 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
     );
   };
 
-  const isItemActive = (path: string) => {
-    const basePath = path.split('?')[0];
-    const currentBase = location.pathname;
-    return currentBase === basePath;
-  };
+  // A single entry is highlighted, taking ?tab= / ?section= into account
+  const activePath = useMemo(
+    () => resolveActiveNavPath(
+      SIDEBAR_ROUTES.flatMap(group => group.items.map(item => item.path)),
+      { pathname: location.pathname, search: location.search },
+      { "/": "/command" },
+    ),
+    [location.pathname, location.search],
+  );
+  const isItemActive = (path: string) => path === activePath;
+
+  // Keep the area that contains the current page expanded
+  React.useEffect(() => {
+    if (!activePath) return;
+    const group = SIDEBAR_ROUTES.find(g => g.items.some(i => i.path === activePath));
+    if (group) setOpenItems(prev => (prev.includes(group.title) ? prev : [...prev, group.title]));
+  }, [activePath]);
 
   const handleItemClick = (url: string) => {
     handleNavigation(url);
@@ -173,11 +186,18 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
   };
 
   // All items flat for search
+  // (respects group/item role restrictions so admin entries never leak into search)
   const allItems = useMemo(() => {
-    return SIDEBAR_ROUTES.flatMap(group => 
-      group.items.map(item => ({ ...item, groupTitle: group.title }))
-    );
-  }, []);
+    const allowed = (roles?: UserRole[]) =>
+      !roles || roles.length === 0 || (!!userRole && roles.includes(userRole as UserRole));
+    return SIDEBAR_ROUTES
+      .filter(group => allowed(group.requiredRoles))
+      .flatMap(group =>
+        group.items
+          .filter(item => allowed(item.requiredRoles))
+          .map(item => ({ ...item, groupTitle: group.title }))
+      );
+  }, [userRole]);
 
   // Search filtered items
   const filteredItems = useMemo(() => {
@@ -223,21 +243,17 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
   const renderNavItem = (item: SidebarRoute & { groupTitle?: string }, showPin = true) => {
     const active = isItemActive(item.path);
     return (
+      // Row container (not interactive itself): the navigation button and the pin button
+      // are siblings, so no interactive element is nested inside another (WCAG 4.1.2).
       <div
         key={item.path}
-        role="button"
-        tabIndex={0}
-        onClick={() => handleItemClick(item.path)}
-        onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleItemClick(item.path); } }}
         className={cn(
           "relative flex h-9 w-full min-w-0 items-center gap-2.5 rounded-lg px-2.5 text-sm transition-all duration-200",
-          "text-sidebar-foreground/80 outline-none ring-sidebar-ring",
+          "text-sidebar-foreground/80",
           "hover:bg-sidebar-accent/80 hover:text-sidebar-accent-foreground hover:translate-x-0.5",
-          "focus-visible:ring-2 cursor-pointer group/nav-item",
+          "focus-within:ring-2 ring-sidebar-ring group/nav-item",
           active && "bg-primary/10 text-primary font-medium shadow-sm border border-primary/20"
         )}
-         aria-label={t('sidebar.navigateTo', { label: item.label })}
-         aria-current={active ? "page" : undefined}
       >
         {/* Active indicator bar */}
         {active && (
@@ -248,26 +264,35 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
           />
         )}
         
-        {item.icon && <item.icon className={cn("h-4 w-4 flex-shrink-0", active ? "text-primary" : "text-muted-foreground")} />}
-        <span className="truncate flex-1 text-left">
-          {item.emoji ? `${item.emoji} ${item.label}` : item.label}
-        </span>
-        {item.badge && (
-          <Badge 
-            variant="outline" 
-            className={cn(
-              "ml-auto text-[9px] px-1.5 py-0 h-4 font-semibold border",
-              getBadgeClasses(item.badge)
-            )}
-          >
-            {item.badge}
-          </Badge>
-        )}
+        <button
+          type="button"
+          onClick={() => handleItemClick(item.path)}
+          className="flex h-full min-w-0 flex-1 items-center gap-2.5 text-left outline-none cursor-pointer"
+          aria-label={t('sidebar.navigateTo', { label: item.label })}
+          aria-current={active ? "page" : undefined}
+        >
+          {item.icon && <item.icon aria-hidden="true" className={cn("h-4 w-4 flex-shrink-0", active ? "text-primary" : "text-muted-foreground")} />}
+          <span className="truncate flex-1 text-left">
+            {item.emoji ? `${item.emoji} ${item.label}` : item.label}
+          </span>
+          {item.badge && (
+            <Badge 
+              variant="outline" 
+              className={cn(
+                "ml-auto text-[9px] px-1.5 py-0 h-4 font-semibold border",
+                getBadgeClasses(item.badge)
+              )}
+            >
+              {item.badge}
+            </Badge>
+          )}
+        </button>
         {showPin && (
           <button
+            type="button"
             onClick={(e) => { e.stopPropagation(); togglePin(item.path); }}
             className={cn(
-              "opacity-0 group-hover/nav-item:opacity-100 transition-opacity p-0.5 rounded hover:bg-sidebar-accent",
+              "opacity-0 group-hover/nav-item:opacity-100 focus-visible:opacity-100 transition-opacity p-0.5 rounded hover:bg-sidebar-accent",
               isPinned(item.path) && "opacity-100 text-warning"
             )}
             aria-label={isPinned(item.path) ? t('sidebar.pinned') : "Pin"}
@@ -306,7 +331,7 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
                 <span className="text-[10px] text-muted-foreground font-medium truncate">
                   {t('sidebar.maritimePlatform')}
                 </span>
-                <Badge variant="outline" className="text-[8px] px-1 py-0 h-3.5 bg-primary/10 text-primary border-primary/20 font-bold">
+                <Badge variant="outline" className="text-[8px] px-1 py-0 h-3.5 bg-primary/10 text-primary dark:text-sky-300 border-primary/20 font-bold">
                   v11
                 </Badge>
               </div>
@@ -422,6 +447,7 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
                 <SidebarMenu>
                   {filteredRoutes.map((group: SidebarRouteGroup) => (
                     <Collapsible 
+                      asChild
                       key={group.title}
                       open={openItems.includes(group.title)}
                       onOpenChange={() => toggleItem(group.title)}
@@ -459,27 +485,6 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
             </SidebarGroup>
           )}
 
-          {/* SaaS Manager - Super Admin Only */}
-          {userRole === "admin" && !filteredItems && (
-            <SidebarGroup>
-              {!collapsed && <SidebarGroupLabel className="text-xs">Admin</SidebarGroupLabel>}
-              <SidebarGroupContent>
-                <SidebarMenu>
-                  <SidebarMenuItem>
-                    <SidebarMenuButton 
-                      onClick={() => handleItemClick("/saas-manager")}
-                      isActive={isItemActive("/saas-manager")}
-                      className="w-full justify-start rounded-lg"
-                      title={collapsed ? "SaaS Manager" : undefined}
-                    >
-                      <Building2 className="h-4 w-4" />
-                      {!collapsed && <span className="ml-2">SaaS Manager</span>}
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                </SidebarMenu>
-              </SidebarGroupContent>
-            </SidebarGroup>
-          )}
         </ScrollArea>
       </SidebarContent>
 
@@ -494,12 +499,12 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
             </div>
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-2 px-3 py-2 text-sm text-destructive/80 hover:text-destructive hover:bg-destructive/10 rounded-lg transition-all"
+              className="w-full flex items-center gap-2 px-3 py-2 text-sm text-destructive dark:text-red-400 hover:bg-destructive/10 rounded-lg transition-all"
             >
               <LogOut className="h-4 w-4" />
               <span>{t('sidebar.logout')}</span>
             </button>
-            <div className="flex items-center justify-between text-[10px] text-muted-foreground/60 pt-2 border-t border-border/30">
+            <div className="flex items-center justify-between text-[10px] text-muted-foreground pt-2 border-t border-border/30">
               <span>v11.0.0</span>
               <span>© 2024-2026 Nauti One</span>
             </div>

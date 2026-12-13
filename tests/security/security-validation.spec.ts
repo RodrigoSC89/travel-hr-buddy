@@ -98,7 +98,7 @@ test.describe('Input Validation Security', () => {
       await page.click('button[type="submit"]');
       
       // Should show validation error
-      const errorMessage = page.locator('[role="alert"], .error, text=inválido, text=invalid');
+      const errorMessage = page.locator('[role="alert"], .error, :text("inválido"), :text("invalid")');
       await expect(errorMessage).toBeVisible({ timeout: 3000 });
     }
   });
@@ -113,7 +113,7 @@ test.describe('Input Validation Security', () => {
       await page.click('button[type="submit"]');
       
       // Should show password strength error
-      const errorMessage = page.locator('[role="alert"], .error, text=senha, text=password');
+      const errorMessage = page.locator('[role="alert"], .error, :text("senha"), :text("password")');
       await expect(errorMessage).toBeVisible({ timeout: 3000 });
     }
   });
@@ -228,7 +228,7 @@ test.describe('File Upload Security', () => {
     await page.waitForLoadState('networkidle');
     
     // Check for file size validation in UI
-    const fileSizeHint = page.locator('text=MB, text=máximo, text=maximum');
+    const fileSizeHint = page.locator(':text("MB"), :text("máximo"), :text("maximum")');
     const hasFileSizeLimit = await fileSizeHint.isVisible().catch(() => false);
     
     // File uploads should have size limits indicated

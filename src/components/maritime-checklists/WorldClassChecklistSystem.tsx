@@ -35,6 +35,7 @@ import { useChecklists, useCreateChecklist, useUpdateChecklist, useDeleteCheckli
 import type { Checklist, ChecklistItem } from "@/hooks/useChecklistsData";
 import { supabase } from "@/integrations/supabase/client";
 import { createPDF } from "@/lib/pdf/lazy-pdf";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 // ==================== HELPERS ====================
 
@@ -65,6 +66,7 @@ const getStatusLabel = (s: string) => {
 // ==================== COMPONENT ====================
 
 export const WorldClassChecklistSystem: React.FC = () => {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const { toast } = useToast();
   const [viewMode, setViewMode] = useState<"grid" | "list" | "kanban">("kanban");
   const [activeTab, setActiveTab] = useState("checklists");
@@ -655,7 +657,7 @@ export const WorldClassChecklistSystem: React.FC = () => {
                       <CheckCircle2 className="h-3 w-3 mr-1" /> Concluir
                     </Button>
                   )}
-                   <Button size="sm" variant="destructive" onClick={() => handleDelete(selectedChecklist.id)}>
+                   <Button size="sm" variant="destructive" onClick={async () => { if (await confirm({ title: `Excluir o checklist "${selectedChecklist.title}"?` })) handleDelete(selectedChecklist.id); }}>
                      <Trash2 className="h-3 w-3 mr-1" /> Excluir
                    </Button>
                    <Button size="sm" variant="outline" onClick={() => handleExportPDF(selectedChecklist)}>
@@ -772,6 +774,7 @@ export const WorldClassChecklistSystem: React.FC = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        {ConfirmDialogElement}
       </div>
     </TooltipProvider>
   );

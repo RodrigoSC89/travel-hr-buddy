@@ -91,7 +91,7 @@ test.describe('PEOTRAM Compliance Validation', () => {
       await submitButton.click();
       
       // Should show validation error
-      const errorMessage = page.locator('text=Complete todos, text=Complete all, [role="alert"]');
+      const errorMessage = page.locator(':text("Complete todos"), :text("Complete all"), [role="alert"]');
       await expect(errorMessage).toBeVisible({ timeout: 5000 });
     }
   });
@@ -134,7 +134,7 @@ test.describe('PEOTRAM Compliance Validation', () => {
       await completedElement.first().click();
       
       // Check for signature hash
-      const signatureHash = page.locator('[data-testid="signature-hash"], .signature-hash, text=Assinatura');
+      const signatureHash = page.locator('[data-testid="signature-hash"], .signature-hash, :text("Assinatura")');
       await expect(signatureHash).toBeVisible({ timeout: 5000 });
     }
   });

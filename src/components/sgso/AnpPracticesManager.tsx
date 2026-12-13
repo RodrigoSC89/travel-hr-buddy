@@ -159,7 +159,7 @@ export const AnpPracticesManager: React.FC = () => {
         </CardHeader>
         <CardContent>
           <Tabs defaultValue="all" className="space-y-4">
-            <TabsList className="grid grid-cols-5 w-full">
+            <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-5 w-full">
               <TabsTrigger value="all">Todas ({ANP_PRACTICES.length})</TabsTrigger>
               <TabsTrigger value="compliant">Conformes ({compliantCount})</TabsTrigger>
               <TabsTrigger value="non_compliant">Não Conformes ({nonCompliantCount})</TabsTrigger>

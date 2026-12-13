@@ -84,7 +84,7 @@ export function RFQComparisonMatrix() {
       const { data } = await supabase
         .from("bid_submissions")
         .select("*, suppliers(company_name, rating, lead_time_days, certifications)")
-        .eq("requisition_id", selectedRFQ);
+        .eq("rfq_id", selectedRFQ);
       return (data || []).map((b: Record<string, unknown>): BidEntry => {
         const sup = b.suppliers as Record<string, unknown> | null;
         return {

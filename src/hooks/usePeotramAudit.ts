@@ -10,6 +10,7 @@ import { toast } from "sonner";
 import { logger } from "@/lib/logger";
 import { PEOTRAM_ELEMENTS, SCORE_CRITERIA } from "@/data/peotram-elements-data";
 import type { ScoreValue } from "@/data/peotram-elements-data";
+import { PEOTRAM_EVIDENCE_BUCKET } from "@/lib/storage/private-evidence";
 
 export interface ItemAuditState {
   score: ScoreValue;
@@ -290,7 +291,7 @@ export function usePeotramAudit() {
     const filePath = `${currentAuditId}/${itemId}/${Date.now()}.${fileExt}`;
 
     const { error } = await supabase.storage
-      .from("peotram-evidence")
+      .from(PEOTRAM_EVIDENCE_BUCKET)
       .upload(filePath, file);
 
     if (error) {
@@ -298,21 +299,20 @@ export function usePeotramAudit() {
       return null;
     }
 
-    const { data: { publicUrl } } = supabase.storage
-      .from("peotram-evidence")
-      .getPublicUrl(filePath);
+    // Private bucket: keep the object path; it is shown through a short-lived signed URL.
+    const storedPath = filePath;
 
     // Update local state
     setItemStates(prev => ({
       ...prev,
       [itemId]: {
         ...(prev[itemId] || { ...defaultItemState }),
-        photos: [...(prev[itemId]?.photos || []), publicUrl],
+        photos: [...(prev[itemId]?.photos || []), storedPath],
       },
     }));
 
     toast.success("Foto adicionada!");
-    return publicUrl;
+    return storedPath;
   }, [currentAuditId]);
 
   // Get state for item

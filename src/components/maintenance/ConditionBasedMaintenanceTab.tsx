@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 import {
   ResponsiveContainer, LineChart, Line, XAxis, YAxis,
   CartesianGrid, Tooltip
@@ -180,6 +181,8 @@ export function ConditionBasedMaintenanceTab() {
   };
 
   const selected = readings.find(r => r.id === selectedReading);
+  // Sem sensores IoT: leituras são estimadas a partir do condition_rating do PMS
+  const isSampleData = sensors.length === 0 && readings.length > 0;
 
   const exportCSV = () => {
     const header = "Equipment,Code,Type,Status,Value,Unit,Threshold,Last Reading,Next Due\n";
@@ -203,6 +206,12 @@ export function ConditionBasedMaintenanceTab() {
 
   return (
     <div className="space-y-6">
+      {isSampleData && (
+        <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <SampleDataBadge />
+          Leituras estimadas a partir da condição dos componentes PMS (sem sensores IoT conectados).
+        </div>
+      )}
       {/* KPI Cards */}
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[
@@ -305,6 +314,8 @@ export function ConditionBasedMaintenanceTab() {
             <CardTitle className="text-base flex items-center gap-2">
               <TrendingUp className="h-5 w-5 text-primary" />
               Tendência — {selected.equipmentName} ({selected.type === "vibration" ? "Vibração" : selected.type === "oil" ? "Óleo" : "Termografia"})
+              {/* Histórico gerado por generateHistoryFromCurrent (não há série histórica real) */}
+              <SampleDataBadge />
             </CardTitle>
           </CardHeader>
           <CardContent>

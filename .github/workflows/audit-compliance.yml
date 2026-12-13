@@ -1,16 +1,21 @@
+# DESATIVADO EM PUSH/SCHEDULE (só manual) — ver docs/mission/AUDITORIA_CI.md.
+# Motivo: scripts/generate_audit_report.py não existe; falharia sempre em push na main.
 name: Audit Compliance CI
 
 on:
-  push:
-    branches: [ main ]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash
+
 jobs:
   audit:
     name: 🧾 Geração de Relatório de Conformidade Técnica
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - name: Checkout repository

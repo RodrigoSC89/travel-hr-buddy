@@ -22,8 +22,10 @@ import { getVisualWorkflows } from "./workflow/types";
 import type { VisualWorkflow } from "./workflow/types";
 import { WorkflowTabs } from "./workflow/WorkflowTabs";
 import { NewWorkflowDialog, WorkflowDetailsDialog, VisualWorkflowDialog } from "./workflow/WorkflowDialogs";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 export default function WorkflowCommandCenter() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const { toast } = useToast();
   const {
     workflows, automationRules, isLoading,
@@ -182,7 +184,10 @@ export default function WorkflowCommandCenter() {
             onDetailsWorkflow={(w) => { setSelectedWorkflow(w); setShowDetails(true); }}
             onEditWorkflow={(w) => { setSelectedWorkflow(w); setShowNewWorkflow(true); }}
             onDuplicateWorkflow={(w) => createWorkflow({ ...w, name: `${w.name} (Cópia)`, status: "draft" })}
-            onDeleteWorkflow={deleteWorkflow}
+            onDeleteWorkflow={async (id: string) => {
+              const name = workflows.find(w => w.id === id)?.name;
+              if (await confirm({ title: name ? `Excluir o workflow "${name}"?` : "Excluir este workflow?" })) deleteWorkflow(id);
+            }}
             onToggleAutomationRule={toggleAutomationRule}
             onUseTemplate={handleUseTemplate}
             onSelectVisualWorkflow={setSelectedVisualWorkflow}
@@ -207,6 +212,7 @@ export default function WorkflowCommandCenter() {
           workflow={selectedVisualWorkflow}
           onClose={() => setSelectedVisualWorkflow(null)}
         />
+      {ConfirmDialogElement}
       </div>
     </>
   );

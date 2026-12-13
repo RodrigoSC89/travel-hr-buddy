@@ -3,7 +3,7 @@
  * Premium layout with glassmorphism, health monitoring, and global overlays
  */
 import { Suspense, lazy } from "react";
-import { Outlet } from "react-router-dom";
+import { Outlet, useLocation } from "react-router-dom";
 import { SmoothPageTransition } from "@/components/ui/SmoothPageTransition";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/layout/app-sidebar";
@@ -34,10 +34,6 @@ const ProductOnboardingTour = lazy(() =>
 const OfflineStatusBar = lazy(() => 
   import("@/components/offline/OfflineStatusBar").then(mod => ({ default: mod.OfflineStatusBar }))
 );
-const CommandPalette = lazy(() => import("@/components/shared/CommandPalette"));
-const CommandPaletteDialogLazy = lazy(() => 
-  import("@/components/ui/CommandPaletteDialog").then(mod => ({ default: mod.CommandPaletteDialog }))
-);
 const GlobalAIAssistant = lazy(() => 
   import("@/components/ai/GlobalAIAssistant").then(mod => ({ default: mod.GlobalAIAssistant }))
 );
@@ -59,9 +55,6 @@ const UpdatePrompt = lazy(() =>
 const KeyboardShortcutsPanel = lazy(() => 
   import("@/components/shared/KeyboardShortcutsPanel").then(mod => ({ default: mod.KeyboardShortcutsPanel }))
 );
-const SpotlightSearch = lazy(() => 
-  import("@/components/shared/SpotlightSearch").then(mod => ({ default: mod.SpotlightSearch }))
-);
 const SmartContextActionsBar = lazy(() => 
   import("@/components/layout/SmartContextActionsBar").then(mod => ({ default: mod.SmartContextActionsBar }))
 );
@@ -75,6 +68,8 @@ export const AuthenticatedLayout = () => {
   useEventReactor();
   useTacticalMonitor({ enabled: true, autoResolveThreshold: 0.80 });
   const { alerts, dismissAlert } = useAutonomousMonitor({ enabled: true });
+  const { pathname } = useLocation();
+  const isPeotramRoute = pathname.startsWith("/peotram");
 
   return (
     <SidebarProvider defaultOpen={true}>
@@ -91,7 +86,8 @@ export const AuthenticatedLayout = () => {
           <Suspense fallback={null}><SmartContextActionsBar /></Suspense>
           {/* Operational Pulse Strip - live KPI indicators */}
           <Suspense fallback={null}><OperationalPulseStrip /></Suspense>
-          <main className="flex-1 overflow-auto px-3 pb-24 md:px-6 md:pb-6 lg:px-8 xl:px-10 2xl:px-12">
+          {/* Scroll container. The single <main> landmark is in App.tsx (skip-link target). */}
+          <div className="flex-1 overflow-auto px-3 pb-24 md:px-6 md:pb-6 lg:px-8 xl:px-10 2xl:px-12">
             {alerts.length > 0 && (
               <div className="mt-3 mb-1">
                 <Suspense fallback={null}>
@@ -106,19 +102,20 @@ export const AuthenticatedLayout = () => {
                 </SmoothPageTransition>
               </RouteModuleGuard>
             </ModuleErrorBoundary>
-          </main>
+          </div>
         </div>
         <MobileBottomNav />
         <Suspense fallback={null}><ProductOnboardingTour /></Suspense>
         <Suspense fallback={null}><OfflineStatusBar position="bottom" showDetails={true} /></Suspense>
-        <Suspense fallback={null}><CommandPalette /></Suspense>
-        <Suspense fallback={null}><CommandPaletteDialogLazy /></Suspense>
+        {/* Global search: a single palette (SimpleGlobalSearch in the header) owns Ctrl/Cmd+K.
+            CommandPalette, CommandPaletteDialog and SpotlightSearch were also mounted here and
+            all opened at once on Ctrl+K (4 overlapping dialogs). */}
         <Suspense fallback={null}><GlobalAIAssistant /></Suspense>
         <Suspense fallback={null}><InstallPrompt /></Suspense>
         <Suspense fallback={null}><UpdatePrompt /></Suspense>
         <Suspense fallback={null}><KeyboardShortcutsPanel /></Suspense>
-        <Suspense fallback={null}><SpotlightSearch /></Suspense>
-        <Suspense fallback={null}><PEOTRAMVoiceButton /></Suspense>
+        {/* Voice button only where it applies (PEOTRAM screens) — it was floating over every page */}
+        {isPeotramRoute && <Suspense fallback={null}><PEOTRAMVoiceButton /></Suspense>}
         {/* FloatingActionButton removed from global layout - 
             GlobalAIAssistant (right-4) + PEOTRAMVoiceButton (right-20) already occupy the corner.
             FAB actions (search, notifications, settings) are accessible via header/sidebar */}

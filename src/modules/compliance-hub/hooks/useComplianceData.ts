@@ -185,7 +185,7 @@ export function useComplianceData() {
       const { data: alertsData } = await supabase
         .from('soc_alerts')
         .select('*')
-        .eq('is_resolved', false)
+        .is('resolved_at', null)
         .order('created_at', { ascending: false })
         .limit(20);
 
@@ -196,7 +196,7 @@ export function useComplianceData() {
           title: String(alert.title || 'Alerta'),
           message: String(alert.message || ''),
           severity: mapAlertSeverity(alert.severity as string),
-          relatedItemId: String(alert.related_id || ''),
+          relatedItemId: String(alert.source_reference_id || ''),
           relatedItemType: 'certificate',
           createdAt: String(alert.created_at),
           isRead: Boolean(alert.acknowledged_at),

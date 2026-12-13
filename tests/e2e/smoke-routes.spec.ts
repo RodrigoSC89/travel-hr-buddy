@@ -4,6 +4,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { NO_SESSION } from "./common/session";
 import { setupConsoleErrorListener, filterCriticalErrors } from './test-utils';
 
 const CRITICAL_ROUTES = [
@@ -63,14 +64,18 @@ test.describe('Smoke Tests - Critical Routes', () => {
 });
 
 test.describe('Smoke Tests - Auth Flow', () => {
+  test.use({ storageState: NO_SESSION }); // flow starts signed out
   test('should display login form on unauthenticated access', async ({ page }) => {
     await page.goto('/');
     
-    // Should see login elements or be redirected to login
-    const hasLoginForm = await page.locator('input[type="email"], input[type="password"], [data-testid="login-form"]').first().isVisible().catch(() => false);
-    const isOnLoginPage = page.url().includes('login') || page.url().includes('auth');
-    
-    expect(hasLoginForm || isOnLoginPage).toBeTruthy();
+    // Should see login elements or be redirected to login. The redirect happens
+    // client-side after the auth check, so poll instead of reading once at "load"
+    // (same criterion; the single read raced the redirect).
+    await expect.poll(async () => {
+      const hasLoginForm = await page.locator('input[type="email"], input[type="password"], [data-testid="login-form"]').first().isVisible().catch(() => false);
+      const isOnLoginPage = page.url().includes('login') || page.url().includes('auth');
+      return hasLoginForm || isOnLoginPage;
+    }).toBeTruthy();
   });
 
   test('should handle invalid login attempt', async ({ page }) => {

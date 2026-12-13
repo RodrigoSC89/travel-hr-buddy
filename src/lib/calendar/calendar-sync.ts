@@ -4,6 +4,8 @@
  * For crew schedules, training, maintenance, audits
  */
 
+import { getEdgeFunctionUrl } from "@/lib/supabase/edge-function-helper";
+
 export interface CalendarEvent {
   id: string;
   title: string;
@@ -233,7 +235,7 @@ export function getCalendarSubscriptionUrl(
   crewMemberId?: string,
   categories?: string[]
 ): string {
-  const baseUrl = "https://vnbptmixvwropvanyhdb.supabase.co/functions/v1/ical-feed";
+  const baseUrl = getEdgeFunctionUrl("ical-feed");
   const params = new URLSearchParams();
   
   if (vesselId) params.set("vessel", vesselId);

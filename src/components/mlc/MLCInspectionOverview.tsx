@@ -102,11 +102,13 @@ export function MLCInspectionOverview({
       const { data } = await supabase
         .from("crew_wellbeing_scores")
         .select("overall_score")
-        .order("assessment_date", { ascending: false })
+        .order("calculated_at", { ascending: false })
         .limit(50);
-      if (!data?.length) return { crewSatisfaction: 85, workingHoursCompliance: 75 };
-      const avg = Math.round(data.reduce((a: number, d: { overall_score: number | null }) => a + (d.overall_score || 0), 0) / data.length);
-      return { crewSatisfaction: avg, workingHoursCompliance: avg > 0 ? avg - 10 : 75 };
+      // Wellbeing average only from real scores. Work-hour compliance has no source here,
+      // so it is reported as unavailable instead of being derived or defaulted.
+      const scores = (data || []).map((d: { overall_score: number | null }) => d.overall_score).filter((v): v is number => v !== null);
+      const crewSatisfaction = scores.length ? Math.round(scores.reduce((a, v) => a + v, 0) / scores.length) : null;
+      return { crewSatisfaction, workingHoursCompliance: null as number | null };
     },
   });
 
@@ -131,7 +133,7 @@ export function MLCInspectionOverview({
     },
   });
 
-  const surveyResults = surveyData || { crewSatisfaction: 85, workingHoursCompliance: 75 };
+  const surveyResults = surveyData || { crewSatisfaction: null as number | null, workingHoursCompliance: null as number | null };
 
   const defaultFindings: Finding[] = findings.length > 0 ? findings : (realFindings && realFindings.length > 0 ? realFindings : [
     { id: '1', name: 'Medical Facilities', category: 'Labor Standards', status: 'open', correctiveAction: 'Contracts to be provided.' },
@@ -456,16 +458,16 @@ export function MLCInspectionOverview({
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Crew Satisfaction</span>
-                      <span className="font-semibold">{surveyResults.crewSatisfaction}%</span>
+                      <span className="font-semibold">{surveyResults.crewSatisfaction === null ? "Sem dados" : `${surveyResults.crewSatisfaction}%`}</span>
                     </div>
-                    <Progress value={surveyResults.crewSatisfaction} className="h-2" />
+                    <Progress value={surveyResults.crewSatisfaction ?? 0} className="h-2" />
                   </div>
                   <div>
                     <div className="flex justify-between text-sm mb-1">
                       <span>Working Hours Compliance</span>
-                      <span className="font-semibold">{surveyResults.workingHoursCompliance}%</span>
+                      <span className="font-semibold">{surveyResults.workingHoursCompliance === null ? "Sem fonte de dados" : `${surveyResults.workingHoursCompliance}%`}</span>
                     </div>
-                    <Progress value={surveyResults.workingHoursCompliance} className="h-2" />
+                    <Progress value={surveyResults.workingHoursCompliance ?? 0} className="h-2" />
                   </div>
                 </div>
                 <p className="text-xs text-muted-foreground mt-3">

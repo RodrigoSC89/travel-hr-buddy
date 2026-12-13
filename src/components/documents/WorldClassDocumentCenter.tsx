@@ -33,6 +33,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useDocumentsCRUD } from "@/hooks/useDocumentsCRUD";
 import type { DocumentRecord, CreateDocumentInput } from "@/hooks/useDocumentsCRUD";
 import { createPDF } from "@/lib/pdf/lazy-pdf";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 // ==================== HELPERS ====================
 
@@ -67,6 +68,7 @@ const getTypeIcon = (type: string) => {
 export const WorldClassDocumentCenter: React.FC = () => {
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [activeTab, setActiveTab] = useState("documents");
   const [viewMode, setViewMode] = useState<"grid" | "list">("list");
   const [searchTerm, setSearchTerm] = useState("");
@@ -137,7 +139,11 @@ export const WorldClassDocumentCenter: React.FC = () => {
     setNewTitle("");
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string, title?: string) => {
+    const ok = await confirm({
+      title: title ? `Excluir o documento "${title}"?` : "Excluir este documento?",
+    });
+    if (!ok) return;
     deleteDocument.mutate(id);
     setIsDetailOpen(false);
   };
@@ -608,7 +614,7 @@ export const WorldClassDocumentCenter: React.FC = () => {
                       <RefreshCw className="h-4 w-4 mr-1" /> Reativar
                     </Button>
                   )}
-                  <Button variant="destructive" size="sm" onClick={() => handleDelete(selectedDoc.id)}>
+                  <Button variant="destructive" size="sm" onClick={() => handleDelete(selectedDoc.id, selectedDoc.title)}>
                     <Trash2 className="h-4 w-4 mr-1" /> Excluir
                   </Button>
                 </DialogFooter>
@@ -660,6 +666,7 @@ export const WorldClassDocumentCenter: React.FC = () => {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+        {ConfirmDialogElement}
       </div>
     </TooltipProvider>
   );

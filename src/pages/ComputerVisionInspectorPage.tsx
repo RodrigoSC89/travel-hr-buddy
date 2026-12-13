@@ -17,6 +17,7 @@ import { Loader2, Camera, Eye, AlertTriangle, CheckCircle, Upload, FileImage, Bo
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useDropzone } from "react-dropzone";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface InspectionResult {
   overallCondition: "good" | "fair" | "poor" | "critical";
@@ -113,7 +114,7 @@ Responda em formato JSON válido com a estrutura:
       // Try to parse JSON from response
       let parsed: InspectionResult;
       try {
-        const jsonMatch = data?.response?.match(/\{[\s\S]*\}/);
+        const jsonMatch = aiChatText(data).match(/\{[\s\S]*\}/);
         parsed = jsonMatch ? JSON.parse(jsonMatch[0]) : null;
         if (!parsed) throw new Error("No JSON");
         parsed.timestamp = new Date().toISOString();
@@ -125,7 +126,7 @@ Responda em formato JSON válido com a estrutura:
             { id: "DEF-001", description: "Corrosão superficial identificada", severity: "minor", location: category, recommendation: "Lixar e aplicar pintura anticorrosiva" },
             { id: "DEF-002", description: "Verificar certificados de calibração", severity: "major", location: category, recommendation: "Solicitar recalibração ao fabricante" },
           ],
-          summary: data?.response?.substring(0, 300) || "Análise concluída. Verificar deficiências identificadas.",
+          summary: aiChatText(data).substring(0, 300) || "Análise concluída. Verificar deficiências identificadas.",
           timestamp: new Date().toISOString(),
         };
       }

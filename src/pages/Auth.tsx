@@ -6,6 +6,12 @@ import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
+import { shouldRenderDecorative3D } from "@/lib/device-capabilities";
+import { isCorruptedStoredSession } from "@/lib/auth/stored-session";
+
+// Evaluated once per page load: slow/satellite links skip the 3D background
+const renderOcean3D = shouldRenderDecorative3D();
+
 const OceanScene = lazy(() =>
   import("@/components/3d/OceanScene").then(m => ({ default: m.OceanScene }))
 );
@@ -16,7 +22,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Separator } from "@/components/ui/separator";
-import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/contexts/AuthContext";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -103,7 +108,7 @@ const Auth: React.FC = () => {
             const value = localStorage.getItem(key);
             if (value) {
               const parsed = JSON.parse(value);
-              if (parsed?.refresh_token && parsed.refresh_token.length < 20) {
+              if (isCorruptedStoredSession(parsed)) {
                 localStorage.removeItem(key);
               }
             }
@@ -385,9 +390,11 @@ const Auth: React.FC = () => {
   return (
     <div className="min-h-screen min-h-dvh flex items-center justify-center p-3 sm:p-6 overflow-hidden relative" style={{ background: '#040a18' }}>
       {/* === 3D OCEAN SCENE BACKGROUND === */}
-      <Suspense fallback={null}>
-        <OceanScene className="opacity-40" />
-      </Suspense>
+      {renderOcean3D && (
+        <Suspense fallback={null}>
+          <OceanScene className="opacity-40" />
+        </Suspense>
+      )}
 
       {/* === CINEMATIC DEEP OCEAN OVERLAYS === */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
@@ -549,16 +556,16 @@ const Auth: React.FC = () => {
           {/* 7 Mega-Hubs */}
           <div className="space-y-3">
             <span className="text-xs font-semibold uppercase tracking-wider" style={{ color: 'hsla(210, 30%, 55%, 0.6)' }}>
-              7 Mega-Hubs • 75+ Módulos
+              Áreas da plataforma
             </span>
             <div className="grid grid-cols-2 gap-2.5">
               {[
-                { name: 'Comando', desc: 'NOC, SOC, Alertas', icon: Compass, badge: '7' },
-                { name: 'Operações', desc: 'Frota, Viagens', icon: Ship, badge: '7' },
-                { name: 'Manutenção', desc: 'Preditiva, ESG', icon: Wrench, badge: '8' },
-                { name: 'Inteligência IA', desc: '10 Agentes, Chat', icon: Brain, badge: '11' },
-                { name: 'Rastreamento', desc: 'AIS, SATCOM, IoT', icon: Satellite, badge: '8' },
-                { name: 'Compliance', desc: '12 Auditorias', icon: Shield, badge: '22' },
+                { name: 'Frota & Operações', desc: 'Frota, viagens, portos', icon: Ship },
+                { name: 'Rastreamento', desc: 'AIS, satélite, clima', icon: Satellite },
+                { name: 'Manutenção', desc: 'Preditiva, docagem, ESG', icon: Wrench },
+                { name: 'Tripulação', desc: 'Escala, competências', icon: Users },
+                { name: 'Compliance', desc: 'Auditorias, certificados', icon: Shield },
+                { name: 'Inteligência Artificial', desc: 'Agentes, chat, análises', icon: Brain },
               ].map((hub, index) => (
                 <motion.div
                   key={hub.name}
@@ -580,9 +587,6 @@ const Auth: React.FC = () => {
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1.5">
                       <span className="text-xs font-semibold truncate text-white/90">{hub.name}</span>
-                      <Badge variant="secondary" className="text-[9px] px-1.5 py-0 h-4 shrink-0 font-bold bg-primary/15 text-primary border-primary/20">
-                        {hub.badge}
-                      </Badge>
                     </div>
                     <p className="text-[10px] truncate" style={{ color: 'hsla(210, 30%, 55%, 0.6)' }}>{hub.desc}</p>
                   </div>
@@ -1063,25 +1067,7 @@ const Auth: React.FC = () => {
               Conheça o Sistema Nauti One
             </Button>
 
-            {/* Live System Stats */}
-            <motion.div
-              initial={{ opacity: 0, y: 8 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 1.6 }}
-              className="flex items-center justify-center gap-4 text-[10px]"
-              style={{ color: 'hsla(210,30%,50%,0.5)' }}
-            >
-              <span className="flex items-center gap-1">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Sistema Online
-              </span>
-              <span>•</span>
-              <span>720+ tabelas</span>
-              <span>•</span>
-              <span>100% RLS</span>
-              <span>•</span>
-              <span>Enterprise Grade</span>
-            </motion.div>
+            {/* Static status claims ("Sistema Online", "100% RLS") were not backed by any check: removed. */}
           </motion.div>
 
           {/* Footer */}

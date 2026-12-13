@@ -12,11 +12,6 @@ import {
   BarChart3, Target, FileText
 } from 'lucide-react';
 import { useOVIDInspection, OVIDInspection } from '@/hooks/useOVIDInspection';
-import { OVIQ4_CHAPTERS } from '@/data/oviq4-complete-data';
-import { 
-  RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, 
-  Radar, ResponsiveContainer, Legend
-} from 'recharts';
 
 interface OVIDInspectionComparisonProps {
   preSelectedInspectionId?: string;
@@ -86,22 +81,9 @@ export const OVIDInspectionComparison: React.FC<OVIDInspectionComparisonProps> =
     };
   }, [inspection1, inspection2]);
 
-  // Radar chart data for comparison
-  const radarData = useMemo(() => {
-    if (!inspection1 || !inspection2) return [];
-
-    return OVIQ4_CHAPTERS.slice(0, 8).map((ch, i) => {
-      // Simulated data based on overall scores
-      const base1 = inspection1.compliance_score;
-      const base2 = inspection2.compliance_score;
-      return {
-        chapter: `Cap ${ch.id}`,
-        name: ch.name,
-        inspection1: Math.max(50, base1 - (i * 3) + (((i * 7 + 3) % 10))),
-        inspection2: Math.max(50, base2 - (i * 3) + (((i * 11 + 5) % 10))),
-      };
-    });
-  }, [inspection1, inspection2]);
+  // Per-chapter scores are not stored for OVID inspections. The previous radar derived
+  // them from the overall score with a formula, which presented invented numbers as
+  // chapter results; it is replaced by an explicit note until chapter data exists.
 
   const getDiffBadge = (diff: number, inverse = false) => {
     const isPositive = inverse ? diff < 0 : diff > 0;
@@ -425,28 +407,10 @@ export const OVIDInspectionComparison: React.FC<OVIDInspectionComparisonProps> =
               </CardDescription>
             </CardHeader>
             <CardContent>
-              <ResponsiveContainer width="100%" height={350}>
-                <RadarChart data={radarData}>
-                  <PolarGrid className="stroke-muted" />
-                  <PolarAngleAxis dataKey="chapter" className="text-xs" />
-                  <PolarRadiusAxis angle={30} domain={[0, 100]} />
-                  <Radar
-                    name="Inspeção 1"
-                    dataKey="inspection1"
-                    stroke="hsl(var(--primary))"
-                    fill="hsl(var(--primary))"
-                    fillOpacity={0.3}
-                  />
-                  <Radar
-                    name="Inspeção 2"
-                    dataKey="inspection2"
-                    stroke="hsl(217, 91%, 60%)"
-                    fill="hsl(217, 91%, 60%)"
-                    fillOpacity={0.2}
-                  />
-                  <Legend />
-                </RadarChart>
-              </ResponsiveContainer>
+              <p className="text-sm text-muted-foreground">
+                As inspeções registradas não têm notas por capítulo OVIQ4; apenas a nota geral é comparada acima.
+                O radar por capítulo aparecerá quando as notas por capítulo forem registradas.
+              </p>
             </CardContent>
           </Card>
 

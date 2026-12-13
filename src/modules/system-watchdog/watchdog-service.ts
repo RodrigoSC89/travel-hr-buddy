@@ -101,7 +101,7 @@ class WatchdogService {
 
       if (error) {
         // Fallback to a simple connection test if health_check RPC doesn't exist
-        const { error: fallbackError } = await supabase.from("profiles").select("count").limit(1).single();
+        const { error: fallbackError } = await supabase.from("profiles").select("id", { count: "exact", head: true });
         const fallbackLatency = Date.now() - startTime;
         
         if (fallbackError) {

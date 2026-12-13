@@ -25,6 +25,7 @@ import { fromUntyped } from "@/integrations/supabase/untyped-client";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { differenceInDays, format, addDays } from "date-fns";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend, LineChart, Line, AreaChart, Area,
@@ -93,6 +94,7 @@ interface ClaimRow {
 }
 
 export function InsurancePIManager() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [activeTab, setActiveTab] = useState("policies");
   const [showNewPolicy, setShowNewPolicy] = useState(false);
   const [showNewClaim, setShowNewClaim] = useState(false);
@@ -426,9 +428,9 @@ export function InsurancePIManager() {
                           </Badge>
                         </td>
                         <td className="p-2 text-center">
-                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={() => {
-                            if (confirm("Delete this policy?")) deletePolicy.mutate(p.id);
-                          }} aria-label="Delete policy"><Trash2 className="h-3.5 w-3.5" /></Button>
+                          <Button size="icon" variant="ghost" className="h-7 w-7 text-destructive" onClick={async () => {
+                            if (await confirm({ title: `Excluir a apólice ${p.insurer || ''}?`.replace(' ?', '?') })) deletePolicy.mutate(p.id);
+                          }} aria-label={`Excluir apólice ${p.insurer || ''}`.trim()}><Trash2 className="h-3.5 w-3.5" /></Button>
                         </td>
                       </tr>
                     ))}
@@ -854,6 +856,7 @@ export function InsurancePIManager() {
           </div>
         </DialogContent>
       </Dialog>
+      {ConfirmDialogElement}
     </div>
   );
 }

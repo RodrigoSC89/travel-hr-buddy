@@ -21,6 +21,7 @@ import { fromUntyped } from "@/integrations/supabase/untyped-client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface GapItem {
   id: string;
@@ -180,7 +181,7 @@ Identifique gaps, severidades, ações corretivas e referências cruzadas entre 
       setPhase("Processando resultados...");
       setProgress(90);
 
-      const responseText = data?.choices?.[0]?.message?.content || "";
+      const responseText = aiChatText(data) || "";
       try {
         const jsonMatch = responseText.match(/\{[\s\S]*\}/);
         if (jsonMatch) {

@@ -22,6 +22,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface InterviewQuestion {
   id: string;
@@ -182,7 +183,7 @@ Módulo: ${moduleName}. Mix de dificuldades. Perguntas devem ser específicas e 
 
       if (error) throw error;
 
-      const responseText = data?.choices?.[0]?.message?.content || "";
+      const responseText = aiChatText(data) || "";
       const jsonMatch = responseText.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);
@@ -246,7 +247,7 @@ Avalie a qualidade e completude da resposta.`,
 
       if (error) throw error;
 
-      const responseText = data?.choices?.[0]?.message?.content || "";
+      const responseText = aiChatText(data) || "";
       const jsonMatch = responseText.match(/\{[\s\S]*\}/);
       let evaluation: ResponseEvaluation = {
         score: 50, feedback: responseText, covered_topics: [],

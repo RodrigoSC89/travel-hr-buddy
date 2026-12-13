@@ -281,7 +281,8 @@
     "enableHighContrast": "تفعيل التباين العالي",
     "disableHighContrast": "تعطيل التباين العالي",
     "commandPalette": "لوحة الأوامر (⌘K)",
-    "breadcrumb": "مسار التنقل"
+    "breadcrumb": "مسار التنقل",
+    "home": "الصفحة الرئيسية"
   },
   "breadcrumbs": {
     "dashboard": "لوحة القيادة",

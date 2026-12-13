@@ -219,7 +219,7 @@ export function PEODPAuditForm({
 
       {/* Section tabs */}
       <Tabs value={activeSection} onValueChange={(v) => setActiveSection(v as PEODPSection)}>
-        <TabsList className="grid w-full grid-cols-6 h-auto">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-6 h-auto">
           {PEODP_SECTIONS.map(section => {
             const Icon = SECTION_ICONS[section.icon] || FileText;
             const stats = sectionStats[section.id];

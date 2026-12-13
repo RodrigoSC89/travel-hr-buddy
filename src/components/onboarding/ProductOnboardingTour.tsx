@@ -47,7 +47,7 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
     {
       element: '[data-tour="dashboard"]',
       popover: {
-        title: '📊 Dashboard Principal',
+        title: '🏠 Início — Visão geral',
         description: 'Visão geral de toda sua operação marítima em tempo real. KPIs, alertas e status da frota.',
         side: 'bottom',
         align: 'start'
@@ -56,7 +56,7 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
     {
       element: '[data-tour="fleet"]',
       popover: {
-        title: '🚢 Gestão de Frota',
+        title: '🚢 Frota & Operações',
         description: 'Acompanhe todas as embarcações, posições em tempo real via AIS e status operacional.',
         side: 'right',
         align: 'start'
@@ -65,7 +65,7 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
     {
       element: '[data-tour="crew"]',
       popover: {
-        title: '👥 Gestão de Tripulação',
+        title: '👥 Tripulação',
         description: 'Controle completo de tripulantes: certificações, escalas, documentos e compliance MLC 2006.',
         side: 'right',
         align: 'start'
@@ -74,7 +74,7 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
     {
       element: '[data-tour="documents"]',
       popover: {
-        title: '📄 Documentos',
+        title: '📚 Gestão & Documentos',
         description: 'Central de documentos com OCR inteligente, versionamento e alertas de vencimento.',
         side: 'right',
         align: 'start'
@@ -83,7 +83,7 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
     {
       element: '[data-tour="compliance"]',
       popover: {
-        title: '✅ Compliance & SGSO',
+        title: '🛡️ Compliance',
         description: 'Auditorias, checklists e conformidade com normas marítimas (ISM, ISPS, MLC).',
         side: 'right',
         align: 'start'
@@ -92,7 +92,7 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
     {
       element: '[data-tour="ai-assistant"]',
       popover: {
-        title: '🤖 Assistente IA',
+        title: '🤖 Inteligência Artificial',
         description: 'Pergunte qualquer coisa! O Nauti Brain está pronto para ajudar com análises, relatórios e decisões.',
         side: 'left',
         align: 'start'
@@ -101,8 +101,8 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
     {
       element: '[data-tour="analytics"]',
       popover: {
-        title: '📈 Analytics',
-        description: 'Relatórios avançados, previsões e insights baseados em IA para otimizar sua operação.',
+        title: '🧭 Todos os módulos',
+        description: 'Não achou algo no menu? Em Início › Todos os módulos você busca qualquer funcionalidade pelo nome.',
         side: 'right',
         align: 'start'
       }
@@ -110,7 +110,7 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
     {
       element: '[data-tour="settings"]',
       popover: {
-        title: '⚙️ Configurações',
+        title: '⚙️ Sistema e preferências',
         description: 'Personalize o sistema, gerencie usuários e configure integrações.',
         side: 'left',
         align: 'end'
@@ -165,12 +165,12 @@ export const ProductOnboardingTour: React.FC<OnboardingTourProps> = ({
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-3 my-4">
-          <FeatureCard icon={<Ship />} title="Frota" desc="Rastreamento AIS" />
+          <FeatureCard icon={<Ship />} title="Frota & Operações" desc="Viagens, portos, AIS" />
           <FeatureCard icon={<Users />} title="Tripulação" desc="Gestão completa" />
           <FeatureCard icon={<FileText />} title="Documentos" desc="OCR inteligente" />
           <FeatureCard icon={<Shield />} title="Compliance" desc="MLC, ISM, ISPS" />
-          <FeatureCard icon={<BarChart3 />} title="Analytics" desc="IA preditiva" />
-          <FeatureCard icon={<MessageSquare />} title="IA Assistant" desc="24/7 disponível" />
+          <FeatureCard icon={<BarChart3 />} title="Manutenção" desc="Preditiva e docagem" />
+          <FeatureCard icon={<MessageSquare />} title="Inteligência Artificial" desc="Assistente 24/7" />
         </div>
 
         <DialogFooter className="gap-2">

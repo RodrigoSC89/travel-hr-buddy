@@ -346,7 +346,7 @@ export class InspectorProfileManager {
     const feedbacks = await supabase
       .from('ai_inspection_feedback')
       .select('*')
-      .eq('inspector_profile', inspectorId)
+      .eq('inspector_id', inspectorId)
       .order('created_at', { ascending: false })
       .limit(100);
 

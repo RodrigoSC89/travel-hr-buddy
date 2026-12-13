@@ -23,7 +23,11 @@ const browsers = [
 
 browsers.forEach(({ name, device }) => {
   test.describe(`Cross-Browser: ${name}`, () => {
-    test.use(device);
+    // Device emulation (viewport, UA, touch). The browser engine itself cannot be
+    // switched inside a describe group; engines are chosen by config projects.
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { defaultBrowserType: _engine, ...emulation } = device;
+    test.use(emulation);
 
     criticalRoutes.forEach(route => {
       test(`should load ${route} correctly`, async ({ page }) => {

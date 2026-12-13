@@ -22,6 +22,7 @@ import {
   TrendingUp, Award
 } from "lucide-react";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
   PieChart, Pie, Cell, Legend
@@ -69,6 +70,7 @@ const DEFAULT_WORK_ITEMS = [
 const CHART_COLORS = ['hsl(var(--primary))', 'hsl(var(--warning))', 'hsl(var(--success))', 'hsl(var(--destructive))', 'hsl(210,70%,55%)', 'hsl(280,60%,55%)'];
 
 export function DryDockPlanner() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [selectedProject, setSelectedProject] = useState<string | null>(null);
   const [addDialog, setAddDialog] = useState(false);
   const [activeTab, setActiveTab] = useState("projects");
@@ -255,7 +257,7 @@ export function DryDockPlanner() {
                             <SelectContent>{Object.entries(STATUS_CONFIG).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent>
                           </Select>
                           <Button size="sm" variant="outline" onClick={() => setSelectedProject(isExpanded ? null : project.id)}><Eye className="h-3 w-3" /></Button>
-                          <Button size="sm" variant="ghost" className="text-destructive" onClick={() => deleteMutation.mutate(project.id)}><Trash2 className="h-3 w-3" /></Button>
+                          <Button size="sm" variant="ghost" className="text-destructive" aria-label={`Excluir projeto de docagem ${project.vessel_name}`} onClick={async () => { if (await confirm({ title: `Excluir o projeto de docagem de ${project.vessel_name}?` })) deleteMutation.mutate(project.id); }}><Trash2 className="h-3 w-3" /></Button>
                         </div>
                       </div>
                       <div className="grid md:grid-cols-2 gap-3">
@@ -388,6 +390,7 @@ export function DryDockPlanner() {
           </div>
         </DialogContent>
       </Dialog>
+      {ConfirmDialogElement}
     </div>
   );
 }

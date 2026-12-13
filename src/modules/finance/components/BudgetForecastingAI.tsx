@@ -20,6 +20,7 @@ import {
 import { toast } from 'sonner';
 import { fromUntyped } from '@/integrations/supabase/untyped-client';
 import { supabase } from '@/integrations/supabase/client';
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface BudgetCategory {
   id: string;
@@ -125,7 +126,7 @@ export function BudgetForecastingAI() {
       }));
       
       toast.success('Análise concluída!', {
-        description: aiResult?.response ? 'Previsões atualizadas com IA' : 'Previsões atualizadas com dados mais recentes'
+        description: aiChatText(aiResult) ? 'Previsões atualizadas com IA' : 'Previsões atualizadas com dados mais recentes'
       });
     } catch (err) {
       // Fallback to deterministic adjustments if AI unavailable

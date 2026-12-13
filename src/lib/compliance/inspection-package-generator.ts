@@ -43,7 +43,7 @@ export interface PackageAuditRecord {
   id: string;
   type: string;
   date: string;
-  score: number;
+  score: number | null;
   findings: number;
   status: string;
 }
@@ -156,73 +156,85 @@ function generateChecksum(content: string): string {
 }
 
 /**
- * Fetch vessel documents from database
+ * Inspection packages go to inspectors: every row below comes from the database.
+ * Nothing is simulated. Empty tables give empty sections, and a query error aborts
+ * generation instead of producing a package that looks complete.
+ */
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+function documentStatus(expiry: string | null): PackageDocument['status'] {
+  if (!expiry) return 'missing';
+  const days = (new Date(expiry).getTime() - Date.now()) / DAY_MS;
+  if (days < 0) return 'expired';
+  if (days <= 90) return 'expiring';
+  return 'valid';
+}
+
+/**
+ * Fetch vessel statutory certificates (vessel_certificates)
  */
 async function fetchVesselDocuments(vesselId?: string): Promise<PackageDocument[]> {
-  const documents: PackageDocument[] = [];
-  const now = new Date();
-
-  try {
-    // Simulated document status (would come from documents table)
-    const simulatedDocs: PackageDocument[] = [
-      { name: 'Safety Management Certificate', category: 'Statutory', status: 'valid', expiryDate: '2026-03-15' },
-      { name: 'Document of Compliance', category: 'Statutory', status: 'valid', expiryDate: '2025-12-01' },
-      { name: 'Load Line Certificate', category: 'Statutory', status: 'valid', expiryDate: '2026-06-30' },
-      { name: 'IOPP Certificate', category: 'Environmental', status: 'expiring', expiryDate: '2025-02-28' },
-      { name: 'Safety Radio Certificate', category: 'Safety', status: 'valid', expiryDate: '2026-01-15' },
-      { name: 'ISSC Certificate', category: 'Security', status: 'valid', expiryDate: '2025-08-20' },
-      { name: 'Crew Training Records', category: 'Crew', status: 'valid' },
-      { name: 'Drill Records', category: 'Safety', status: 'valid' },
-      { name: 'Maintenance Logs', category: 'Operations', status: 'valid' },
-      { name: 'Oil Record Book', category: 'Environmental', status: 'valid' },
-    ];
-
-    return simulatedDocs;
-  } catch (error) {
+  let query = supabase
+    .from('vessel_certificates')
+    .select('certificate_name, category, expiry_date, file_url')
+    .order('expiry_date', { ascending: true });
+  if (vesselId) query = query.eq('vessel_id', vesselId);
+  const { data, error } = await query;
+  if (error) {
     logger.error('Error fetching vessel documents', { error });
-    return documents;
+    throw new Error('Não foi possível ler os certificados da embarcação; o pacote não foi gerado.');
   }
+  return (data || []).map((d) => ({
+    name: d.certificate_name,
+    category: d.category,
+    status: documentStatus(d.expiry_date),
+    expiryDate: d.expiry_date || undefined,
+    filePath: d.file_url || undefined,
+  }));
 }
 
 /**
- * Fetch audit records
+ * Fetch audit records (internal_audits)
  */
 async function fetchAuditRecords(vesselId?: string): Promise<PackageAuditRecord[]> {
-  const records: PackageAuditRecord[] = [];
-
-  try {
-    // Simulated audit records
-    const simulatedAudits: PackageAuditRecord[] = [
-      { id: '1', type: 'ISM Internal Audit', date: '2024-11-15', score: 92, findings: 3, status: 'Closed' },
-      { id: '2', type: 'ISPS Audit', date: '2024-10-20', score: 88, findings: 2, status: 'Closed' },
-      { id: '3', type: 'Pre-PSC Inspection', date: '2024-12-01', score: 95, findings: 1, status: 'Closed' },
-      { id: '4', type: 'MLC Inspection', date: '2024-09-10', score: 90, findings: 2, status: 'Closed' },
-    ];
-
-    return simulatedAudits;
-  } catch (error) {
+  let query = supabase
+    .from('internal_audits')
+    .select('id, audit_type, audit_number, completed_date, scheduled_date, score, findings_count, status')
+    .order('scheduled_date', { ascending: false })
+    .limit(20);
+  if (vesselId) query = query.eq('vessel_id', vesselId);
+  const { data, error } = await query;
+  if (error) {
     logger.error('Error fetching audit records', { error });
-    return records;
+    throw new Error('Não foi possível ler o histórico de auditorias; o pacote não foi gerado.');
   }
+  return (data || []).map((a) => ({
+    id: a.id,
+    type: a.audit_type || a.audit_number,
+    date: a.completed_date || a.scheduled_date || '—',
+    score: a.score,
+    findings: a.findings_count ?? 0,
+    status: a.status || '—',
+  }));
 }
 
 /**
- * Fetch crew certificates
+ * Fetch crew and their certifications (crew_members + crew_certifications)
  */
 async function fetchCrewCertificates(): Promise<Array<{ name: string; position: string; certificates: string[] }>> {
-  try {
-    // Simulated crew data
-    return [
-      { name: 'João Silva', position: 'Master', certificates: ['STCW II/2', 'GMDSS', 'Medical'] },
-      { name: 'Maria Santos', position: 'Chief Officer', certificates: ['STCW II/1', 'ARPA', 'Medical'] },
-      { name: 'Pedro Oliveira', position: 'Chief Engineer', certificates: ['STCW III/2', 'Medical'] },
-      { name: 'Ana Costa', position: '2nd Officer', certificates: ['STCW II/1', 'ECDIS', 'Medical'] },
-      { name: 'Carlos Lima', position: '2nd Engineer', certificates: ['STCW III/1', 'Medical'] },
-    ];
-  } catch (error) {
+  const { data, error } = await supabase
+    .from('crew_members')
+    .select('id, full_name, rank, position, crew_certifications!crew_certifications_crew_member_id_fkey(certification_name)')
+    .order('full_name', { ascending: true });
+  if (error) {
     logger.error('Error fetching crew certificates', { error });
-    return [];
+    throw new Error('Não foi possível ler as certificações da tripulação; o pacote não foi gerado.');
   }
+  return (data || []).map((c) => ({
+    name: c.full_name,
+    position: c.rank || c.position || '—',
+    certificates: ((c.crew_certifications as Array<{ certification_name: string }> | null) || []).map((x) => x.certification_name),
+  }));
 }
 
 /**
@@ -263,7 +275,7 @@ async function generatePDFPackage(request: InspectionPackageRequest): Promise<Bl
 
   doc.setFontSize(10);
   doc.setFont('helvetica', 'normal');
-  doc.text(`Overall Score: ${complianceResult.overallScore}%`, 20, yPos);
+  doc.text(`Overall Score: ${complianceResult.overallScore === null ? 'not verified' : `${complianceResult.overallScore}%`} (verified modules only)`, 20, yPos);
   yPos += 6;
   doc.text(`Status: ${complianceResult.overallStatus.toUpperCase()}`, 20, yPos);
   yPos += 6;
@@ -275,7 +287,7 @@ async function generatePDFPackage(request: InspectionPackageRequest): Promise<Bl
   // Module Scores Table
   const moduleData = complianceResult.modules.map(m => [
     m.module,
-    `${m.score}%`,
+    m.score === null ? '—' : `${m.score}%`,
     m.status.toUpperCase(),
     m.gaps.length.toString(),
     m.alerts.length.toString(),
@@ -344,7 +356,7 @@ async function generatePDFPackage(request: InspectionPackageRequest): Promise<Bl
       (idx + 1).toString(),
       a.type,
       a.date,
-      `${a.score}%`,
+      a.score === null ? '—' : `${a.score}%`,
       a.findings.toString(),
       a.status,
     ]);
@@ -425,28 +437,31 @@ async function generatePDFPackage(request: InspectionPackageRequest): Promise<Bl
     });
   }
 
-  // Digital Signature Section
+  // Review section. The package is prepared automatically and is NOT signed: the
+  // responsible person reviews it and signs outside this generator. The reference code
+  // below is a non-cryptographic checksum for matching copies, not a signature.
+  doc.addPage();
+  yPos = pageHeight - 90;
+  doc.setFontSize(12);
+  doc.setFont('helvetica', 'bold');
+  doc.text('REVIEW AND APPROVAL (NOT SIGNED)', 20, yPos);
+  yPos += 8;
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9);
+  doc.text('Prepared automatically from the system records. Requires review and signature by the responsible person.', 20, yPos);
+  yPos += 10;
   if (request.digitalSignature) {
-    doc.addPage();
-    yPos = pageHeight - 80;
-
-    doc.setFontSize(12);
-    doc.setFont('helvetica', 'bold');
-    doc.text('DIGITAL SIGNATURE', 20, yPos);
+    doc.text(`Prepared by: ${request.digitalSignature.name} (${request.digitalSignature.position})`, 20, yPos);
+    yPos += 6;
+    doc.text(`Prepared at: ${request.digitalSignature.timestamp.toLocaleString('pt-BR')}`, 20, yPos);
+    yPos += 6;
+    const referenceCode = generateChecksum(`${request.digitalSignature.name}${request.digitalSignature.timestamp.toISOString()}`);
+    doc.text(`Reference code (not a cryptographic signature): ${referenceCode}`, 20, yPos);
     yPos += 10;
-
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10);
-    doc.text(`Signed by: ${request.digitalSignature.name}`, 20, yPos);
-    yPos += 6;
-    doc.text(`Position: ${request.digitalSignature.position}`, 20, yPos);
-    yPos += 6;
-    doc.text(`Date/Time: ${request.digitalSignature.timestamp.toLocaleString('pt-BR')}`, 20, yPos);
-    yPos += 6;
-    
-    const signatureHash = generateChecksum(`${request.digitalSignature.name}${request.digitalSignature.timestamp.toISOString()}`);
-    doc.text(`Verification Hash: ${signatureHash}`, 20, yPos);
   }
+  doc.text('Reviewed by: ________________________________   Date: ____/____/______', 20, yPos);
+  yPos += 10;
+  doc.text('Signature:   ________________________________', 20, yPos);
 
   // Footer on all pages
   const pageCount = doc.getNumberOfPages();
@@ -507,7 +522,7 @@ async function generateZIPPackage(request: InspectionPackageRequest): Promise<Bl
     const audits = await fetchAuditRecords(request.vesselId);
     
     const auditsList = audits.map((a, i) => 
-      `${i + 1}. ${a.type}\n   Date: ${a.date}\n   Score: ${a.score}%\n   Findings: ${a.findings}\n   Status: ${a.status}\n`
+      `${i + 1}. ${a.type}\n   Date: ${a.date}\n   Score: ${a.score === null ? '—' : `${a.score}%`}\n   Findings: ${a.findings}\n   Status: ${a.status}\n`
     ).join('\n');
     
     auditsFolder?.file('Audit_History.txt', `AUDIT HISTORY\nGenerated: ${timestamp}\n\n${auditsList}`);
@@ -535,7 +550,7 @@ async function generateZIPPackage(request: InspectionPackageRequest): Promise<Bl
     const complianceLog = JSON.stringify(complianceResult, null, 2);
     
     logsFolder?.file('Compliance_Status.json', complianceLog);
-    logsFolder?.file('Generation_Log.txt', `PACKAGE GENERATION LOG\n\nTimestamp: ${timestamp}\nInspection Type: ${request.inspectionType}\nVessel: ${request.vesselName}\n\nCompliance Score: ${complianceResult.overallScore}%\nStatus: ${complianceResult.overallStatus}\nCritical Alerts: ${complianceResult.criticalAlerts.length}\n`);
+    logsFolder?.file('Generation_Log.txt', `PACKAGE GENERATION LOG\n\nTimestamp: ${timestamp}\nInspection Type: ${request.inspectionType}\nVessel: ${request.vesselName}\n\nCompliance Score: ${complianceResult.overallScore === null ? 'not verified' : `${complianceResult.overallScore}%`}\nStatus: ${complianceResult.overallStatus}\nCritical Alerts: ${complianceResult.criticalAlerts.length}\n`);
     metadata.contents.push('04_Logs');
   }
 
@@ -544,13 +559,15 @@ async function generateZIPPackage(request: InspectionPackageRequest): Promise<Bl
     const signatureHash = generateChecksum(`${request.digitalSignature.name}${request.digitalSignature.timestamp.toISOString()}`);
     
     const signatureData = {
-      signedBy: request.digitalSignature.name,
+      signed: false,
+      note: 'Prepared automatically; requires review and signature by the responsible person.',
+      preparedBy: request.digitalSignature.name,
       position: request.digitalSignature.position,
       timestamp: request.digitalSignature.timestamp.toISOString(),
-      verificationHash: signatureHash,
+      referenceCode: signatureHash,
     };
     
-    zip.file('Digital_Signature.json', JSON.stringify(signatureData, null, 2));
+    zip.file('Preparation_Record.json', JSON.stringify(signatureData, null, 2));
   }
 
   // Add metadata
@@ -567,17 +584,18 @@ async function generateZIPPackage(request: InspectionPackageRequest): Promise<Bl
 ${metadata.contents.map(c => `- ${c}/`).join('\n')}
 - Inspection_Summary.pdf
 - PACKAGE_METADATA.json
-${request.digitalSignature ? '- Digital_Signature.json' : ''}
+${request.digitalSignature ? '- Preparation_Record.json (not a signature)' : ''}
 
 ### Usage
-This package contains all required documentation for ${request.inspectionType} inspection.
-Review Inspection_Summary.pdf for a complete overview.
+This package contains the records available in the system for a ${request.inspectionType} inspection.
+It is prepared automatically and is NOT signed: the responsible person must review it,
+complete anything missing and sign it before it is submitted.
 
 ### Verification
 Package checksum can be verified using PACKAGE_METADATA.json
 
 ---
-Generated by Nautilus One Maritime HR Management System
+Prepared by Nauti One
   `.trim();
 
   zip.file('README.md', readme);

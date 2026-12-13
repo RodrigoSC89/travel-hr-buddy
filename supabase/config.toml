@@ -618,17 +618,9 @@ comment = "Send audit reports via email"
 verify_jwt = false
 comment = "SGSO AI assistant with ANP Resolution 43/2007 knowledge"
 
-[functions.fuel-ai-copilot]
-verify_jwt = false
-comment = "AI copilot for fuel optimization analysis"
-
 [functions.voyage-ai-copilot]
 verify_jwt = false
 comment = "AI copilot for voyage planning"
-
-[functions.weather-ai-copilot]
-verify_jwt = false
-comment = "AI copilot for maritime weather analysis"
 
 # ============================================
 # CHECKLIST & DOCUMENT FUNCTIONS (5 functions)
@@ -1040,14 +1032,6 @@ comment = "Generate AI evidence for PEOTRAM non-conformities"
 verify_jwt = false
 comment = "Human factors and emotional intelligence assessment for crew safety"
 
-[functions.gmud-workflow]
-verify_jwt = false
-comment = "GMUD change management workflow with automated signatures"
-
-[functions.responsibility-matrix-dispatch]
-verify_jwt = false
-comment = "Dispatch action items from responsibility matrix via Zapier/Twilio"
-
 # ============================================
 # NOVOS MÓDULOS - Gap Implementation
 # Added: 2025-12-31
@@ -1121,10 +1105,6 @@ comment = "Send notifications when critical sensor anomalies are detected"
 [functions.iot-anomaly-cron]
 verify_jwt = false
 comment = "Cron job to check for IoT anomalies every 5 minutes and send notifications"
-
-[functions.mapbox-token]
-verify_jwt = false
-comment = "Returns Mapbox public token for client-side map rendering"
 
 [functions.operational-ai-chat]
 verify_jwt = false
@@ -1211,14 +1191,6 @@ comment = "AI Chat assistant for vessel contracts, SLA and downtime analysis"
 verify_jwt = false
 comment = "AI orchestrator for downtime analysis, BROA generation and contract compliance"
 
-[functions.analyze-downtime]
-verify_jwt = false
-comment = "AI-powered downtime justification validation and SLA impact calculation"
-
-[functions.generate-broa]
-verify_jwt = false
-comment = "Generate BROA documents following ANTAQ/Marinha standards"
-
 [functions.contract-generate-evidence]
 verify_jwt = false
 comment = "AI-powered evidence generation for contract non-conformities"
@@ -1227,14 +1199,6 @@ comment = "AI-powered evidence generation for contract non-conformities"
 # MODULE ENHANCEMENTS - Added 2026-01-24
 # AI Downtime Validator, CTS Compliance, IMCA Analyzer
 # ============================================
-
-[functions.validate-downtime-ai]
-verify_jwt = false
-comment = "Advanced AI downtime validation with multi-factor scoring and BROA evidence generation"
-
-[functions.imca-incident-analyzer]
-verify_jwt = false
-comment = "AI-powered IMCA incident comparison with preventive recommendations"
 
 [functions.cts-ai]
 verify_jwt = false

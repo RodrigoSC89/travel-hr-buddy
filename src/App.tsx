@@ -12,6 +12,8 @@ import { BrowserRouter as Router } from "react-router-dom";
 import { SkipToContent } from "@/components/ui/SkipToContent";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { Toaster, toast } from "sonner";
+// shadcn toaster: renders toasts fired via useToast() (hooks/use-toast), used by ~200 files
+import { Toaster as ShadcnToaster } from "@/components/ui/toaster";
 import { AuthProvider } from "./contexts/AuthContext";
 import { DemoProvider } from "./contexts/DemoContext";
 import { TooltipProvider } from "./components/ui/tooltip";
@@ -106,6 +108,7 @@ function App() {
                     </main>
                   </LazyLoadErrorBoundary>
                   <Toaster />
+                  <ShadcnToaster />
                 </TooltipProvider>
               </Router>
             </DemoProvider>

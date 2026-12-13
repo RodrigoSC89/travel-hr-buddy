@@ -228,7 +228,7 @@ export const AdvancedIntegrationsHub: React.FC = () => {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-9">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-9">
           <TabsTrigger value="dashboard" className="flex items-center gap-2"><Activity className="w-4 h-4" />Dashboard</TabsTrigger>
           <TabsTrigger value="integrations" className="flex items-center gap-2"><Globe className="w-4 h-4" />Configurar</TabsTrigger>
           <TabsTrigger value="templates" className="flex items-center gap-2"><Zap className="w-4 h-4" />Templates</TabsTrigger>

@@ -16,6 +16,7 @@ import {
   Shield, Search, Filter, Eye, Paperclip, Clock, Target
 } from "lucide-react";
 import { toast } from "sonner";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface EvidenceItem {
   id: string;
@@ -159,7 +160,7 @@ export function PeotramEvidenceTracker() {
       {/* Element Progress Bars */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm flex items-center gap-2"><Target className="h-4 w-4 text-warning" /> Progresso por Elemento</CardTitle>
+          <CardTitle className="text-sm flex items-center gap-2"><Target className="h-4 w-4 text-warning" /> Progresso por Elemento <SampleDataBadge /></CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
           {Array.from(stats.byElement.entries()).sort((a, b) => a[0] - b[0]).map(([elId, el]) => {

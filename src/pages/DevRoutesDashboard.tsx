@@ -108,23 +108,6 @@ export default function DevRoutesDashboard() {
     checkCIStatus();
   }, []);
 
-  // Only render in development mode
-  if (!import.meta.env.DEV) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Card className="max-w-md">
-          <CardContent className="p-8 text-center">
-            <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-warning" />
-            <h2 className="text-xl font-bold mb-2">Acesso Restrito</h2>
-            <p className="text-muted-foreground">
-              Este dashboard só está disponível em modo de desenvolvimento.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
   const allRoutes = useMemo(() => Array.from(VALID_ROUTES).sort(), []);
 
   const filteredRoutes = useMemo(() => {
@@ -182,6 +165,23 @@ export default function DevRoutesDashboard() {
   };
 
   const corrections = Object.entries(ROUTE_CORRECTIONS);
+
+  // Only render in development mode
+  if (!import.meta.env.DEV) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <Card className="max-w-md">
+          <CardContent className="p-8 text-center">
+            <AlertTriangle className="h-12 w-12 mx-auto mb-4 text-warning" />
+            <h2 className="text-xl font-bold mb-2">Acesso Restrito</h2>
+            <p className="text-muted-foreground">
+              Este dashboard só está disponível em modo de desenvolvimento.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-background p-4 md:p-6">

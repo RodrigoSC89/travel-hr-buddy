@@ -10,7 +10,7 @@ import { Sparkles } from "lucide-react";
 
 function ActionChip({ action, onClick }: { action: ContextAction; onClick: () => void }) {
   const categoryStyles = {
-    quick: "bg-primary/10 text-primary border-primary/20 hover:bg-primary/20",
+    quick: "bg-primary/10 text-primary dark:text-sky-300 border-primary/20 hover:bg-primary/20",
     suggested: "bg-accent/10 text-accent-foreground border-accent/20 hover:bg-accent/20",
     ai: "bg-chart-4/10 text-chart-4 border-chart-4/20 hover:bg-chart-4/20",
   };

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host",
+    "diagnose": "node scripts/diagnose.mjs",
     "clean": "echo Cleaning... && rimraf dist node_modules/.vite .vite-cache .next",
     "build": "vite build",
     "build:dev": "vite build --mode development",
@@ -87,7 +88,6 @@
     "npm": ">=8.0.0"
   },
   "dependencies": {
-    "@axe-core/react": "^4.11.0",
     "@capacitor/android": "^7.4.3",
     "@capacitor/app": "^8.0.0",
     "@capacitor/camera": "^7.0.2",
@@ -131,14 +131,9 @@
     "@react-three/drei": "^9.122.0",
     "@react-three/fiber": "^8.18.0",
     "@sentry/react": "^10.19.0",
-    "@sentry/vite-plugin": "^4.3.0",
-    "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.57.4",
     "@tanstack/react-query": "^5.83.0",
     "@tanstack/react-virtual": "^3.13.12",
-    "@tensorflow-models/coco-ssd": "^2.2.3",
-    "@tensorflow/tfjs": "^4.22.0",
-    "@testing-library/user-event": "^14.6.1",
     "@tiptap/extension-collaboration": "^2.26.3",
     "@tiptap/extension-collaboration-cursor": "^2.26.2",
     "@tiptap/react": "^2.26.3",
@@ -146,7 +141,6 @@
     "@types/qrcode": "^1.5.6",
     "@types/qrcode.react": "^1.0.5",
     "@types/react-signature-canvas": "^1.0.7",
-    "@types/react-window": "^1.8.8",
     "@types/three": "^0.182.0",
     "ai": "^5.0.76",
     "class-variance-authority": "^0.7.1",
@@ -189,19 +183,16 @@
     "react-helmet-async": "^2.0.5",
     "react-hook-form": "^7.61.1",
     "react-i18next": "^16.4.0",
-    "react-intersection-observer": "^10.0.0",
     "react-markdown": "^10.1.0",
     "react-resizable-panels": "^2.1.9",
     "react-router-dom": "^6.30.1",
     "react-signature-canvas": "^1.1.0-alpha.2",
-    "react-window": "^2.2.2",
     "recharts": "^2.15.4",
     "sonner": "^1.7.4",
     "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7",
     "tesseract.js": "^6.0.1",
     "three": "^0.180.0",
-    "tus-js-client": "^4.3.1",
     "vaul": "^0.9.9",
     "vite-plugin-compression": "^0.5.1",
     "web-vitals": "^5.1.0",
@@ -214,7 +205,6 @@
   "devDependencies": {
     "@axe-core/playwright": "^4.10.2",
     "@playwright/test": "^1.57.0",
-    "@tailwindcss/typography": "^0.5.16",
     "@testing-library/dom": "^10.4.1",
     "@testing-library/jest-dom": "^6.6.3",
     "@testing-library/react": "^16.1.0",
@@ -246,9 +236,6 @@
     "typescript": "^5.8.3",
     "typescript-eslint": "^8.54.0",
     "vite": "^5.4.19",
-    "vite-plugin-html": "^3.2.2",
-    "vite-plugin-pwa": "^1.2.0",
-    "vitest": "^2.1.9",
-    "workbox-window": "^7.0.0"
+    "vitest": "^2.1.9"
   }
 }

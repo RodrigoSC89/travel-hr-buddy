@@ -3,6 +3,8 @@
  * Client library for external API integrations
  */
 
+import { getEdgeFunctionUrl } from "@/lib/supabase/edge-function-helper";
+
 export interface NautiOneConfig {
   apiKey: string;
   baseUrl?: string;
@@ -119,7 +121,7 @@ export class NautiOneClient {
   
   constructor(config: NautiOneConfig) {
     this.apiKey = config.apiKey;
-    this.baseUrl = config.baseUrl || "https://vnbptmixvwropvanyhdb.supabase.co/functions/v1/public-api";
+    this.baseUrl = config.baseUrl || getEdgeFunctionUrl("public-api");
     this.timeout = config.timeout || 30000;
   }
   

@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { useNautilusEnhancementAI } from "@/hooks/useNautilusEnhancementAI";
 import { useToast } from "@/hooks/use-toast";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 // ============ FATIGUE PREDICTION AI ============
 export const FatiguePredictionAI: React.FC<{ vesselId?: string }> = ({ vesselId }) => {
@@ -45,6 +46,8 @@ export const FatiguePredictionAI: React.FC<{ vesselId?: string }> = ({ vesselId 
           <Moon className="h-5 w-5 text-destructive" />
           Predição de Fadiga IA
           <Badge className="ml-auto bg-destructive/10 text-destructive">MLC 2006</Badge>
+          {/* crewRisk é uma lista fixa no código */}
+          <SampleDataBadge />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -96,6 +99,8 @@ export const WellbeingAI: React.FC<{ vesselId?: string }> = ({ vesselId }) => {
           <Heart className="h-5 w-5 text-accent" />
           Wellbeing Score IA
           <Badge className="ml-auto bg-accent/10 text-accent">Wellness Engine</Badge>
+          {/* scores de bem-estar fixos no código */}
+          <SampleDataBadge />
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">

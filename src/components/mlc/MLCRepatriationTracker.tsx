@@ -64,7 +64,7 @@ export function MLCRepatriationTracker() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("crew_members")
-        .select("id, first_name, last_name, rank, nationality, contract_start, contract_end, status")
+        .select("id, full_name, rank, nationality, contract_start, contract_end, status")
         .eq("status", "active")
         .not("contract_start", "is", null)
         .order("contract_end", { ascending: true });
@@ -87,7 +87,7 @@ export function MLCRepatriationTracker() {
       else if (currentMonths >= maxMonths - 1) status = "due_soon";
       return {
         id: c.id,
-        crewMember: `${c.first_name} ${c.last_name}`,
+        crewMember: c.full_name || "—",
         rank: c.rank || "Marinheiro",
         nationality: c.nationality || "BR",
         homePort: `${c.nationality || "BR"}`,

@@ -281,7 +281,8 @@
     "enableHighContrast": "Ενεργοποίηση υψηλής αντίθεσης",
     "disableHighContrast": "Απενεργοποίηση υψηλής αντίθεσης",
     "commandPalette": "Παλέτα Εντολών (⌘K)",
-    "breadcrumb": "Ψίχουλα πλοήγησης"
+    "breadcrumb": "Ψίχουλα πλοήγησης",
+    "home": "Αρχική σελίδα"
   },
   "breadcrumbs": {
     "dashboard": "Πίνακας ελέγχου",

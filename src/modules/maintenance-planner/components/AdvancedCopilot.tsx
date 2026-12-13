@@ -7,6 +7,11 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from '@/lib/logger';
+import type {
+  SpeechRecognitionErrorEvent,
+  SpeechRecognitionEvent,
+  SpeechRecognitionResult,
+} from '@/types/speech-recognition';
 import {
   Bot,
   Mic,
@@ -247,7 +252,7 @@ export default function AdvancedCopilot() {
     recognitionRef.current.onend = () => setIsListening(false);
 
     recognitionRef.current.onresult = (event: SpeechRecognitionEvent) => {
-      const transcript = Array.from(event.results)
+      const transcript = Array.from(event.results as ArrayLike<SpeechRecognitionResult>)
         .map((result: SpeechRecognitionResult) => result[0].transcript)
         .join("");
       setInput(transcript);

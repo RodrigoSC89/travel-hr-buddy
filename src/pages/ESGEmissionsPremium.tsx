@@ -71,7 +71,7 @@ export default function ESGEmissionsPremium() {
 
       {/* Tabs */}
       <Tabs defaultValue="command" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-10 h-auto p-1">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-10 h-auto p-1">
           <TabsTrigger value="command" className="flex flex-col items-center gap-1 py-2">
             <LayoutDashboard className="h-4 w-4" />
             <span className="text-xs">Comando</span>

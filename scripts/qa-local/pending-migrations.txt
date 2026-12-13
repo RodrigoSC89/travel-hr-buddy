@@ -1,0 +1,5 @@
+# Migrations of this branch that are meant to reach production (applied through Lovable,
+# with approval). The local QA applies them on top of the Lovable migration history.
+20261213020000_fix_signup_triggers.sql
+20261213030000_peotram_evidence_private.sql
+20261213040000_restrict_open_policies.sql

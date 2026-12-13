@@ -54,7 +54,7 @@ export function PMSCalendarView() {
         .from("pms_work_orders")
         .select("*, pms_jobs(title, priority, interval_hours), pms_components(component_name)")
         .in("status", ["planned", "approved", "in_progress", "pending_parts"])
-        .order("scheduled_date", { ascending: true });
+        .order("planned_start", { ascending: true });
       return data || [];
     },
   });
@@ -70,7 +70,7 @@ export function PMSCalendarView() {
         priority: String(job?.priority || "medium") as PMSJob["priority"],
         status: String(wo.status || "planned"),
         estimated_hours: Number(wo.estimated_hours || 4),
-        scheduled_date: String(wo.scheduled_date || "").split("T")[0],
+        scheduled_date: String(wo.planned_start || "").split("T")[0],
         vessel_name: String(wo.vessel_id || "").slice(0, 8),
       };
     });

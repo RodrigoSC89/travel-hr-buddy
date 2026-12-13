@@ -103,7 +103,7 @@ export default function SGSOSystem() {
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid grid-cols-7 w-full">
+        <TabsList className="flex overflow-x-auto justify-start md:grid md:grid-cols-7 w-full">
           <TabsTrigger value="plans"><FileText className="h-4 w-4 mr-1" />Planos</TabsTrigger>
           <TabsTrigger value="actions"><Activity className="h-4 w-4 mr-1" />Ações</TabsTrigger>
           <TabsTrigger value="audit"><ClipboardCheck className="h-4 w-4 mr-1" />Auditoria</TabsTrigger>

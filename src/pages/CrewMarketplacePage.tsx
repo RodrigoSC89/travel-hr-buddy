@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { staggerContainer, fadeUp } from "@/lib/animations/motion-variants";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface CrewCandidate {
   id: string;
@@ -133,7 +134,7 @@ Forneça: pontos fortes, riscos, recomendação de embarque e compatibilidade co
         },
       });
       if (error) throw error;
-      setAIRecommendation(data?.response || "Análise concluída.");
+      setAIRecommendation(aiChatText(data) || "Análise concluída.");
     } catch (err) {
       toast.error("Erro na análise IA");
     } finally {

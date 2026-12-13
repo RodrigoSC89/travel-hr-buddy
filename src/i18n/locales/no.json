@@ -281,7 +281,8 @@
     "enableHighContrast": "Aktiver høy kontrast",
     "disableHighContrast": "Deaktiver høy kontrast",
     "commandPalette": "Kommandopalett (⌘K)",
-    "breadcrumb": "Brødsmule"
+    "breadcrumb": "Brødsmule",
+    "home": "Startside"
   },
   "breadcrumbs": {
     "dashboard": "Dashbord",

@@ -15,6 +15,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Loader2, FileText, Bot, Download, Copy, CheckCircle, Scale, Briefcase } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface ContractClause {
   id: string;
@@ -98,7 +99,7 @@ Use linguagem jurídica formal em português.`,
       });
 
       if (error) throw error;
-      setGeneratedContract(data?.response || "Erro ao gerar contrato.");
+      setGeneratedContract(aiChatText(data) || "Erro ao gerar contrato.");
       toast.success("Contrato gerado com sucesso!");
     } catch (err) {
       toast.error("Erro ao gerar contrato", { description: err instanceof Error ? err.message : "Erro" });

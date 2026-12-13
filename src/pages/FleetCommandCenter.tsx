@@ -247,7 +247,7 @@ export default function FleetCommandCenter() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
         <motion.div variants={fadeUp} className="lg:col-span-3">
           <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
-            <TabsList className="grid w-full grid-cols-6">
+            <TabsList className="flex overflow-x-auto justify-start md:grid w-full md:grid-cols-6">
               <TabsTrigger value="overview">Visão Geral</TabsTrigger>
               <TabsTrigger value="tracking">Rastreamento</TabsTrigger>
               <TabsTrigger value="vessels">Embarcações</TabsTrigger>

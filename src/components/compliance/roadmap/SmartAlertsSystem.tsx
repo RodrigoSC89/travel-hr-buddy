@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import {
   Bell, BellRing, BellOff, Mail, MessageSquare, Smartphone, Calendar,
   Clock, AlertTriangle, AlertCircle, CheckCircle, XCircle, Settings,
@@ -285,6 +286,7 @@ const getCanalIcon = (canal: string) => {
 };
 
 export function SmartAlertsSystem() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [rules, setRules] = useState<AlertRule[]>(defaultRules);
   const { data: realLogs = [] } = useRealAlertLogs();
   const [logs, setLogs] = useState<AlertLog[]>([]);
@@ -621,7 +623,7 @@ export function SmartAlertsSystem() {
                           Ação tomada
                         </Button>
                       )}
-                      <Button size="sm" variant="ghost" onClick={() => handleDeleteLog(log.id)}>
+                      <Button size="sm" variant="ghost" aria-label="Excluir alerta do histórico" onClick={async () => { if (await confirm({ title: "Excluir este alerta do histórico?" })) handleDeleteLog(log.id); }}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -891,6 +893,7 @@ export function SmartAlertsSystem() {
             </Button>
           </DialogFooter>
         </DialogContent>
+      {ConfirmDialogElement}
       </Dialog>
     </div>
   );

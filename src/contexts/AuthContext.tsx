@@ -6,6 +6,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo } 
 import type { ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
+import { isCorruptedStoredSession } from "@/lib/auth/stored-session";
 import { toast } from "sonner";
 import { logger } from "@/lib/utils/production-logger";
 
@@ -97,11 +98,8 @@ function clearCorruptedTokens(): void {
         const value = localStorage.getItem(key);
         if (value) {
           const parsed = JSON.parse(value);
-          // Check if token is corrupted (too short or missing fields)
-          if (parsed?.access_token && parsed.access_token.length < 50) {
-            localStorage.removeItem(key);
-          }
-          if (parsed?.refresh_token && parsed.refresh_token.length < 20) {
+          // Structural check only: GoTrue refresh tokens are short by design.
+          if (isCorruptedStoredSession(parsed)) {
             localStorage.removeItem(key);
           }
         }

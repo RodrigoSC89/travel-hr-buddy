@@ -60,7 +60,7 @@ export function useClassSurveys() {
 
       // Fetch vessel info
       const vesselIds = [...new Set(surveys.map(s => s.vessel_id).filter((id): id is string => id != null))];
-      let vesselMap: Record<string, { name: string; imo: string }> = {};
+      const vesselMap: Record<string, { name: string; imo: string }> = {};
 
       if (vesselIds.length > 0) {
         const { data: vessels } = await supabase
@@ -76,7 +76,7 @@ export function useClassSurveys() {
 
       // Fetch classification society names
       const csIds = [...new Set(surveys.map(s => s.classification_society_id).filter((id): id is string => id != null))];
-      let csMap: Record<string, string> = {};
+      const csMap: Record<string, string> = {};
 
       if (csIds.length > 0) {
         const { data: societies } = await supabase

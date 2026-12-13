@@ -23,6 +23,7 @@ import {
   Ship, Anchor, MapPin, TrendingDown, TrendingUp, CheckCircle,
   XCircle, BarChart3, Zap, Clock, FileCheck, Activity
 } from "lucide-react";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 export interface CompliancePSCRiskPredictorProps {
   moduleId: string;
@@ -81,7 +82,7 @@ export function CompliancePSCRiskPredictor({
     queryKey: ["psc-predictor-vessels"],
     queryFn: async () => {
       const { data } = await supabase.from("vessels")
-        .select("id, name, vessel_type, flag_state, imo_number, status, built_year")
+        .select("id, name, vessel_type, flag_state, imo_number, status")
         .limit(20);
       return data || [];
     },
@@ -208,7 +209,7 @@ Calcule a probabilidade de detenção e gere o plano de mitigação completo.`,
 
       setProgress(90);
 
-      const text = data?.choices?.[0]?.message?.content || "";
+      const text = aiChatText(data) || "";
       const jsonMatch = text.match(/\{[\s\S]*\}/);
       if (jsonMatch) {
         const parsed = JSON.parse(jsonMatch[0]);

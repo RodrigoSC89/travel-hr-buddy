@@ -5,6 +5,10 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { NO_SESSION } from "./common/session";
+
+// Starts signed out: this spec covers the login page or signs in by itself.
+test.use({ storageState: NO_SESSION });
 
 // All 7 mega-hub routes + key standalone routes
 const MEGA_HUB_ROUTES = [
@@ -143,11 +147,12 @@ test.describe('Smoke Test — Sidebar Navigation', () => {
 
   test('sidebar renders with all hub groups', async ({ page }) => {
     // Sidebar should be visible on desktop
-    const sidebar = page.locator('aside, [data-testid="sidebar"]').first();
+    const sidebar = page.locator('aside, [data-testid="sidebar"], [data-sidebar="sidebar"]').first();
     await expect(sidebar).toBeVisible({ timeout: 10000 });
 
-    // Should have all 8 group titles (7 hubs + World-Class)
-    const hubLabels = ['Command', 'Ops', 'Maintenance', 'AI', 'Tracking', 'Compliance', 'Workbench'];
+    // Every work area of the current menu (src/config/sidebar-routes.ts, PT-BR).
+    // "Administração" is admin-only and the test user is not an admin.
+    const hubLabels = ['Início', 'Frota & Operações', 'Rastreamento', 'Manutenção', 'Tripulação', 'Compliance', 'Inteligência Artificial', 'Gestão & Documentos'];
     for (const label of hubLabels) {
       const group = page.locator(`text=${label}`).first();
       await expect(group).toBeVisible({ timeout: 5000 });

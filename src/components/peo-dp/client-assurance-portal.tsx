@@ -5,6 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 import {
   Shield, Ship, CheckCircle, AlertTriangle, Clock, FileText, Download, Eye,
   Activity, Anchor, Users, Calendar, TrendingUp, Lock, Globe, BarChart3, RefreshCw
@@ -104,7 +105,11 @@ export const ClientAssurancePortal: React.FC = () => {
             <Globe className="h-8 w-8 text-primary" />
           </div>
           <div>
-            <h2 className="text-2xl font-bold text-foreground">Client Assurance Portal</h2>
+            <h2 className="text-2xl font-bold text-foreground flex items-center gap-2">
+              Client Assurance Portal
+              {/* Navio, itens de compliance e eventos vêm de fallbackVessel/fallbackComplianceItems/fallbackEvents */}
+              <SampleDataBadge />
+            </h2>
             <p className="text-muted-foreground">Visibilidade em tempo real para clientes</p>
           </div>
         </div>

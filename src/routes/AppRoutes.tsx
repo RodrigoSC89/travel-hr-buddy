@@ -18,6 +18,7 @@ export const AppRoutes = () => (
     {/* ============================================ */}
     <Route path="/auth" element={<Pages.Auth />} />
     <Route path="/auth/callback" element={<Pages.AuthCallback />} />
+    <Route path="/login" element={<Navigate to="/auth" replace />} />
     <Route path="/reset-password" element={<Pages.ResetPassword />} />
     <Route path="/about" element={<Pages.LandingPage />} />
     <Route path="/landing" element={<Pages.LandingPage />} />
@@ -38,6 +39,9 @@ export const AppRoutes = () => (
     <Route element={<ProtectedRoute><AuthenticatedLayout /></ProtectedRoute>}>
       <Route path="/" element={<Navigate to="/command" replace />} />
       
+      {/* Catálogo "Todos os módulos" — every feature, searchable, grouped by area */}
+      <Route path="/modulos" element={<Pages.ModuleCatalogPage />} />
+
       {/* ======== 7 MEGA-HUBS ======== */}
       <Route path="/command" element={<Pages.CommandMegaHub />} />
       <Route path="/command/*" element={<Pages.CommandMegaHub />} />
@@ -326,8 +330,8 @@ export const AppRoutes = () => (
       <Route path="/collaboration" element={<Pages.Collaboration />} />
       <Route path="/roadmap" element={<Pages.BusinessRoadmapPage />} />
       <Route path="/business-roadmap" element={<Pages.BusinessRoadmapPage />} />
-      <Route path="/consolidation-plan" element={<Pages.ModuleConsolidationPlan />} />
-      <Route path="/module-consolidation" element={<Pages.ModuleConsolidationPlan />} />
+      <Route path="/consolidation-plan" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.ModuleConsolidationPlan /></Pages.AdminRoute></Suspense>} />
+      <Route path="/module-consolidation" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.ModuleConsolidationPlan /></Pages.AdminRoute></Suspense>} />
       <Route path="/client-portal" element={<Pages.ClientPortalPage />} />
       <Route path="/whatsapp-bot" element={<Pages.WhatsAppBotPage />} />
       
@@ -406,7 +410,7 @@ export const AppRoutes = () => (
       {/* ======== ADMIN ======== */}
       <Route path="/admin" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.Admin /></Pages.AdminRoute></Suspense>} />
       <Route path="/admin/dashboard" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminDashboard /></Pages.AdminRoute></Suspense>} />
-      <Route path="/admin/bi" element={<Suspense fallback={<RouteFallback />}><Pages.AdminBI /></Suspense>} />
+      <Route path="/admin/bi" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminBI /></Pages.AdminRoute></Suspense>} />
       <Route path="/admin/documents" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminDocumentList /></Pages.AdminRoute></Suspense>} />
       <Route path="/admin/documents/ai" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminAIEditor /></Pages.AdminRoute></Suspense>} />
       <Route path="/admin/documents/ai/templates" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.AdminAITemplates /></Pages.AdminRoute></Suspense>} />
@@ -441,7 +445,7 @@ export const AppRoutes = () => (
       <Route path="/system-overview" element={<Navigate to="/command" replace />} />
       <Route path="/analytics" element={<Pages.AnalyticsCommandCenter />} />
       <Route path="/backup-audit" element={<Pages.SecurityAuditCenter />} />
-      <Route path="/saas-manager" element={<Pages.Admin />} />
+      <Route path="/saas-manager" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.Admin /></Pages.AdminRoute></Suspense>} />
       <Route path="/docs" element={<Pages.Documents />} />
       
       {/* ======== LEGACY REDIRECTS (Safety Net) ======== */}
@@ -455,6 +459,22 @@ export const AppRoutes = () => (
       <Route path="/fleet-tracking" element={<Navigate to="/tracking" replace />} />
       <Route path="/fleet-management" element={<Navigate to="/fleet-command" replace />} />
       <Route path="/maritime-certifications" element={<Navigate to="/maritime-command" replace />} />
+      {/* Paths the app still links to (search, nav bar, onboarding, notifications, module
+          registry) that had no route and showed "Rota não encontrada". */}
+      <Route path="/admin/control-center" element={<Navigate to="/admin" replace />} />
+      <Route path="/admin/errors" element={<Navigate to="/health-monitor" replace />} />
+      <Route path="/admin/performance" element={<Navigate to="/performance-monitor" replace />} />
+      <Route path="/ai-adoption" element={<Navigate to="/ai?tab=analytics" replace />} />
+      <Route path="/ai-dashboard" element={<Navigate to="/ai" replace />} />
+      <Route path="/ai-insights" element={<Navigate to="/ai?tab=analytics" replace />} />
+      <Route path="/command-center" element={<Navigate to="/command" replace />} />
+      <Route path="/control-hub" element={<Navigate to="/command" replace />} />
+      <Route path="/document-hub" element={<Navigate to="/documents" replace />} />
+      <Route path="/finance" element={<Navigate to="/workbench?section=finance" replace />} />
+      <Route path="/fleet-manager" element={<Navigate to="/ops?tab=fleet" replace />} />
+      <Route path="/inspections" element={<Navigate to="/compliance?tab=audits" replace />} />
+      <Route path="/intelligent-maintenance" element={<Navigate to="/maintenance?tab=predictive" replace />} />
+      <Route path="/satellite-tracker" element={<Navigate to="/tracking?tab=satcom" replace />} />
       <Route path="/checklists" element={<Navigate to="/admin/checklists" replace />} />
       <Route path="/nautilus-command" element={<Navigate to="/nauti-command" replace />} />
       <Route path="/maintenance/planner" element={<Navigate to="/maintenance" replace />} />
@@ -468,6 +488,7 @@ export const AppRoutes = () => (
       <Route path="/forecast-console" element={<Navigate to="/weather-maritime" replace />} />
       <Route path="/fuel-manager" element={<Navigate to="/fuel-management" replace />} />
       <Route path="/executive" element={<Navigate to="/command" replace />} />
+      <Route path="/executive-kpis" element={<Navigate to="/command" replace />} />
       <Route path="/notification-center" element={<Navigate to="/command" replace />} />
       <Route path="/pre-psc" element={<Navigate to="/advanced/psc-readiness" replace />} />
       <Route path="/psc-readiness" element={<Navigate to="/advanced/psc-readiness" replace />} />
@@ -480,6 +501,7 @@ export const AppRoutes = () => (
       <Route path="/communication" element={<Navigate to="/command" replace />} />
       <Route path="/communication-command" element={<Navigate to="/command" replace />} />
       <Route path="/intelligence" element={<Navigate to="/revolutionary-features" replace />} />
+      <Route path="/inteligencia-peotram" element={<Pages.PeotramIntelligencePage />} />
       <Route path="/peotram" element={<Navigate to="/compliance?standard=peotram" replace />} />
       <Route path="/peotram-ai" element={<Navigate to="/compliance?standard=peotram" replace />} />
       <Route path="/gmud" element={<Navigate to="/compliance" replace />} />
@@ -570,7 +592,8 @@ export const AppRoutes = () => (
       <Route path="/qa/preview" element={<Navigate to="/command" replace />} />
 
       {/* DEV ONLY */}
-      <Route path="/dev-routes" element={<Pages.DevRoutesDashboard />} />
+      {/* Internal tooling: admins only */}
+      <Route path="/dev-routes" element={<Suspense fallback={<RouteFallback />}><Pages.AdminRoute><Pages.DevRoutesDashboard /></Pages.AdminRoute></Suspense>} />
     </Route>
     
     <Route path="*" element={<Pages.NotFound />} />

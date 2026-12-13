@@ -3,10 +3,9 @@
  * Provides KPI trend cards with PDF/Excel export capability
  */
 import { motion } from "framer-motion";
-import { TrendingUp, TrendingDown, Minus, Download, FileSpreadsheet, FileText } from "lucide-react";
+import { TrendingUp, Download, FileSpreadsheet, FileText } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -19,8 +18,7 @@ import { toast } from "sonner";
 
 interface TrendCard {
   label: string;
-  current: number;
-  previous: number;
+  current: number | null;
   unit: string;
   format?: "number" | "percent" | "currency";
 }
@@ -35,43 +33,38 @@ export function TrendAnalyticsCards() {
     staleTime: 60000,
   });
 
-  // Generate trend data from KPIs (previous period simulated as ±15%)
+  // Current values only. No previous-period history exists, so no trend is shown
+  // (an earlier version estimated it as a fixed percentage of the current value).
   const cards: TrendCard[] = [
     {
       label: "Frota Ativa",
       current: kpis?.vessels_active ?? 0,
-      previous: Math.round((kpis?.vessels_active ?? 0) * 0.92),
       unit: "embarcações",
     },
     {
       label: "Tripulação",
       current: kpis?.crew_onboard ?? 0,
-      previous: Math.round((kpis?.crew_onboard ?? 0) * 0.95),
       unit: "tripulantes",
     },
     {
       label: "Compliance",
-      current: kpis?.compliance_score ?? 100,
-      previous: Math.round((kpis?.compliance_score ?? 100) * 0.97),
+      current: kpis?.compliance_score ?? null,
       unit: "%",
       format: "percent",
     },
     {
       label: "Manutenção Pendente",
       current: kpis?.maint_pending ?? 0,
-      previous: Math.round((kpis?.maint_pending ?? 0) * 1.1),
       unit: "OS",
     },
     {
       label: "Incidentes Abertos",
       current: kpis?.incidents_open ?? 0,
-      previous: Math.round((kpis?.incidents_open ?? 0) * 1.15),
       unit: "alertas",
     },
     {
       label: "Viagens Ativas",
       current: kpis?.voyages_active ?? 0,
-      previous: Math.round((kpis?.voyages_active ?? 0) * 0.88),
       unit: "viagens",
     },
   ];
@@ -79,9 +72,7 @@ export function TrendAnalyticsCards() {
   const handleExport = (format: "csv" | "json") => {
     const data = cards.map(c => ({
       Indicador: c.label,
-      Atual: c.current,
-      Anterior: c.previous,
-      Variação: `${((c.current - c.previous) / Math.max(c.previous, 1) * 100).toFixed(1)}%`,
+      Atual: c.current ?? "",
       Unidade: c.unit,
     }));
 
@@ -115,8 +106,7 @@ export function TrendAnalyticsCards() {
           <div className="flex items-center justify-between">
             <CardTitle className="text-sm flex items-center gap-2">
               <TrendingUp className="h-4 w-4 text-primary" />
-              Análise de Tendências
-              <Badge variant="outline" className="text-[10px]">vs. período anterior</Badge>
+              Indicadores Atuais
             </CardTitle>
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
@@ -141,13 +131,6 @@ export function TrendAnalyticsCards() {
         <CardContent>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
             {cards.map((card, i) => {
-              const diff = card.current - card.previous;
-              const pctChange = card.previous > 0 ? (diff / card.previous) * 100 : 0;
-              const isPositive = card.label.includes("Pendente") || card.label.includes("Incidentes")
-                ? diff <= 0
-                : diff >= 0;
-              const TrendIcon = diff > 0 ? TrendingUp : diff < 0 ? TrendingDown : Minus;
-
               return (
                 <motion.div
                   key={card.label}
@@ -158,14 +141,9 @@ export function TrendAnalyticsCards() {
                 >
                   <p className="text-[10px] text-muted-foreground mb-1">{card.label}</p>
                   <p className="text-xl font-bold tabular-nums">
-                    {card.format === "percent" ? `${card.current}%` : card.current}
+                    {card.current === null ? "—" : card.format === "percent" ? `${card.current}%` : card.current}
                   </p>
-                  <div className={`flex items-center justify-center gap-1 mt-1 text-[10px] ${
-                    isPositive ? "text-success" : "text-destructive"
-                  }`}>
-                    <TrendIcon className="h-3 w-3" />
-                    <span>{pctChange > 0 ? "+" : ""}{pctChange.toFixed(1)}%</span>
-                  </div>
+                  <p className="mt-1 text-[10px] text-muted-foreground">{card.unit}</p>
                 </motion.div>
               );
             })}

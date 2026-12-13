@@ -54,8 +54,6 @@ export const CertificateAlerts: React.FC = () => {
 
       if (error) throw error;
 
-      // For now, we'll simulate employee names since we don't have a direct relationship
-      // In a real scenario, you'd join with an employees table
       const alertsWithEmployeeNames = (data || []).map(cert => {
         const today = new Date();
         const expiryDate = new Date(cert.expiry_date);
@@ -63,7 +61,8 @@ export const CertificateAlerts: React.FC = () => {
         
         return {
           ...cert,
-          employee_name: `Funcionário ${cert.employee_id.slice(-3)}`, // Simulated name
+          // employee_certificates has no relation to a people table: show the id, not an invented name.
+          employee_name: `Colaborador (ID …${String(cert.employee_id).slice(-6)})`,
           days_until_expiry: daysUntilExpiry
         } as CertificateAlert;
       });

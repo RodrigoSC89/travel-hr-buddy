@@ -32,6 +32,7 @@ import {
   Sparkles
 } from "lucide-react";
 import { toast } from "sonner";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface PredictedFailure {
   id: string;
@@ -147,6 +148,8 @@ export function PredictiveMaintenanceAI() {
                 <Sparkles className="h-3 w-3 mr-1" />
                 Revolucionário
               </Badge>
+              {/* equipmentData é uma lista fixa (sem IoT/sensores) */}
+              <SampleDataBadge />
             </h2>
             <p className="text-sm text-muted-foreground">
               Previsão de falhas • Otimização de cronograma • Geração automática de OS

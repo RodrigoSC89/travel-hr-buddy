@@ -8,12 +8,14 @@ import { Progress } from "@/components/ui/progress";
 import { Database, Rocket, X, CheckCircle, Ship, Users, Wrench } from "lucide-react";
 import { seedDemoData, type SeedProgress } from "@/lib/seed/demo-data-seeder";
 import { useAuth } from "@/contexts/AuthContext";
+import { usePermissions } from "@/hooks/use-permissions";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 export function QuickSeedBanner() {
   const { user } = useAuth();
+  const { userRole } = usePermissions();
   const queryClient = useQueryClient();
   const [isSeeding, setIsSeeding] = useState(false);
   const [seedProgress, setSeedProgress] = useState<SeedProgress | null>(null);
@@ -80,8 +82,9 @@ export function QuickSeedBanner() {
     localStorage.setItem("nauti-seed-banner-dismissed", "true");
   };
 
-  // Don't show if dismissed, already has data, or seed complete
-  if (dismissed || (vesselCount && vesselCount > 0) || seedDone) return null;
+  // Demo data is written into the real tenant, so only an admin of an organization
+  // that is confirmed empty (count === 0, not "still loading" or "query failed") sees it.
+  if (userRole !== "admin" || dismissed || vesselCount !== 0 || seedDone) return null;
 
   return (
     <AnimatePresence>
@@ -94,6 +97,7 @@ export function QuickSeedBanner() {
         {/* Dismiss */}
         <button 
           onClick={handleDismiss} 
+          aria-label="Dispensar aviso de dados de demonstração"
           className="absolute top-3 right-3 text-muted-foreground hover:text-foreground transition-colors"
         >
           <X className="h-4 w-4" />

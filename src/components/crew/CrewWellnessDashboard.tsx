@@ -20,6 +20,7 @@ import {
 import { cn } from '@/lib/utils';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, LineChart, Line, Legend } from 'recharts';
 import { useCrewWellnessData, useCrewWellnessStats } from '@/hooks/useCrewWellnessData';
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface CrewMember {
   id: string; name: string; rank: string; department: string;
@@ -384,7 +385,7 @@ export function CrewWellnessDashboard() {
           {analytics && (
             <div className="grid md:grid-cols-2 gap-4">
               <Card>
-                <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Shield className="h-4 w-4" />MLC 4.3 — Radar de Bem-Estar</CardTitle></CardHeader>
+                <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Shield className="h-4 w-4" />MLC 4.3 — Radar de Bem-Estar<SampleDataBadge /></CardTitle></CardHeader>
                 <CardContent className="h-80">
                   <ResponsiveContainer width="100%" height="100%">
                     <RadarChart data={analytics.welfareRadar}>

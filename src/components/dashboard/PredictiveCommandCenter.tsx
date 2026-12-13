@@ -9,6 +9,7 @@ import { motion } from 'framer-motion';
 import { Brain, TrendingUp, TrendingDown, AlertTriangle, Shield, Anchor, Fuel, Users, Wrench } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface PredictionMetric {
   label: string;
@@ -162,6 +163,8 @@ export default function PredictiveCommandCenter() {
               <Brain className="h-5 w-5 text-primary" />
             </div>
             <CardTitle className="text-lg">Predictive Command Center</CardTitle>
+            {/* Previsões, confiança e sparklines são heurísticas determinísticas, não um modelo treinado */}
+            <SampleDataBadge />
           </div>
           <div className="flex items-center gap-2">
             <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />

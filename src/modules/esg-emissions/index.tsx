@@ -56,7 +56,7 @@ const ESGEmissionsModule = () => {
       />
 
       <Tabs defaultValue="command" className="space-y-6">
-        <TabsList className="grid w-full max-w-6xl grid-cols-8">
+        <TabsList className="flex overflow-x-auto justify-start md:grid w-full max-w-6xl md:grid-cols-8">
           <TabsTrigger value="command" className="flex items-center gap-2">
             <Activity className="h-4 w-4" />
             Comando

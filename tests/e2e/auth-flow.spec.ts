@@ -4,6 +4,10 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { NO_SESSION } from "./common/session";
+
+// Starts signed out: this spec covers the login page or signs in by itself.
+test.use({ storageState: NO_SESSION });
 
 test.describe('Authentication Flow', () => {
   test.beforeEach(async ({ page }) => {
@@ -75,7 +79,7 @@ test.describe('Authentication Flow', () => {
     // Check for loading state (disabled button or loading spinner)
     await expect(submitButton).toBeDisabled({ timeout: 1000 }).catch(() => {
       // If not disabled, check for loading indicator
-      expect(page.locator('text=/loading|carregando/i, [role="status"]')).toBeVisible();
+      expect(page.locator(':text-matches("loading|carregando", "i"), [role="status"]')).toBeVisible();
     });
   });
 });

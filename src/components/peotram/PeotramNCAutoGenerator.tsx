@@ -24,6 +24,7 @@ import ReactMarkdown from "react-markdown";
 import { logger } from "@/lib/logger";
 import { PEOTRAM_ELEMENTS, NC_CLASSIFICATIONS, SCORE_CRITERIA } from "@/data/peotram-elements-data";
 import type { ScoreValue } from "@/data/peotram-elements-data";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface GeneratedNC {
   itemId: string;
@@ -124,7 +125,7 @@ Auditor: ${auditorName || "N/A"}`
         });
 
         if (error) throw error;
-        const raw = data?.choices?.[0]?.message?.content || data?.response || "{}";
+        const raw = aiChatText(data) || "{}";
         let parsed: any;
         try {
           const jsonMatch = raw.match(/\{[\s\S]*\}/);

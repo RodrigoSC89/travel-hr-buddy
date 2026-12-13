@@ -32,7 +32,7 @@ test.describe('🚢 Nauti Command Center', () => {
   test('should load command center overview', async ({ page }) => {
     await page.goto('/central-comando/visao-geral');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Command, text=Comando')).toBeVisible();
+    await expect(page.locator(':text("Command"), :text("Comando")').first()).toBeVisible();
   });
 
   test('should display real-time metrics', async ({ page }) => {
@@ -95,7 +95,7 @@ test.describe('🔧 PEO-DP - Operational Excellence', () => {
   test('should load PEO-DP page', async ({ page }) => {
     await page.goto('/peo-dp');
     await waitForPageLoad(page);
-    await expect(page.locator('text=PEO-DP, text=Excelência Operacional')).toBeVisible();
+    await expect(page.locator(':text("PEO-DP"), :text("Excelência Operacional")').first()).toBeVisible();
   });
 
   test('should show compliance dashboard', async ({ page }) => {
@@ -114,7 +114,7 @@ test.describe('👥 HR & People Management', () => {
   test('should load crew management', async ({ page }) => {
     await page.goto('/crew-management');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Tripulação, text=Crew, text=Gestão')).toBeVisible();
+    await expect(page.locator(':text("Tripulação"), :text("Crew"), :text("Gestão")').first()).toBeVisible();
   });
 
   test('should access people analytics', async ({ page }) => {
@@ -126,7 +126,7 @@ test.describe('👥 HR & People Management', () => {
   test('should load payroll system', async ({ page }) => {
     await page.goto('/folha-pagamento');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Folha, text=Pagamento, text=Payroll')).toBeVisible();
+    await expect(page.locator(':text("Folha"), :text("Pagamento"), :text("Payroll")').first()).toBeVisible();
   });
 
   test('should access crew scheduling', async ({ page }) => {
@@ -144,7 +144,7 @@ test.describe('🚀 Fleet Management', () => {
   test('should load fleet manager', async ({ page }) => {
     await page.goto('/fleet-manager');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Frota, text=Fleet, text=Embarcações')).toBeVisible();
+    await expect(page.locator(':text("Frota"), :text("Fleet"), :text("Embarcações")').first()).toBeVisible();
   });
 
   test('should display vessel list', async ({ page }) => {
@@ -169,7 +169,7 @@ test.describe('📄 Document Hub', () => {
   test('should load document hub', async ({ page }) => {
     await page.goto('/document-hub');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Documento, text=Document')).toBeVisible();
+    await expect(page.locator(':text("Documento"), :text("Document")').first()).toBeVisible();
   });
 
   test('should have upload functionality', async ({ page }) => {
@@ -188,7 +188,7 @@ test.describe('🔒 Compliance Center', () => {
   test('should load compliance center', async ({ page }) => {
     await page.goto('/compliance-center');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Compliance, text=Conformidade')).toBeVisible();
+    await expect(page.locator(':text("Compliance"), :text("Conformidade")').first()).toBeVisible();
   });
 
   test('should display compliance status', async ({ page }) => {
@@ -207,7 +207,7 @@ test.describe('⚙️ Maintenance', () => {
   test('should load maintenance page', async ({ page }) => {
     await page.goto('/maintenance');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Manutenção, text=Maintenance')).toBeVisible();
+    await expect(page.locator(':text("Manutenção"), :text("Maintenance")').first()).toBeVisible();
   });
 
   test('should display work orders', async ({ page }) => {
@@ -226,7 +226,7 @@ test.describe('📊 Analytics & Reports', () => {
   test('should load analytics dashboard', async ({ page }) => {
     await page.goto('/analytics');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Analytics, text=Análise')).toBeVisible();
+    await expect(page.locator(':text("Analytics"), :text("Análise")').first()).toBeVisible();
   });
 
   test('should display charts', async ({ page }) => {
@@ -245,7 +245,7 @@ test.describe('🛡️ Safety Management', () => {
   test('should load safety dashboard', async ({ page }) => {
     await page.goto('/safety');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Segurança, text=Safety')).toBeVisible();
+    await expect(page.locator(':text("Segurança"), :text("Safety")').first()).toBeVisible();
   });
 
   test('should access incident reports', async ({ page }) => {
@@ -269,7 +269,7 @@ test.describe('🧠 AI Features', () => {
   test('should load AI assistant', async ({ page }) => {
     await page.goto('/assistente-ia');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Assistente, text=IA, text=AI')).toBeVisible();
+    await expect(page.locator(':text("Assistente"), :text("IA"), :text("AI")').first()).toBeVisible();
   });
 
   test('should access AI predictions', async ({ page }) => {
@@ -287,7 +287,7 @@ test.describe('📱 GMUD - Change Management', () => {
   test('should load GMUD page', async ({ page }) => {
     await page.goto('/gmud');
     await waitForPageLoad(page);
-    await expect(page.locator('text=GMUD, text=Mudança')).toBeVisible();
+    await expect(page.locator(':text("GMUD"), :text("Mudança")').first()).toBeVisible();
   });
 
   test('should display workflow status', async ({ page }) => {
@@ -306,7 +306,7 @@ test.describe('📜 SGSO ANP', () => {
   test('should load SGSO page', async ({ page }) => {
     await page.goto('/sgso-anp');
     await waitForPageLoad(page);
-    await expect(page.locator('text=SGSO, text=ANP')).toBeVisible();
+    await expect(page.locator(':text("SGSO"), :text("ANP")').first()).toBeVisible();
   });
 });
 
@@ -318,7 +318,7 @@ test.describe('🌐 Logistics', () => {
   test('should load logistics hub', async ({ page }) => {
     await page.goto('/logistics');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Logística, text=Logistics')).toBeVisible();
+    await expect(page.locator(':text("Logística"), :text("Logistics")').first()).toBeVisible();
   });
 
   test('should access inventory', async ({ page }) => {
@@ -336,7 +336,7 @@ test.describe('💰 Financial', () => {
   test('should load financial dashboard', async ({ page }) => {
     await page.goto('/financeiro');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Financeiro, text=Financial')).toBeVisible();
+    await expect(page.locator(':text("Financeiro"), :text("Financial")').first()).toBeVisible();
   });
 
   test('should access billing', async ({ page }) => {
@@ -354,7 +354,7 @@ test.describe('🎓 Training', () => {
   test('should load training hub', async ({ page }) => {
     await page.goto('/training');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Treinamento, text=Training')).toBeVisible();
+    await expect(page.locator(':text("Treinamento"), :text("Training")').first()).toBeVisible();
   });
 
   test('should access certifications', async ({ page }) => {
@@ -372,7 +372,7 @@ test.describe('🔍 Inspections', () => {
   test('should load inspections page', async ({ page }) => {
     await page.goto('/inspections');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Inspeção, text=Inspection')).toBeVisible();
+    await expect(page.locator(':text("Inspeção"), :text("Inspection")').first()).toBeVisible();
   });
 
   test('should access MLC inspection', async ({ page }) => {
@@ -390,7 +390,7 @@ test.describe('🗺️ Voyages', () => {
   test('should load voyages page', async ({ page }) => {
     await page.goto('/voyages');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Viagem, text=Voyage')).toBeVisible();
+    await expect(page.locator(':text("Viagem"), :text("Voyage")').first()).toBeVisible();
   });
 });
 
@@ -402,7 +402,7 @@ test.describe('📡 Digital Twin', () => {
   test('should load digital twin', async ({ page }) => {
     await page.goto('/digital-twin');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Digital Twin, text=Gemeo Digital')).toBeVisible();
+    await expect(page.locator(':text("Digital Twin"), :text("Gemeo Digital")').first()).toBeVisible();
   });
 });
 
@@ -414,7 +414,7 @@ test.describe('⚡ Executive Dashboard', () => {
   test('should load executive KPIs', async ({ page }) => {
     await page.goto('/executive-kpis');
     await waitForPageLoad(page);
-    await expect(page.locator('text=KPI, text=Executive')).toBeVisible();
+    await expect(page.locator(':text("KPI"), :text("Executive")').first()).toBeVisible();
   });
 });
 
@@ -432,7 +432,7 @@ test.describe('🔐 Admin & Settings', () => {
   test('should access settings', async ({ page }) => {
     await page.goto('/settings');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Configurações, text=Settings')).toBeVisible();
+    await expect(page.locator(':text("Configurações"), :text("Settings")').first()).toBeVisible();
   });
 });
 
@@ -444,7 +444,7 @@ test.describe('📑 Responsibility Matrix', () => {
   test('should load responsibility matrix', async ({ page }) => {
     await page.goto('/responsibility-matrix');
     await waitForPageLoad(page);
-    await expect(page.locator('text=Matriz, text=Responsabilidade')).toBeVisible();
+    await expect(page.locator(':text("Matriz"), :text("Responsabilidade")').first()).toBeVisible();
   });
 });
 

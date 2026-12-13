@@ -534,7 +534,8 @@
     "enableHighContrast": "Activer le contraste élevé",
     "disableHighContrast": "Désactiver le contraste élevé",
     "commandPalette": "Palette de Commandes (⌘K)",
-    "breadcrumb": "Fil d'Ariane"
+    "breadcrumb": "Fil d'Ariane",
+    "home": "Accueil"
   },
   "breadcrumbs": {
     "dashboard": "Tableau de bord",

@@ -62,13 +62,14 @@ export function resolveConflict<T extends VersionedData>(
         strategy,
       };
 
-    case 'last-write-wins':
+    case 'last-write-wins': {
       const winner = local.updatedAt > remote.updatedAt ? local : remote;
       return {
         resolved: true,
         data: { ...winner, version: Math.max(local.version, remote.version) + 1 },
         strategy,
       };
+    }
 
     case 'merge':
       return mergeData(local, remote, config);

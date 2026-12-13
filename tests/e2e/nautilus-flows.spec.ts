@@ -13,7 +13,7 @@ test.describe("Nautilus One - Fluxos Reais", () => {
 
   test.describe("1. Fluxo de Tripulação", () => {
     test("deve exibir página inicial corretamente", async ({ page }) => {
-      await expect(page).toHaveTitle(/Nautilus/i);
+      await expect(page).toHaveTitle(/Nauti One/i);
       await expect(page.locator("body")).toBeVisible();
     });
 

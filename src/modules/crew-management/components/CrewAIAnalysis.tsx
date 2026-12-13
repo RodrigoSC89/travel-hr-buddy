@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/integrations/supabase/client";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface CrewMemberAnalysis {
   id: string;
@@ -419,7 +420,11 @@ export default function CrewAIAnalysis() {
             <Brain className="h-5 w-5 text-primary" />
           </div>
           <div>
-            <h3 className="font-semibold">Análise IA da Tripulação</h3>
+            <h3 className="font-semibold flex items-center gap-2">
+              Análise IA da Tripulação
+              {/* Fadiga/competência/performance são valores fixos ou fallbackCrewAnalysis (sem telemetria real) */}
+              <SampleDataBadge />
+            </h3>
             <p className="text-xs text-muted-foreground">
               Monitoramento de fadiga, competência e performance
             </p>

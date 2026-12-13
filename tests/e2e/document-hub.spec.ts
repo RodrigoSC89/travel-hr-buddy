@@ -169,7 +169,7 @@ test.describe("Document Hub - Performance", () => {
     await page.waitForTimeout(1500);
     
     // Look for pagination elements
-    const paginationElements = await page.locator("[aria-label*=\"pagination\"], button:has-text(/next|previous|próximo|anterior/i)").count();
+    const paginationElements = await page.locator('[aria-label*="pagination"], button:text-matches("next|previous|próximo|anterior", "i")').count();
     
     expect(paginationElements).toBeGreaterThanOrEqual(0);
   });

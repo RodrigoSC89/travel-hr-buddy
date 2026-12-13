@@ -13,6 +13,7 @@ import {
   CheckCircle, Info
 } from "lucide-react";
 import { toast } from "sonner";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 interface RiskItem {
   id: string;
@@ -132,7 +133,7 @@ export function PeotramRiskHeatMap() {
       {/* Heat Map Grid */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-sm">Matriz de Riscos — Clique para ver detalhes</CardTitle>
+          <CardTitle className="text-sm flex items-center gap-2">Matriz de Riscos — Clique para ver detalhes <SampleDataBadge /></CardTitle>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">

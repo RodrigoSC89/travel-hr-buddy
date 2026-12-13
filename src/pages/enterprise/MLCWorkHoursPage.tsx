@@ -39,7 +39,7 @@ export default function MLCWorkHoursPage() {
       const { data, error } = await supabase
         .from("compliance_items")
         .select("*")
-        .ilike("regulation_reference", "%MLC%")
+        .ilike("regulation", "%MLC%")
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data || [];

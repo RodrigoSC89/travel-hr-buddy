@@ -1,0 +1,23 @@
+metrica,antes (0eb3034),depois (branch claude/dead-code-cleanup),observacao
+arquivos rastreados,4513,3903,-610
+arquivos em src/,3008,2398,-610 (-20.3%)
+linhas em src/ (ts/tsx/js/jsx/css),817798,641412,-176386 (-21.6%)
+dependencias diretas (prod),123,113,-10
+devDependencies,38,34,-4
+pacotes no lockfile,1772,1471,-301
+pacotes instalados removidos,-,294,npm uninstall
+tamanho do JS gerado (bytes),15761840,15761840,identico: os arquivos removidos nunca entravam no bundle
+arquivos em dist/,1938,1938,identico
+tempo de build (s),56.7-79,63-69,variacao de ruido; sem ganho comprovado
+erros tsc,7,3,os 4 removidos estavam em src/ai/multimodal/intentEngine.ts (arquivo morto); 0 erros novos
+erros eslint,537,444,0 problemas novos
+avisos eslint,6980,5626,0 problemas novos
+testes vitest (total),2331,2331,conjunto identico nome a nome
+testes aprovados,2323,2323,
+testes reprovados,3,3,preexistentes: tests/performance/bundle-limits.test.ts
+testes ignorados,5,5,
+candidatos identificados (knip),1343,-,
+candidatos removidos,-,610,
+candidatos preservados,-,733,549 INVESTIGAR + 179 area protegida + 5 PRESERVAR
+dependencias candidatas,45,-,14 removidas; 31 preservadas
+regressoes encontradas,-,1,4 hooks lidos por nome via fs em teste (corrigido antes do commit)

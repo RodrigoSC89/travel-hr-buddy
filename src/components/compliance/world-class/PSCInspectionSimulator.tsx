@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface SimulationMessage {
   id: string;
@@ -106,7 +107,7 @@ Start the inspection now. Introduce yourself and ask the first question about th
       const inspectorMsg: SimulationMessage = {
         id: crypto.randomUUID(),
         role: "inspector",
-        content: data?.response || "Good morning. I am the Port State Control Inspector. Please present the vessel's statutory certificates for verification.",
+        content: aiChatText(data) || "Good morning. I am the Port State Control Inspector. Please present the vessel's statutory certificates for verification.",
         timestamp: new Date(),
         category: "certificates",
         severity: "info",
@@ -188,7 +189,7 @@ Respond as the inspector. Ask ONE specific follow-up question.`,
       if (isLastQuestion) {
         // Parse final report
         try {
-          const responseText = data?.response || "";
+          const responseText = aiChatText(data) || "";
           const jsonMatch = responseText.match(/\{[\s\S]*\}/);
           if (jsonMatch) {
             const report = JSON.parse(jsonMatch[0]);
@@ -229,11 +230,11 @@ Respond as the inspector. Ask ONE specific follow-up question.`,
           setPhase("result");
         }
       } else {
-        const severity = (data?.response || "").toLowerCase().includes("deficien") ? "warning" : "info";
+        const severity = (aiChatText(data) || "").toLowerCase().includes("deficien") ? "warning" : "info";
         setMessages(prev => [...prev, {
           id: crypto.randomUUID(),
           role: "inspector",
-          content: data?.response || "Please elaborate on that point.",
+          content: aiChatText(data) || "Please elaborate on that point.",
           timestamp: new Date(),
           severity,
         }]);

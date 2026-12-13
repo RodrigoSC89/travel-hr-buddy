@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 import { 
   BarChart3, TrendingUp, TrendingDown, AlertTriangle, CheckCircle2,
   Clock, Target, Ship, Users, FileText, Shield, RefreshCw,
@@ -191,6 +192,8 @@ export function RealTimeComplianceDashboard() {
           <h2 className="text-2xl font-bold flex items-center gap-2">
             <BarChart3 className="h-6 w-6 text-primary" />
             Dashboard de Conformidade em Tempo Real
+            {/* Scores por módulo, tendências, radar e navios vêm de constantes estáticas (MODULE_STATUS etc.) */}
+            <SampleDataBadge />
           </h2>
           <p className="text-muted-foreground">
             Visibilidade 100% do status de conformidade - Atualização automática

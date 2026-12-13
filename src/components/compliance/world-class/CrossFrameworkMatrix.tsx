@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
+import { aiChatText } from "@/lib/ai/ai-chat-response";
 
 interface MatrixCell {
   framework: string;
@@ -200,7 +201,7 @@ Responda em português.`,
       });
 
       if (error) throw error;
-      setConflicts([data?.response || "Análise concluída"]);
+      setConflicts([aiChatText(data) || "Análise concluída"]);
       toast.success("Análise de conflitos concluída");
     } catch (err) {
       toast.error("Erro na análise", {

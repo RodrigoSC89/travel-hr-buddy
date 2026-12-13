@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 const ServiceStatusPanel = () => <div className="text-center py-8 text-muted-foreground">Status de serviços não disponível.</div>;
 const ConnectionTestPanel = () => <div className="text-center py-8 text-muted-foreground">Teste de conexão não disponível.</div>;
 import { 
@@ -43,6 +44,7 @@ export const IntegrationsTab: React.FC<IntegrationsTabProps> = ({
   testMode
 }) => {
   const { toast } = useToast();
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const [showKeys, setShowKeys] = useState<Record<string, boolean>>({});
   const [newWebhook, setNewWebhook] = useState({ name: "", url: "" });
 
@@ -345,7 +347,8 @@ export const IntegrationsTab: React.FC<IntegrationsTabProps> = ({
                       <Button 
                         variant="outline" 
                         size="sm"
-                        onClick={() => removeWebhook(webhook.id)}
+                        aria-label={`Excluir webhook ${webhook.name}`}
+                        onClick={async () => { if (await confirm({ title: `Excluir o webhook "${webhook.name}"?` })) removeWebhook(webhook.id); }}
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -416,6 +419,7 @@ export const IntegrationsTab: React.FC<IntegrationsTabProps> = ({
           </Card>
         </TabsContent>
       </Tabs>
+      {ConfirmDialogElement}
     </div>
   );
 };

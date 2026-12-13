@@ -18,6 +18,7 @@ import { AlertTriangle, CheckCircle, Plus, Download, Shield, Search, Filter, Bra
 import { toast } from "sonner";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 interface FMECAItem {
   id: string;
@@ -70,6 +71,7 @@ const EMPTY_FORM = {
 };
 
 export function PeoDPFMEAAnalysis() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const queryClient = useQueryClient();
   const [filterSystem, setFilterSystem] = useState("all");
   const [filterStatus, setFilterStatus] = useState("all");
@@ -307,7 +309,7 @@ export function PeoDPFMEAAnalysis() {
                       <td className="p-2">
                         <div className="flex gap-1">
                           <Button size="icon" variant="ghost" className="h-6 w-6" onClick={() => handleEdit(item)} aria-label="Editar item FMEA" title="Editar"><Edit className="h-3 w-3" /></Button>
-                          <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={() => deleteMutation.mutate(item.id)} aria-label="Excluir item FMEA" title="Excluir"><Trash2 className="h-3 w-3" /></Button>
+                          <Button size="icon" variant="ghost" className="h-6 w-6 text-destructive" onClick={async () => { if (await confirm({ title: `Excluir o item FMEA ${item.subsistema ?? ''}?`.replace(' ?', '?') })) deleteMutation.mutate(item.id); }} aria-label="Excluir item FMEA" title="Excluir"><Trash2 className="h-3 w-3" /></Button>
                         </div>
                       </td>
                     </tr>
@@ -389,6 +391,7 @@ export function PeoDPFMEAAnalysis() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {ConfirmDialogElement}
     </div>
   );
 }

@@ -21,6 +21,7 @@ import { toast } from "@/hooks/use-toast";
 import { DocumentVersionHistory } from "@/components/documents/DocumentVersionHistory";
 import { useUserProfile } from "@/hooks";
 import { logger } from "@/lib/logger";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 
 interface Document {
   title: string;
@@ -42,6 +43,7 @@ interface DocumentComment {
 const commentStore: DocumentComment[] = [];
 
 export default function DocumentViewPage() {
+  const { confirm, ConfirmDialogElement } = useConfirm();
   const { id } = useParams();
   const navigate = useNavigate();
   const { profile } = useUserProfile();
@@ -336,7 +338,8 @@ export default function DocumentViewPage() {
                                   <Button
                                     variant="ghost"
                                     size="sm"
-                                    onClick={() => deleteComment(comment.id)}
+                                    aria-label="Excluir comentário"
+                                    onClick={async () => { if (await confirm({ title: "Excluir este comentário?" })) deleteComment(comment.id); }}
                                     disabled={deletingCommentId === comment.id}
                                   >
                                     {deletingCommentId === comment.id ? (
@@ -392,6 +395,7 @@ export default function DocumentViewPage() {
             </Card>
           )}
         </div>
+        {ConfirmDialogElement}
       </div>
     </RoleBasedAccess>
   );

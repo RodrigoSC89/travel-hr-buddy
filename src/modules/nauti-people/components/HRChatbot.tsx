@@ -26,6 +26,10 @@ import {
   Minimize2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { aiChatText } from "@/lib/ai/ai-chat-response";
+
+const ASSISTANT_UNAVAILABLE =
+  "O assistente de RH não conseguiu responder agora. Nenhum dado foi consultado; tente novamente em instantes ou fale com o RH.";
 
 interface Message {
   id: string;
@@ -69,27 +73,6 @@ const HRChatbot: React.FC = () => {
     { icon: Clock, label: 'Banco de Horas', query: 'Qual é meu saldo de banco de horas?' }
   ];
 
-  const simulateResponse = async (userMessage: string): Promise<string> => {
-    // Simulated AI responses based on common HR queries
-    const responses: Record<string, string> = {
-      'férias': `📅 **Informações de Férias**\n\nVocê possui **12 dias** de férias acumulados.\n\n**Próximo período aquisitivo:** 15/03/2026\n\nPara solicitar férias:\n1. Acesse o Portal do Colaborador\n2. Vá em "Solicitações > Férias"\n3. Selecione o período desejado\n4. Aguarde aprovação do gestor\n\nDeseja que eu abra a solicitação de férias para você?`,
-      'holerite': `💰 **Acesso ao Holerite**\n\nSeu holerite está disponível no Portal do Colaborador.\n\n**Último holerite:** Novembro/2025\n- Salário Bruto: R$ 12.500,00\n- Descontos: R$ 2.875,00\n- Líquido: R$ 9.625,00\n\nDeseja ver o detalhamento ou acessar holerites anteriores?`,
-      'benefícios': `🎁 **Seus Benefícios**\n\n✅ **Plano de Saúde** - Bradesco Saúde (cobertura familiar)\n✅ **Plano Odontológico** - Odontoprev\n✅ **Vale Refeição** - R$ 45,00/dia\n✅ **Vale Alimentação** - R$ 600,00/mês\n✅ **Gympass** - Plano Gold\n✅ **Seguro de Vida** - 24x salário\n✅ **PLR** - Até 2 salários\n\nTem alguma dúvida sobre algum benefício específico?`,
-      'banco de horas': `⏰ **Banco de Horas**\n\n**Saldo Atual:** +16h 30min\n\n**Últimos registros:**\n- 05/12: +2h 15min\n- 04/12: +1h 45min\n- 03/12: -0h 30min\n\n**Política:** O banco de horas deve ser compensado em até 6 meses.\n\nDeseja solicitar uma folga?`,
-      'home office': `🏠 **Política de Home Office**\n\nSua posição permite **regime híbrido**:\n- 3 dias presenciais (Seg, Qua, Sex)\n- 2 dias remotos (Ter, Qui)\n\n**Para solicitar alteração temporária:**\n1. Comunique seu gestor com 48h de antecedência\n2. Registre no sistema de ponto\n\n**Equipamentos fornecidos:**\n- Notebook corporativo\n- Auxílio home office: R$ 150/mês`,
-      'licença': `📋 **Tipos de Licença**\n\n🤰 **Maternidade:** 180 dias\n👶 **Paternidade:** 20 dias\n💍 **Casamento:** 3 dias\n😢 **Luto:** 3-7 dias (conforme grau)\n📚 **Estudos:** Conforme aprovação\n\nPara solicitar, acesse o Portal > Solicitações > Licenças e anexe a documentação necessária.\n\nQual tipo de licença você precisa?`
-    };
-
-    const lowerMessage = userMessage.toLowerCase();
-    for (const [key, response] of Object.entries(responses)) {
-      if (lowerMessage.includes(key)) {
-        return response;
-      }
-    }
-
-    return `Entendi sua pergunta sobre "${userMessage}". \n\nPara informações mais detalhadas, recomendo:\n1. Consultar o Portal do Colaborador\n2. Falar com o RH pelo e-mail rh@nautilus.com\n3. Agendar uma reunião com seu gestor\n\nPosso ajudar com algo mais específico?`;
-  };
-
   const handleSend = async (message?: string) => {
     const msgToSend = message || input;
     if (!msgToSend.trim()) return;
@@ -109,10 +92,10 @@ const HRChatbot: React.FC = () => {
     try {
       const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.functions.invoke('ai-chat', {
-        body: { prompt: msgToSend, module: 'hr-chatbot' }
+        body: { message: msgToSend, context: 'Assistente de RH do Nauti One (módulo hr-chatbot)' }
       });
       
-      const aiContent = error ? await simulateResponse(msgToSend) : (data?.response || data?.answer || await simulateResponse(msgToSend));
+      const aiContent = (!error && aiChatText(data)) || ASSISTANT_UNAVAILABLE;
 
       const assistantMessage: Message = {
         id: (Date.now() + 1).toString(),
@@ -123,7 +106,7 @@ const HRChatbot: React.FC = () => {
 
       setMessages(prev => [...prev, assistantMessage]);
     } catch {
-      const response = await simulateResponse(msgToSend);
+      const response = ASSISTANT_UNAVAILABLE;
       setMessages(prev => [...prev, {
         id: (Date.now() + 1).toString(),
         role: 'assistant' as const,
