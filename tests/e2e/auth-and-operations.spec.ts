@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
+import { NO_SESSION } from "./common/session";
 
 test.describe('🔐 Authentication E2E Tests', () => {
+  test.use({ storageState: NO_SESSION }); // flow starts signed out
   
   test.beforeEach(async ({ page }) => {
     await page.goto('/');

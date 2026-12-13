@@ -4,6 +4,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { NO_SESSION } from "./common/session";
 import { setupConsoleErrorListener, filterCriticalErrors } from './test-utils';
 
 const CRITICAL_ROUTES = [
@@ -63,6 +64,7 @@ test.describe('Smoke Tests - Critical Routes', () => {
 });
 
 test.describe('Smoke Tests - Auth Flow', () => {
+  test.use({ storageState: NO_SESSION }); // flow starts signed out
   test('should display login form on unauthenticated access', async ({ page }) => {
     await page.goto('/');
     

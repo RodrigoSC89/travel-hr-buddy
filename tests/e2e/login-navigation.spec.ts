@@ -1,4 +1,8 @@
 import { test, expect } from "@playwright/test";
+import { NO_SESSION } from "./common/session";
+
+// Starts signed out: this spec covers the login page or signs in by itself.
+test.use({ storageState: NO_SESSION });
 
 /**
  * E2E Tests: Login and Navigation
@@ -12,10 +16,12 @@ test.describe("Login and Navigation Flow", () => {
   });
 
   test("should load the homepage successfully", async ({ page }) => {
-    await expect(page).toHaveTitle(/Travel HR Buddy|Nautilus/i);
+    await expect(page).toHaveTitle(/Nauti One/i);
   });
 
   test("should display login form", async ({ page }) => {
+    // The form is lazy-loaded: wait for it before counting its elements.
+    await page.locator('input[type="email"]').first().waitFor({ timeout: 15000 });
     // Look for common login elements
     const hasLoginButton = await page.getByRole("button", { name: /sign in|login|entrar/i }).count();
     const hasEmailInput = await page.getByRole("textbox", { name: /email/i }).count();
@@ -152,14 +158,15 @@ test.describe("Login and Navigation Flow", () => {
     const firstLink = page.getByRole("link").first();
     if (await firstLink.count() > 0) {
       await firstLink.click();
-      await page.waitForLoadState("networkidle");
-      
+      // "networkidle" never settles (polling, realtime); wait for the navigation instead.
+      await page.waitForLoadState("domcontentloaded");
+
       // Go back
       await page.goBack();
-      await page.waitForLoadState("networkidle");
-      
+      await page.waitForLoadState("domcontentloaded");
+
       // Should be back to initial page
-      expect(page.url()).toContain(initialUrl.split("?")[0]);
+      await expect.poll(() => page.url()).toContain(initialUrl.split("?")[0]);
     }
   });
 

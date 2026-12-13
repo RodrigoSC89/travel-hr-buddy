@@ -3,11 +3,13 @@
  * Covers: Auth, Dashboard Navigation, Crew CRUD, Documents, Compliance
  */
 import { test, expect } from "@playwright/test";
+import { NO_SESSION } from "./common/session";
 
 // ============================================
 // AUTH FLOWS
 // ============================================
 test.describe("Authentication Flows", () => {
+  test.use({ storageState: NO_SESSION }); // flow starts signed out
   test("should display login page with email/password form", async ({ page }) => {
     await page.goto("/auth");
     await expect(page).toHaveURL(/\/auth/);
@@ -218,6 +220,7 @@ test.describe("Performance & A11y Basics", () => {
 // MOBILE RESPONSIVENESS
 // ============================================
 test.describe("Mobile Responsiveness", () => {
+  test.use({ storageState: NO_SESSION }); // flow starts signed out
   test.use({ viewport: { width: 375, height: 812 } });
 
   test("should render auth page on mobile", async ({ page }) => {

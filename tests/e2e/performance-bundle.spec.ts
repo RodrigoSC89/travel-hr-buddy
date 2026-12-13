@@ -3,6 +3,10 @@
  * Ensures the app loads efficiently and critical assets are properly split
  */
 import { test, expect } from "@playwright/test";
+import { NO_SESSION } from "./common/session";
+
+// Starts signed out: this spec covers the login page or signs in by itself.
+test.use({ storageState: NO_SESSION });
 
 test.describe("Performance", () => {
   test("should load auth page within acceptable time", async ({ page }) => {

@@ -14,7 +14,9 @@
 import { test, expect, Page } from '@playwright/test';
 
 // Base URL from environment or default
-const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || 'http://localhost:8080';
+// Empty by default: paths resolve against the configured baseURL (the server Playwright
+// starts), instead of a fixed port nothing listens on.
+const BASE_URL = process.env.PLAYWRIGHT_BASE_URL || '';
 
 // 7 Mega-Hubs canonical routes
 const MEGA_HUBS = [
