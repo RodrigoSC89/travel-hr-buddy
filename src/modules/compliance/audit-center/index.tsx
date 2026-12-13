@@ -82,25 +82,14 @@ const AuditCenter = () => {
         allAudits = [...allAudits, ...mappedSgso];
       }
 
-      // Add demo data if no real data
-      if (allAudits.length === 0) {
-        allAudits = [
-          { id: "1", title: "IMCA M 204 Compliance Check", type: "IMCA", status: "completed", score: 96.8, scheduled_date: "2025-10-15", completion_date: "2025-10-18", findings_count: 3 },
-          { id: "2", title: "ISM Code Annual Audit", type: "ISM", status: "in_progress", scheduled_date: "2025-10-20", findings_count: 0 },
-          { id: "3", title: "ISPS Security Assessment", type: "ISPS", status: "scheduled", scheduled_date: "2025-11-05" }
-        ];
-      }
-
+      // No invented audits: an empty list stays empty.
       setAudits(allAudits);
       Logger.info("Audits loaded", { count: allAudits.length });
     } catch (error) {
       Logger.error("Failed to load audits", error, "audit-center");
-      toast.error("Failed to load audits");
-      // Fallback demo data
-      setAudits([
-        { id: "1", title: "IMCA M 204 Compliance Check", type: "IMCA", status: "completed", score: 96.8, scheduled_date: "2025-10-15", findings_count: 3 },
-        { id: "2", title: "ISM Code Annual Audit", type: "ISM", status: "in_progress", scheduled_date: "2025-10-20", findings_count: 0 }
-      ]);
+      toast.error("Não foi possível carregar as auditorias");
+      // No invented audits on error either: show none, the toast explains why.
+      setAudits([]);
     } finally {
       setLoading(false);
     }
@@ -294,7 +283,13 @@ const AuditCenter = () => {
               {loading ? (
                 <Card>
                   <CardContent className="pt-6">
-                    <p className="text-center text-muted-foreground">Loading audits...</p>
+                    <p className="text-center text-muted-foreground">Carregando auditorias...</p>
+                  </CardContent>
+                </Card>
+              ) : audits.length === 0 ? (
+                <Card>
+                  <CardContent className="pt-6">
+                    <p className="text-center text-muted-foreground">Nenhuma auditoria registrada (PEOTRAM ou SGSO).</p>
                   </CardContent>
                 </Card>
               ) : (
