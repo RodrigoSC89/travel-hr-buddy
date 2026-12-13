@@ -58,9 +58,8 @@ export function HealthPanel() {
     // 2. Edge Functions check
     try {
       const start = performance.now();
-      const { error } = await supabase.functions.invoke('ai-chat', {
-        body: { prompt: 'health-check', module: 'system' },
-      });
+      // Dedicated health function: no AI call (and no AI cost) per check.
+      const { error } = await supabase.functions.invoke('health-check');
       const latency = Math.round(performance.now() - start);
       updatedServices.push({
         name: 'Edge Functions',

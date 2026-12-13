@@ -79,8 +79,8 @@ export const RotationPlanningDialog: React.FC<RotationPlanningDialogProps> = ({
     try {
       const { data, error } = await supabase.functions.invoke('ai-chat', {
         body: { 
-          prompt: 'Analisar oportunidades de rotação de tripulação para otimização',
-          module: 'crew-rotation'
+          message: 'Analisar oportunidades de rotação de tripulação para otimização',
+          context: 'Planejamento de rotação de tripulação'
         }
       });
       if (error) throw error;

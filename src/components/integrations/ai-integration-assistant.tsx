@@ -132,7 +132,7 @@ export const AIIntegrationAssistant: React.FC = () => {
     try {
       const { supabase } = await import('@/integrations/supabase/client');
       const { data, error } = await supabase.functions.invoke('ai-chat', {
-        body: { prompt: 'Run integration diagnostics analysis', module: 'integration-diagnostics' }
+        body: { message: 'Run integration diagnostics analysis', context: 'Diagnóstico de integrações do Nauti One' }
       });
       if (error) throw error;
     } catch { /* diagnostics error handled gracefully */ }
