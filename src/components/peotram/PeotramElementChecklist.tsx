@@ -23,6 +23,7 @@ import { SCORE_CRITERIA, NC_CLASSIFICATIONS } from "@/data/peotram-elements-data
 import type { ItemAuditState } from "@/hooks/usePeotramAudit";
 import { useState } from "react";
 import { aiChatText } from "@/lib/ai/ai-chat-response";
+import { EvidencePhoto } from "./EvidencePhoto";
 
 interface PeotramElementChecklistProps {
   element: PeotramElement;
@@ -263,10 +264,8 @@ export function PeotramElementChecklist({
                                 <div>
                                   <p className="text-xs font-semibold text-muted-foreground mb-1">Fotos de Evidência:</p>
                                   <div className="flex gap-2 flex-wrap">
-                                    {state.photos.map((url, photoIdx) => (
-                                      <a key={url} href={url} target="_blank" rel="noopener noreferrer">
-                                        <img src={url} alt={`Evidência ${photoIdx + 1}`} className="w-16 h-16 object-cover rounded border hover:opacity-80 transition-opacity" />
-                                      </a>
+                                    {state.photos.map((stored, photoIdx) => (
+                                      <EvidencePhoto key={stored} stored={stored} index={photoIdx} />
                                     ))}
                                   </div>
                                 </div>
