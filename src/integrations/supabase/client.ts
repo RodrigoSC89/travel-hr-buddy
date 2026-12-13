@@ -4,10 +4,20 @@
  */
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "./types";
+import { resolveSupabaseTarget } from "./qa-target";
 
-// Hardcoded values - NEVER use env vars in production code
-const SUPABASE_URL = "https://vnbptmixvwropvanyhdb.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuYnB0bWl4dndyb3B2YW55aGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg1NzczNTEsImV4cCI6MjA3NDE1MzM1MX0.-LivvlGPJwz_Caj5nVk_dhVeheaXPCROmXc4G8UsJcE";
+// Hardcoded production values (unchanged). Only `vite --mode qa` may target another
+// project, read from git-ignored .env.qa.local and never production (see qa-target.ts).
+const PRODUCTION_SUPABASE_URL = "https://vnbptmixvwropvanyhdb.supabase.co";
+const PRODUCTION_SUPABASE_PUBLISHABLE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuYnB0bWl4dndyb3B2YW55aGRiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg1NzczNTEsImV4cCI6MjA3NDE1MzM1MX0.-LivvlGPJwz_Caj5nVk_dhVeheaXPCROmXc4G8UsJcE";
+const SUPABASE_TARGET = resolveSupabaseTarget(import.meta.env.MODE, import.meta.env, {
+  url: PRODUCTION_SUPABASE_URL,
+  key: PRODUCTION_SUPABASE_PUBLISHABLE_KEY,
+});
+const SUPABASE_URL = SUPABASE_TARGET.url;
+const SUPABASE_PUBLISHABLE_KEY = SUPABASE_TARGET.key;
+/** True only in `vite --mode qa` against a non-production project. */
+export const IS_QA_BACKEND = SUPABASE_TARGET.isQa;
 
 // Flag to track storage warning (avoid spam)
 let storageWarningLogged = false;
