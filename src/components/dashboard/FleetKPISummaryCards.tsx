@@ -46,7 +46,7 @@ export function FleetKPISummaryCards() {
     queryFn: async () => {
       const { data } = await supabase
         .from("voyage_plans")
-        .select("id, status, cargo_quantity, distance_nm")
+        .select("id, status")
         .order("created_at", { ascending: false })
         .limit(20);
       return data || [];
@@ -76,18 +76,16 @@ export function FleetKPISummaryCards() {
     const crewReadiness = crew.length > 0 ? Math.round((assignedCrew / crew.length) * 100) : 0;
 
     const completedVoyages = voyages.filter((v) => v.status === "completed");
-    const avgTCE = completedVoyages.length > 0
-      ? Math.round(completedVoyages.reduce((sum, v) => {
-          const dist = Number(v.distance_nm) || 0;
-          const cargo = Number(v.cargo_quantity) || 0;
-          return sum + (dist * 15 + cargo * 5);
-        }, 0) / completedVoyages.length)
-      : 0;
+    // TCE needs voyage revenue and costs; voyage_plans holds neither, so it is not estimated.
 
     const completedAudits = audits.filter((a) => a.status === "completed" || a.status === "closed");
-    const avgCompliance = completedAudits.length > 0
-      ? Math.round(completedAudits.reduce((sum, a) => sum + (Number(a.score) || 85), 0) / completedAudits.length)
-      : vessels.length > 0 ? 87 : 0;
+    // Only audits that recorded a score count; with none, the score is unknown, not assumed.
+    const scored = completedAudits
+      .map((a) => (a.score === null || a.score === undefined ? NaN : Number(a.score)))
+      .filter((n) => Number.isFinite(n));
+    const avgCompliance: number | null = scored.length > 0
+      ? Math.round(scored.reduce((sum, n) => sum + n, 0) / scored.length)
+      : null;
 
     return [
       {
@@ -101,10 +99,10 @@ export function FleetKPISummaryCards() {
       },
       {
         label: "Avg TCE / Voyage",
-        value: avgTCE > 0 ? `$${(avgTCE / 1000).toFixed(1)}k` : "—",
+        value: "—",
         unit: "",
-        trend: avgTCE > 0 ? "up" : "neutral",
-        trendValue: `${completedVoyages.length} voyages`,
+        trend: "neutral",
+        trendValue: `${completedVoyages.length} voyages · sem dados de receita`,
         icon: Fuel,
         color: "text-success",
       },
@@ -119,10 +117,10 @@ export function FleetKPISummaryCards() {
       },
       {
         label: "Compliance Score",
-        value: String(avgCompliance),
-        unit: "%",
-        trend: avgCompliance >= 85 ? "up" : avgCompliance >= 70 ? "neutral" : "down",
-        trendValue: `${completedAudits.length} audits`,
+        value: avgCompliance === null ? "—" : String(avgCompliance),
+        unit: avgCompliance === null ? "" : "%",
+        trend: avgCompliance === null ? "neutral" : avgCompliance >= 85 ? "up" : avgCompliance >= 70 ? "neutral" : "down",
+        trendValue: `${scored.length} audits com nota`,
         icon: Shield,
         color: "text-warning",
       },
