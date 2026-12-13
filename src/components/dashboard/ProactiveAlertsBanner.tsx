@@ -38,7 +38,7 @@ export function ProactiveAlertsBanner({ alerts, onDismiss, maxVisible = 3 }: Pro
   if (visible.length === 0) return null;
 
   return (
-    <div className="space-y-2 mb-4">
+    <div className="space-y-2 mb-4" data-testid="proactive-alerts-banner">
       <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
         <Bell className="h-3.5 w-3.5" />
         <span>Alertas Proativos da IA</span>
