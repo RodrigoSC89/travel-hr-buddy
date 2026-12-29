@@ -36,8 +36,10 @@ export const AppRoutes = () => (
     {/* ============================================ */}
     {/* AUTHENTICATED ROUTES */}
     {/* ============================================ */}
+    {/* "/" redirects before the layout mounts: inside the layout the header first painted
+        with no breadcrumbs at "/" and then shifted when /command rendered (CLS ~0.11). */}
+    <Route path="/" element={<ProtectedRoute><Navigate to="/command" replace /></ProtectedRoute>} />
     <Route element={<ProtectedRoute><AuthenticatedLayout /></ProtectedRoute>}>
-      <Route path="/" element={<Navigate to="/command" replace />} />
       
       {/* Catálogo "Todos os módulos" — every feature, searchable, grouped by area */}
       <Route path="/modulos" element={<Pages.ModuleCatalogPage />} />
