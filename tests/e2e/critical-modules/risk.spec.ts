@@ -7,14 +7,10 @@ import { test, expect } from '@playwright/test';
 
 test.describe('Risk Management - Critical Tests', () => {
   test.beforeEach(async ({ page }) => {
-    // Login as admin
-    await page.goto('/login');
-    await page.getByPlaceholder('Email').fill('admin@nautilus.com');
-    await page.getByPlaceholder('Senha').fill('admin123');
-    await page.getByRole('button', { name: /entrar/i }).click();
-    
-    // Wait for redirect to dashboard
-    await page.waitForURL(/\/(dashboard|home)?/);
+    // The suite signs in once in global setup (TEST_USER_*) and reuses that session;
+    // the fictitious account this test used to type in does not exist in any environment.
+    await page.goto('/');
+    await expect(page.locator('#main-content')).toBeVisible({ timeout: 15000 });
   });
 
   test('Criar avaliação de risco', async ({ page }) => {

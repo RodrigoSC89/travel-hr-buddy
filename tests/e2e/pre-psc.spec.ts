@@ -7,7 +7,8 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Pre-PSC Module", () => {
   test.beforeEach(async ({ page }) => {
-    // Navigate to Pre-PSC dashboard
+    // Navigate to Pre-PSC dashboard. Buttons are matched by exact name: "Start New
+    // Inspection" also contains "New Inspection".
     await page.goto("/compliance/pre-psc");
   });
 
@@ -23,7 +24,7 @@ test.describe("Pre-PSC Module", () => {
   });
 
   test("should show new inspection button", async ({ page }) => {
-    const newButton = page.getByRole("button", { name: /New Inspection/i });
+    const newButton = page.getByRole("button", { name: "New Inspection", exact: true });
     await expect(newButton).toBeVisible();
     await expect(newButton).toBeEnabled();
   });
@@ -39,12 +40,12 @@ test.describe("Pre-PSC Module", () => {
 
     // Check History tab
     await page.getByRole("tab", { name: /History/i }).click();
-    await expect(page.getByText(/Inspection History/i)).toBeVisible();
+    await expect(page.getByText(/Inspection History/i).first()).toBeVisible();
   });
 
   test("should start new inspection", async ({ page }) => {
     // Click new inspection button
-    await page.getByRole("button", { name: /New Inspection/i }).click();
+    await page.getByRole("button", { name: "New Inspection", exact: true }).click();
     
     // Should switch to form tab
     await expect(page.getByText("Pre-PSC Inspection Form")).toBeVisible();
@@ -57,7 +58,7 @@ test.describe("Pre-PSC Module", () => {
 
   test("should fill inspection form", async ({ page }) => {
     // Start new inspection
-    await page.getByRole("button", { name: /New Inspection/i }).click();
+    await page.getByRole("button", { name: "New Inspection", exact: true }).click();
     
     // Fill in inspector details
     await page.getByLabel(/Inspector Name/i).fill("Test Inspector");
@@ -73,7 +74,7 @@ test.describe("Pre-PSC Module", () => {
 
   test("should display checklist categories", async ({ page }) => {
     // Start new inspection
-    await page.getByRole("button", { name: /New Inspection/i }).click();
+    await page.getByRole("button", { name: "New Inspection", exact: true }).click();
     
     // Check for expected categories
     const categories = [
@@ -85,25 +86,27 @@ test.describe("Pre-PSC Module", () => {
       "ISM Code",
     ];
     
+    // Exact match on the category heading ("Navigation" is also part of checklist questions).
     for (const category of categories) {
-      await expect(page.getByText(category)).toBeVisible();
+      await expect(page.getByText(category, { exact: true })).toBeVisible();
     }
   });
 
   test("should validate inspector name is required", async ({ page }) => {
     // Start new inspection
-    await page.getByRole("button", { name: /New Inspection/i }).click();
+    await page.getByRole("button", { name: "New Inspection", exact: true }).click();
     
     // Try to save without inspector name
     await page.getByRole("button", { name: /Save Draft/i }).click();
     
     // Should show validation error
-    await expect(page.getByText(/Inspector name is required/i)).toBeVisible();
+    // The toast text is also announced in an aria-live region; check the visible toast.
+    await expect(page.getByText(/Inspector name is required/i).first()).toBeVisible();
   });
 
   test("should disable submit button until form is complete", async ({ page }) => {
     // Start new inspection
-    await page.getByRole("button", { name: /New Inspection/i }).click();
+    await page.getByRole("button", { name: "New Inspection", exact: true }).click();
     
     // Fill inspector name
     await page.getByLabel(/Inspector Name/i).fill("Test Inspector");
@@ -118,24 +121,25 @@ test.describe("Pre-PSC Module", () => {
 
   test("should update checklist item status", async ({ page }) => {
     // Start new inspection
-    await page.getByRole("button", { name: /New Inspection/i }).click();
+    await page.getByRole("button", { name: "New Inspection", exact: true }).click();
     
     // Find first status select
     const firstStatusSelect = page.locator("button[role=\"combobox\"]").first();
     await firstStatusSelect.click();
     
     // Select compliant
-    await page.getByRole("option", { name: /Compliant/i }).click();
+    await page.getByRole("option", { name: "Compliant", exact: true }).click(); // not "Non-Compliant"
     
     // Check if badge updates
-    await expect(page.getByText("compliant")).toBeVisible();
+    // The item badge reads exactly "compliant" (category counts read "N compliant").
+    await expect(page.getByText("compliant", { exact: true })).toBeVisible();
   });
 });
 
 test.describe("Pre-PSC Accessibility", () => {
   test("should have accessible form labels", async ({ page }) => {
     await page.goto("/compliance/pre-psc");
-    await page.getByRole("button", { name: /New Inspection/i }).click();
+    await page.getByRole("button", { name: "New Inspection", exact: true }).click();
     
     // Check form accessibility
     await expect(page.getByLabel(/Inspector Name/i)).toBeVisible();
@@ -146,9 +150,16 @@ test.describe("Pre-PSC Accessibility", () => {
   test("should have keyboard navigation", async ({ page }) => {
     await page.goto("/compliance/pre-psc");
     
-    // Tab through interactive elements
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: /New Inspection/i })).toBeFocused();
+    // The page now sits inside the app shell (skip link, sidebar, header come first), so the
+    // button is reached by tabbing forward rather than on the first Tab.
+    const newInspection = page.getByRole("button", { name: "New Inspection", exact: true });
+    await expect(newInspection).toBeVisible();
+    for (let i = 0; i < 80 && !(await newInspection.evaluate((el) => el === document.activeElement)); i++) {
+      await page.keyboard.press("Tab");
+    }
+    await expect(newInspection).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Pre-PSC Inspection Form")).toBeVisible();
   });
 
   test("should have proper ARIA labels", async ({ page }) => {

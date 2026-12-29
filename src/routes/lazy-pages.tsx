@@ -233,6 +233,7 @@ export const WeatherIntelligencePage = lazy(() => import("@/pages/advanced/Weath
 export const BunkerOptimizationPage = lazy(() => import("@/pages/advanced/BunkerOptimizationPage"));
 export const CargoPlanningPage = lazy(() => import("@/pages/advanced/CargoPlanningPage"));
 export const PSCReadinessPage = lazy(() => import("@/pages/advanced/PSCReadinessPage"));
+export const PrePSCDashboard = lazy(() => import("@/pages/compliance/PrePSCDashboard"));
 export const MARPOLTrackerPage = lazy(() => import("@/pages/advanced/MARPOLTrackerPage"));
 export const BlockchainCertificatesPage = lazy(() => import("@/pages/advanced/BlockchainCertificatesPage"));
 export const IncidentInvestigationPage = lazy(() => import("@/pages/advanced/IncidentInvestigationPage"));

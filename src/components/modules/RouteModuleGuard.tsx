@@ -4,7 +4,7 @@
  */
 import { ReactNode } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useModuleAccess, getModuleForRoute } from '@/hooks/useModuleAccess';
+import { getModuleForRoute } from '@/hooks/useModuleAccess';
 import { ModuleGate } from './ModuleGate';
 
 interface RouteModuleGuardProps {
@@ -13,17 +13,17 @@ interface RouteModuleGuardProps {
 
 export function RouteModuleGuard({ children }: RouteModuleGuardProps) {
   const location = useLocation();
-  const { isAdmin, isLoading } = useModuleAccess();
-  
-  // Admins and loading state bypass
-  if (isAdmin || isLoading) return <>{children}</>;
-  
+
   // Determine which module this route requires
   const moduleSlug = getModuleForRoute(location.pathname);
   
   // If no module mapping found, allow access (unmapped routes are public)
   if (!moduleSlug) return <>{children}</>;
   
+  // Always the same tree for a given route. Rendering the children bare while access was
+  // loading and inside <ModuleGate> afterwards remounted the page once loading finished:
+  // anything the user had started (a tab, a form) was reset, and a blocked module flashed its
+  // content first. ModuleGate shows a spinner while loading and lets admins through.
   return (
     <ModuleGate module={moduleSlug} showUpgrade={true}>
       {children}
