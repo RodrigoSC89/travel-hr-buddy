@@ -76,11 +76,17 @@ browsers.forEach(({ name, device }) => {
         const button = page.locator("button").first();
         await button.tap();
         
-        // Should not have hover states stuck
-        const hasHover = await button.evaluate(el => 
-          window.getComputedStyle(el, ":hover").getPropertyValue("background-color")
+        // Should not have hover states stuck. getComputedStyle(el, ":hover") is not a
+        // valid query (":hover" is not a pseudo-element) and always returned "".
+        // Touch emulation must report a no-hover primary input, so :hover styles
+        // gated on (hover: hover) cannot stick after a tap...
+        const noHoverInput = await page.evaluate(() => window.matchMedia("(hover: none)").matches);
+        expect(noHoverInput).toBe(true);
+        // ...and the tapped button must still resolve to a real background colour.
+        const background = await button.evaluate(el =>
+          window.getComputedStyle(el).getPropertyValue("background-color")
         );
-        expect(hasHover).toBeTruthy();
+        expect(background).toBeTruthy();
       }
     });
 
@@ -90,8 +96,10 @@ browsers.forEach(({ name, device }) => {
       // Test async/await support
       const asyncSupported = await page.evaluate(() => {
         try {
+          // The function must be called: the async IIFE inside it returns the Promise.
+          // (Checking the Function object itself was always false.)
           const fn = new Function("return (async () => { return true; })()");
-          return fn instanceof Promise;
+          return fn() instanceof Promise;
         } catch {
           return false;
         }

@@ -7,16 +7,21 @@ import { test, expect } from "@playwright/test";
 
 /**
  * Regions whose content depends on the clock or on async timing, not on layout:
- * clock times, relative times, toasts and the proactive-alerts banner (it loads after
+ * clock times, relative times, toasts, the floating copilot button (spring entrance, ping
+ * badge) and the proactive-alerts banner (it loads after
  * network idle and changes the page height). Masked or hidden so the comparison covers
  * the layout itself; the pixel tolerance is unchanged.
  */
 const VOLATILE_STYLE =
-  '[data-testid="proactive-alerts-banner"], [data-sonner-toaster] { display: none !important; }';
+  '[data-testid="proactive-alerts-banner"], [data-sonner-toaster], [aria-label="Abrir Copilot IA"] { display: none !important; }';
 const volatileMasks = (page: import("@playwright/test").Page) => [
   page.getByText(/Atualizado:?\s*\d{1,2}:\d{2}/),
   page.getByText(/(há|ha)\s+(cerca de |mais de |quase |menos de )?(um|uma|\d+)\s+(segundo|minuto|hora|dia|mes|mês|ano)/i),
   page.getByText(/\d+\s*(s|min|h|d)\s+atrás/),
+  // Live counts (refetched every 30 s); other specs create records in the same QA database
+  page.getByTestId("operational-pulse-strip"),
+  // Context suggestions are recomputed from live data and re-render after load
+  page.getByTestId("smart-context-actions"),
 ];
 
 /** Waits until the document height has not changed for 1 s (at most 10 s), so a full-page
@@ -49,6 +54,8 @@ const viewports = [
 ];
 
 test.describe("UI Visual Validation", () => {
+  // Screenshots must be deterministic: infinite "live" pulses honour reduced motion.
+  test.use({ reducedMotion: "reduce" });
   for (const viewport of viewports) {
     test.describe(`${viewport.name} (${viewport.width}x${viewport.height})`, () => {
       test.beforeEach(async ({ page }) => {
@@ -58,6 +65,12 @@ test.describe("UI Visual Validation", () => {
       test("should render homepage without layout issues", async ({ page }) => {
         await page.goto("/");
         await page.waitForLoadState("networkidle");
+        // The live strip is lazy-loaded above the content; capturing before it mounts shifts the page
+        await expect(page.getByTestId("operational-pulse-strip")).toBeVisible();
+        // Hide the volatile elements before waiting for the layout to settle: applied only
+        // at capture time (the style option), a banner that arrives late still moved the
+        // mask boxes and sometimes appeared in the image.
+        await page.addStyleTag({ content: VOLATILE_STYLE });
         await waitForStableLayout(page);
         
         // Check for horizontal scroll (shouldn't exist)
@@ -204,6 +217,12 @@ test.describe("UI Visual Validation", () => {
       test("should render navigation menu properly", async ({ page }) => {
         await page.goto("/");
         await page.waitForLoadState("networkidle");
+        // The live strip is lazy-loaded above the content; capturing before it mounts shifts the page
+        await expect(page.getByTestId("operational-pulse-strip")).toBeVisible();
+        // Hide the volatile elements before waiting for the layout to settle: applied only
+        // at capture time (the style option), a banner that arrives late still moved the
+        // mask boxes and sometimes appeared in the image.
+        await page.addStyleTag({ content: VOLATILE_STYLE });
         await waitForStableLayout(page);
         
         // Check navigation

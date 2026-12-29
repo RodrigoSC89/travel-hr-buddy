@@ -258,7 +258,7 @@ export default function CommandMegaHub() {
               </div>
             </div>
             <div className="flex items-center gap-2">
-              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+              <Badge variant="outline" className="bg-primary/10 text-primary dark:text-sky-300 border-primary/20">
                 {t('megaHubs.command.vessels', { count: metrics.totalVessels })}
               </Badge>
               <Badge variant="outline" className="bg-success/10 text-success border-success/20">

@@ -306,12 +306,15 @@
     --warning: 45 100% 61%;                  /* Amarelo vibrante */
     --warning-foreground: 0 0% 0%;           /* Preto para contraste */
     --danger: 4 90% 55%;                     /* Vermelho vibrante */
-    --danger-foreground: 0 0% 100%;          /* Branco para contraste */
+    --danger-foreground: 0 0% 0%;            /* Preto: branco sobre este vermelho dá 3.9:1 (< AA) */
     --info: 214 71% 59%;                     /* Azul claro vibrante */
     --info-foreground: 0 0% 0%;              /* Preto para contraste */
     
     --destructive: 4 90% 55%;
-    --destructive-foreground: 0 0% 100%;     /* Branco para contraste */
+    /* Preto, como success/warning/info neste tema: branco sobre este vermelho dá 3.9:1
+       (abaixo de WCAG AA 4.5:1); preto dá 5.3:1. Escurecer o vermelho resolveria o
+       botão mas derrubaria o texto vermelho sobre os cards (4.5:1 hoje). */
+    --destructive-foreground: 0 0% 0%;
     
     --status-active: 142 71% 55%;
     --status-active-foreground: 0 0% 0%;

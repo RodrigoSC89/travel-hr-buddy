@@ -2,7 +2,7 @@
  * OperationalPulseStrip - Live animated operational pulse indicators
  * Shows real-time system heartbeat with smooth animations
  */
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Activity, Ship, Users, Shield, Wrench, AlertTriangle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,6 +16,8 @@ interface PulseMetric {
 }
 
 export function OperationalPulseStrip() {
+  // Infinite pulses honour "reduce motion" (WCAG 2.3.3); the values still update.
+  const reduceMotion = useReducedMotion();
   const { data: kpis } = useQuery({
     queryKey: ["dashboard-kpis-pulse"],
     queryFn: async () => {
@@ -39,12 +41,13 @@ export function OperationalPulseStrip() {
       initial={{ opacity: 0, y: -4 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.3 }}
+      data-testid="operational-pulse-strip"
       className="flex items-center gap-4 px-4 py-2 bg-card/40 backdrop-blur-sm border-b border-border/20 overflow-x-auto"
     >
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground shrink-0">
         <motion.div
-          animate={{ scale: [1, 1.3, 1] }}
-          transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
+          animate={reduceMotion ? undefined : { scale: [1, 1.3, 1] }}
+          transition={reduceMotion ? undefined : { duration: 2, repeat: Infinity, ease: "easeInOut" }}
         >
           <Activity className="h-3.5 w-3.5 text-success" />
         </motion.div>
@@ -73,8 +76,8 @@ export function OperationalPulseStrip() {
           </motion.span>
           {m.pulse && (m.value ?? 0) > 0 && (
             <motion.span
-              animate={{ opacity: [1, 0.3, 1] }}
-              transition={{ duration: 1.5, repeat: Infinity }}
+              animate={reduceMotion ? undefined : { opacity: [1, 0.3, 1] }}
+              transition={reduceMotion ? undefined : { duration: 1.5, repeat: Infinity }}
               className={`h-1.5 w-1.5 rounded-full bg-current ${m.color}`}
             />
           )}

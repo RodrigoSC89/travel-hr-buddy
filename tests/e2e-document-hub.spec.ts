@@ -5,10 +5,13 @@
 
 import { test, expect } from "@playwright/test";
 
+// /dashboard/document-hub no longer exists (it renders "Rota não encontrada"); the
+// document hub is /documents.
+
 test.describe("Document Hub Page", () => {
   test.beforeEach(async ({ page }) => {
     // Navigate to document hub
-    await page.goto("/dashboard/document-hub");
+    await page.goto("/documents");
     await page.waitForLoadState("networkidle");
   });
 
@@ -82,7 +85,7 @@ test.describe("Document Hub Page", () => {
 
   test("should load within reasonable time", async ({ page }) => {
     const startTime = Date.now();
-    await page.goto("/dashboard/document-hub");
+    await page.goto("/documents");
     await page.waitForLoadState("domcontentloaded");
     const loadTime = Date.now() - startTime;
     
@@ -93,7 +96,7 @@ test.describe("Document Hub Page", () => {
 
 test.describe("Document Hub Interactions", () => {
   test("should allow filtering documents", async ({ page }) => {
-    await page.goto("/dashboard/document-hub");
+    await page.goto("/documents");
     await page.waitForLoadState("networkidle");
     
     // Look for filter dropdowns or buttons
@@ -109,7 +112,7 @@ test.describe("Document Hub Interactions", () => {
   });
 
   test("should display document details on selection", async ({ page }) => {
-    await page.goto("/dashboard/document-hub");
+    await page.goto("/documents");
     await page.waitForLoadState("networkidle");
     
     // Try to find and click document items
@@ -125,7 +128,7 @@ test.describe("Document Hub Interactions", () => {
   });
 
   test("should support document preview", async ({ page }) => {
-    await page.goto("/dashboard/document-hub");
+    await page.goto("/documents");
     
     // Look for preview buttons or icons
     const previewButtons = page.locator("button:has-text(\"Preview\"), button[title*=\"preview\" i], [class*=\"preview\"]").first();
@@ -146,7 +149,7 @@ test.describe("Document Hub Interactions", () => {
   });
 
   test("should handle document download", async ({ page }) => {
-    await page.goto("/dashboard/document-hub");
+    await page.goto("/documents");
     
     // Look for download buttons
     const downloadButtons = await page.locator("button:has-text(\"Download\"), a[download], [title*=\"download\" i]").all();
@@ -158,7 +161,7 @@ test.describe("Document Hub Interactions", () => {
   });
 
   test("should handle sorting", async ({ page }) => {
-    await page.goto("/dashboard/document-hub");
+    await page.goto("/documents");
     
     // Look for sortable headers
     const sortHeaders = await page.locator("th[role=\"columnheader\"], [class*=\"sortable\"]").all();
@@ -176,7 +179,7 @@ test.describe("Document Hub Interactions", () => {
 
 test.describe("Document Hub Forms", () => {
   test("should handle document upload form", async ({ page }) => {
-    await page.goto("/dashboard/document-hub");
+    await page.goto("/documents");
     
     // Look for upload button
     const uploadButton = page.locator("button:has-text(\"Upload\"), button:has-text(\"Add Document\")").first();

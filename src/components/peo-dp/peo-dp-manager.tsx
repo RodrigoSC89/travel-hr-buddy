@@ -548,7 +548,7 @@ export const PeoDpManager: React.FC = () => {
                             {sectionData.completed}/{sectionData.total}
                           </span>
                         </div>
-                        <Progress value={progress} className="h-2" />
+                        <Progress value={progress} className="h-2" aria-label={`Progresso de ${section.name}: ${sectionData.completed} de ${sectionData.total}`} />
                         <div className="flex items-center justify-between">
                           <Badge 
                             variant={sectionData.status === "completed" ? "default" : "secondary"}
@@ -559,11 +559,11 @@ export const PeoDpManager: React.FC = () => {
                             {sectionData.status === "completed" && "Concluído"}
                           </Badge>
                           <div className="flex gap-1">
-                            <Button size="sm" variant="ghost">
-                              <Eye className="h-3 w-3" />
+                            <Button size="sm" variant="ghost" aria-label={`Ver ${section.name}`} title={`Ver ${section.name}`}>
+                              <Eye className="h-3 w-3" aria-hidden="true" />
                             </Button>
-                            <Button size="sm" variant="ghost">
-                              <Edit className="h-3 w-3" />
+                            <Button size="sm" variant="ghost" aria-label={`Editar ${section.name}`} title={`Editar ${section.name}`}>
+                              <Edit className="h-3 w-3" aria-hidden="true" />
                             </Button>
                           </div>
                         </div>

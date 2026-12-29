@@ -47,7 +47,8 @@ const LEGACY_ROUTES = [
 
 // P0 Critical pages that were fixed
 const P0_PAGES = [
-  { path: '/maintenance', name: 'Class Surveys', hasExport: true, hasRefresh: true },
+  // Class Surveys has its own page; /maintenance is the maintenance hub
+  { path: '/class-surveys', name: 'Class Surveys', hasExport: true, hasRefresh: true },
   { path: '/command', name: 'Operations Overview', hasExport: true, hasRefresh: true },
   { path: '/command', name: 'Executive Dashboard', hasExport: true, hasRefresh: true },
   { path: '/tracking', name: 'Real-Time Tracking', hasExport: true, hasRefresh: true },

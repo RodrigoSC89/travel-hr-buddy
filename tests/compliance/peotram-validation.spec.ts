@@ -9,12 +9,10 @@ import * as path from 'path';
 
 test.describe('PEOTRAM Compliance Validation', () => {
   test.beforeEach(async ({ page }) => {
-    // Login before each test
-    await page.goto('/auth');
-    await page.fill('[name="email"]', 'test@nautilus.com');
-    await page.fill('[name="password"]', 'testpassword123');
-    await page.click('button[type="submit"]');
-    await page.waitForURL(/dashboard|central/);
+    // The suite signs in once in global setup (TEST_USER_*) and reuses that session;
+    // the fictitious account this test used to type in does not exist in any environment.
+    await page.goto('/');
+    await expect(page.locator('#main-content')).toBeVisible({ timeout: 15000 });
   });
 
   test('should generate compliant evidence package', async ({ page }) => {
@@ -101,7 +99,8 @@ test.describe('PEOTRAM Compliance Validation', () => {
     await page.waitForLoadState('networkidle');
     
     // Check progress indicator exists
-    const progressBar = page.locator('[role="progressbar"], .progress-bar, [data-testid="progress"]');
+    // The page renders several progress bars (13 in QA); the check uses the first one.
+    const progressBar = page.locator('[role="progressbar"], .progress-bar, [data-testid="progress"]').first();
     if (await progressBar.isVisible()) {
       const initialProgress = await progressBar.getAttribute('aria-valuenow') || '0';
       
@@ -165,11 +164,9 @@ test.describe('PEOTRAM Compliance Validation', () => {
 
 test.describe('PEOTRAM AI Evidence Generation', () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto('/auth');
-    await page.fill('[name="email"]', 'test@nautilus.com');
-    await page.fill('[name="password"]', 'testpassword123');
-    await page.click('button[type="submit"]');
-    await page.waitForURL(/dashboard|central/);
+    // Same as above: the session comes from global setup, not from a fictitious account.
+    await page.goto('/');
+    await expect(page.locator('#main-content')).toBeVisible({ timeout: 15000 });
   });
 
   test('should generate AI-powered evidence descriptions', async ({ page }) => {

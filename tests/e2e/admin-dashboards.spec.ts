@@ -24,7 +24,8 @@ test.describe('Admin Dashboards - Unauthenticated', () => {
   });
 
   test('health dashboard should require authentication', async ({ page }) => {
-    await page.goto('/health');
+    // /health no longer exists (it renders "Rota não encontrada"); the health page is /health-monitor
+    await page.goto('/health-monitor');
     
     // Should redirect to auth
     await page.waitForURL(/login|signin|auth|\/$/, { timeout: 5000 });

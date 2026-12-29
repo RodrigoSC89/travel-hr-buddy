@@ -243,7 +243,7 @@ export const OperationalRadar = memo(() => {
               avgScore === null ? "bg-muted/30 text-muted-foreground border-border/50" :
               avgScore >= 90 ? "bg-success/10 text-success border-success/20" :
               avgScore >= 70 ? "bg-warning/10 text-warning border-warning/20" :
-              "bg-destructive/10 text-destructive border-destructive/20"
+              "bg-destructive/10 text-destructive dark:text-red-400 border-destructive/20"
             )}
           >
             {avgScore === null ? 'Sem dados' : avgScore >= 90 ? '🟢 Excelente' : avgScore >= 70 ? '🟡 Atenção' : '🔴 Crítico'}

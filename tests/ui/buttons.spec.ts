@@ -133,18 +133,16 @@ test.describe("Button Component Tests", () => {
     if (buttons.length > 0) {
       const firstButton = buttons[0];
 
-      // Tab to the button
-      await page.keyboard.press("Tab");
-
-      // Check if we can interact with keyboard
-      const isFocused = await firstButton.evaluate(el => el === document.activeElement);
-
-      // At least one button should be keyboard accessible
-      // (we might not focus the exact first button due to tab order)
-      const anyButtonFocused = await page.evaluate(() => {
-        const activeEl = document.activeElement;
-        return activeEl?.tagName === "BUTTON";
-      });
+      // Tab through the page. The first stops are the skip link and the module search
+      // (WCAG 2.4.1 wants the skip link first), so a single Tab never reached a button.
+      // A button must be reachable within the first few keyboard stops.
+      let isFocused = false;
+      let anyButtonFocused = false;
+      for (let stop = 0; stop < 10 && !anyButtonFocused; stop++) {
+        await page.keyboard.press("Tab");
+        isFocused = await firstButton.evaluate(el => el === document.activeElement);
+        anyButtonFocused = await page.evaluate(() => document.activeElement?.tagName === "BUTTON");
+      }
 
       expect(isFocused || anyButtonFocused, "At least one button should be keyboard accessible").toBeTruthy();
     }

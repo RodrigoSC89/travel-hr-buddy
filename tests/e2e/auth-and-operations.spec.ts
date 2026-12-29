@@ -42,12 +42,11 @@ test.describe('🔐 Authentication E2E Tests', () => {
     // Should start on login
     await expect(page.getByRole('tab', { name: /login|entrar/i })).toBeVisible();
     
-    // Toggle to signup
-    const signupLink = page.locator('text=/criar conta|cadastrar|registrar/i');
-    if (await signupLink.isVisible()) {
-      await signupLink.click();
-      await expect(page.locator('text=/cadastro|registrar|criar conta/i')).toBeVisible({ timeout: 5000 });
-    }
+    // Toggle to signup: the "Cadastrar" tab ("criar conta"/"cadastro" text appears in
+    // several places once the form is open, so check the tab state itself)
+    const signupTab = page.getByRole('tab', { name: /criar conta|cadastrar|registrar/i });
+    await signupTab.click();
+    await expect(signupTab).toHaveAttribute('aria-selected', 'true', { timeout: 5000 });
   });
 
   test('should show error for invalid credentials', async ({ page }) => {

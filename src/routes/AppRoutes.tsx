@@ -55,6 +55,8 @@ export const AppRoutes = () => (
       <Route path="/tracking" element={<Pages.TrackingMegaHub />} />
       <Route path="/tracking/*" element={<Pages.TrackingMegaHub />} />
       <Route path="/compliance" element={<Pages.ComplianceMegaHub />} />
+      {/* Pre-PSC self-inspection (psc_inspections); was built but had no route */}
+      <Route path="/compliance/pre-psc" element={<Pages.PrePSCDashboard />} />
       <Route path="/compliance/*" element={<Pages.ComplianceMegaHub />} />
       <Route path="/workbench" element={<Pages.WorkbenchMegaHub />} />
       <Route path="/workbench/*" element={<Pages.WorkbenchMegaHub />} />

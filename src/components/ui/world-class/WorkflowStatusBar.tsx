@@ -29,6 +29,7 @@ import {
   Calendar,
   ChevronRight,
   Loader2,
+  CircleDot,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { motion } from 'framer-motion';
@@ -65,7 +66,9 @@ interface WorkflowStatusBarProps {
 
 const statusIcons: Record<StepStatus, React.ReactNode> = {
   completed: <CheckCircle2 className="h-5 w-5" />,
-  current: <Loader2 className="h-5 w-5 animate-spin" />,
+  // The current step is a state, not a pending request: a spinner here never stops and
+  // reads as a page that is still loading.
+  current: <CircleDot className="h-5 w-5" />,
   pending: <Clock className="h-5 w-5" />,
   skipped: <ArrowRight className="h-5 w-5" />,
   error: <XCircle className="h-5 w-5" />,

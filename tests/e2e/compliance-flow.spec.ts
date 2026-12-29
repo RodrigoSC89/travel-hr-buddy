@@ -16,6 +16,8 @@ test.describe('Compliance Module', () => {
     
     await page.goto('/compliance');
     
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
+    
     // Wait for page load
     await page.waitForTimeout(2000);
     
@@ -31,6 +33,7 @@ test.describe('Compliance Module', () => {
 
   test('should display compliance checklist or form', async ({ page }) => {
     await page.goto('/compliance');
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     
     // Look for typical compliance UI elements
     const hasForm = await page.locator('form').first().isVisible().catch(() => false);
@@ -43,6 +46,7 @@ test.describe('Compliance Module', () => {
 
   test('should handle compliance filter/search', async ({ page }) => {
     await page.goto('/compliance');
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(1000);
     
     // Look for search or filter input
@@ -64,6 +68,8 @@ test.describe('Document Upload Flow', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/documents');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     // Check page loaded
@@ -78,6 +84,7 @@ test.describe('Document Upload Flow', () => {
 
   test('should display upload interface', async ({ page }) => {
     await page.goto('/documents');
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(1000);
     
     // Look for upload elements
@@ -95,6 +102,8 @@ test.describe('HR Module', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/hr');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasHRContent = await page.getByText(/hr|recursos humanos|crew|tripulação|employee/i).first().isVisible().catch(() => false);
@@ -108,6 +117,7 @@ test.describe('HR Module', () => {
 
   test('should display crew list or management interface', async ({ page }) => {
     await page.goto('/crew');
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(1000);
     
     // Look for crew management elements
@@ -125,6 +135,8 @@ test.describe('Training Module', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/training');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasTrainingContent = await page.getByText(/training|treinamento|course|curso|certificate/i).first().isVisible().catch(() => false);

@@ -107,7 +107,10 @@ test.describe('💥 Critical Features - Functional Tests', () => {
 
     test('should have export functionality', async ({ page }) => {
       await page.goto('/peotram');
-      const exportButton = page.locator(':text("Exportar"), :text("PDF"), :text("Download")');
+      // PEOTRAM now lives in the compliance hub; the report (copy/print to PDF) is
+      // produced from its "Relatório" tab
+      await page.getByRole('tab', { name: /^Relatório$/ }).click();
+      const exportButton = page.locator(':text("Exportar"), :text("PDF"), :text("Download"), button:has-text("Gerar Relatório")');
       await expect(exportButton.first()).toBeVisible();
     });
   });

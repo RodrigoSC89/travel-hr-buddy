@@ -13,12 +13,10 @@ test.describe("Document Upload Flow", () => {
     // Navigate to document hub
     await page.goto("/");
     
-    // Try to navigate to documents page
-    const docLink = page.getByRole("link", { name: /document|documento/i }).first();
-    if (await docLink.count() > 0) {
-      await docLink.click();
-      await page.waitForLoadState("networkidle");
-    }
+    // The document hub is /documents. Following the first link named "documento" from the
+    // home page lands on the sidebar group, not on the hub.
+    await page.goto("/documents");
+    await page.waitForLoadState("networkidle");
   });
 
   test("should display document upload interface", async ({ page }) => {

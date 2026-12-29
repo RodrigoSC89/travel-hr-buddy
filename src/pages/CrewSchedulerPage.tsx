@@ -380,7 +380,7 @@ export default function CrewSchedulerPage() {
               ))}
             </div>
           ) : filteredCrew.length === 0 ? (
-            <div className="text-center py-8 text-muted-foreground">
+            <div data-testid="empty-state" className="text-center py-8 text-muted-foreground">
               <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p>Nenhum tripulante encontrado</p>
             </div>

@@ -7,14 +7,10 @@ import { test, expect } from '@playwright/test';
 
 test.describe('SGSO/ISM Audit - Critical Tests', () => {
   test.beforeEach(async ({ page }) => {
-    // Login as auditor
-    await page.goto('/login');
-    await page.getByPlaceholder('Email').fill('auditor@nautilus.com');
-    await page.getByPlaceholder('Senha').fill('auditor123');
-    await page.getByRole('button', { name: /entrar/i }).click();
-    
-    // Wait for redirect
-    await page.waitForURL(/\/(dashboard|home)?/);
+    // The suite signs in once in global setup (TEST_USER_*) and reuses that session;
+    // the fictitious account this test used to type in does not exist in any environment.
+    await page.goto('/');
+    await expect(page.locator('#main-content')).toBeVisible({ timeout: 15000 });
   });
 
   test('Registrar auditoria SGSO com evidência', async ({ page }) => {

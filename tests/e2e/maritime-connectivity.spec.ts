@@ -59,23 +59,24 @@ test.describe('Maritime Connectivity Scenarios', () => {
   });
   
   // Test 3: Timezone changes (ship crossing dateline)
-  test('should handle timezone changes correctly', async ({ page }) => {
-    // Set timezone to UTC+12 (New Zealand)
-    await page.emulateTimezone('Pacific/Auckland');
-    await page.goto('/');
-    
-    // Wait for page load
-    await page.waitForLoadState('domcontentloaded');
-    
-    // Get any date display
-    const dateElements = page.locator('[data-testid="current-date"], time, [datetime]');
-    
-    // Change to UTC-11 (crossed dateline)
-    await page.emulateTimezone('Pacific/Midway');
-    await page.reload();
-    
-    // Page should handle timezone change gracefully
-    await expect(page.locator('body')).toBeVisible();
+  // page.emulateTimezone() does not exist in Playwright: the timezone is a context option,
+  // so each side of the dateline gets its own browser context.
+  test('should handle timezone changes correctly', async ({ browser }, testInfo) => {
+    const { storageState, baseURL } = testInfo.project.use;
+    for (const timezoneId of ['Pacific/Auckland', 'Pacific/Midway']) { // UTC+12/13, then UTC-11
+      const context = await browser.newContext({ timezoneId, storageState, baseURL });
+      const page = await context.newPage();
+      const pageErrors: string[] = [];
+      page.on('pageerror', (e) => pageErrors.push(e.message));
+      await page.goto('/');
+      await page.waitForLoadState('domcontentloaded');
+      // The emulated zone really applies...
+      expect(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)).toBe(timezoneId);
+      // ...and the page handles it gracefully
+      await expect(page.locator('body')).toBeVisible();
+      expect(pageErrors, `page errors in ${timezoneId}`).toEqual([]);
+      await context.close();
+    }
   });
   
   // Test 4: Very slow connection (2G)

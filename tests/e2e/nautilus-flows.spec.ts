@@ -57,10 +57,13 @@ test.describe("Nautilus One - Fluxos Reais", () => {
 
   test.describe("4. Inteligência de Risco", () => {
     test("deve acessar AI Command", async ({ page }) => {
-      const aiLink = page.locator('a[href*="ai-command"], a[href*="ai"]').first();
+      // href*="ai" also matched /maintenance ("maint-ai-nance"); match AI routes only
+      const aiLink = page.locator('a[href*="ai-command"], a[href^="/ai"]').first();
       if (await aiLink.isVisible()) {
+        const href = (await aiLink.getAttribute("href")) ?? "";
         await aiLink.click();
-        await page.waitForLoadState("networkidle");
+        // The AI hub polls, so "networkidle" never settles; wait for the navigation itself
+        await expect(page).toHaveURL((url) => url.pathname === href.split("?")[0]);
       }
     });
   });

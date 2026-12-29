@@ -226,7 +226,7 @@ export function useModuleAccess(): ModuleAccessState {
   const queryClient = useQueryClient();
 
   // Check if user is admin
-  const { data: userRole } = useQuery({
+  const { data: userRole, isLoading: loadingRole } = useQuery({
     queryKey: ['user-role', user?.id],
     queryFn: async () => {
       if (!user?.id) return null;
@@ -337,7 +337,8 @@ export function useModuleAccess(): ModuleAccessState {
   return {
     modules: allModules,
     enabledModules,
-    isLoading: loadingModules || loadingGrants,
+    // Includes the role: until it is known an admin would briefly be treated as an employee.
+    isLoading: loadingRole || loadingModules || loadingGrants,
     isAdmin,
     hasAccess,
     canUpgrade,

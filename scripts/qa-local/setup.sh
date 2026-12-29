@@ -12,7 +12,9 @@ WORK="${QA_LOCAL_DIR:-$ROOT/.qa-local}"
 PROJECT_ID="nauti-qa-local"
 DB="supabase_db_${PROJECT_ID}"
 SUPABASE="${SUPABASE_BIN:-npx --yes supabase@3.6.0}"
-EXCLUDE="realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta"
+# realtime stays on: the app subscribes to channels, and without it every page logs
+# WebSocket 503 errors that the E2E "no console errors" checks rightly count.
+EXCLUDE="imgproxy,studio,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta"
 QA_EMAIL="qa.sintetico@example.test"
 export DO_NOT_TRACK=1 SUPABASE_TELEMETRY_DISABLED=1
 
@@ -101,6 +103,10 @@ fi
 
 log "Reconciling the local schema with src/integrations/supabase/types.ts."
 reconcile
+# audit_log.entity_id is TEXT in the migrations (triggers write NEW.id::text); the
+# reconciler infers uuid from the *_id suffix, which made every insert/update on the 18
+# audited tables fail locally (42804). Restore the real type.
+psql_db -c "alter table if exists public.audit_log alter column entity_id type text using entity_id::text;" >/dev/null 2>&1 || true
 # The module catalog seed upserts ON CONFLICT (slug). types.ts carries no unique keys, so the
 # reconciled table lacks one and the seed fails; without the catalog every non-core module
 # (including the dashboard) shows "Módulo Bloqueado" to non-admin users. Add the key and
@@ -121,6 +127,16 @@ curl -s --noproxy 127.0.0.1 -X POST "$API_URL/auth/v1/admin/users" \
 TOKEN=$(curl -s --noproxy 127.0.0.1 -X POST "$API_URL/auth/v1/token?grant_type=password" -H "apikey: $ANON_KEY" \
   -H "Content-Type: application/json" -d "{\"email\":\"$QA_EMAIL\",\"password\":\"$(cat "$PASS_FILE")\"}" | grep -c access_token || true)
 [ "$TOKEN" = 1 ] || { log "Synthetic login failed; see $WORK/report/create-user.json"; exit 1; }
+
+# The synthetic user is a plain employee with no module grants, so every non-core module
+# showed "Módulo Bloqueado" and the E2E suite could not reach SGSO, PEOTRAM, voyages or AI.
+# Grant every active module to this local user only (QA data, never production).
+psql_db -c "insert into public.user_module_access(user_id, module_id, is_active, granted_at, granted_by, notes)
+  select u.id, m.id, true, now(), 'qa-local', 'synthetic QA user'
+  from auth.users u cross join public.system_modules m
+  where u.email = '$QA_EMAIL'
+    and not exists (select 1 from public.user_module_access a where a.user_id = u.id and a.module_id = m.id);" >/dev/null
+log "  module grants for the synthetic user: $(psql_db -tAc "select count(*) from public.user_module_access a join auth.users u on u.id = a.user_id where u.email = '$QA_EMAIL'")"
 
 printf 'VITE_QA_SUPABASE_URL=%s\nVITE_QA_SUPABASE_ANON_KEY=%s\n' "$API_URL" "$ANON_KEY" >"$ROOT/.env.qa.local"
 log "Ready. Synthetic user: $QA_EMAIL (password in $PASS_FILE)."

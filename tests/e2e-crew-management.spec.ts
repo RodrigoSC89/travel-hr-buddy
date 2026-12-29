@@ -99,7 +99,9 @@ test.describe("Crew Management Interactions", () => {
     await page.waitForLoadState("networkidle");
     
     // Try to find clickable crew elements
-    const crewItems = await page.locator("[class*=\"crew\"], [class*=\"member\"], button, a").all();
+    // Crew entries in the page content; the first button/link of the document is the
+    // visually hidden "skip to content" link, which cannot be clicked
+    const crewItems = await page.locator("#main-content").locator("[class*=\"crew\"], [class*=\"member\"]").filter({ visible: true }).all();
     
     if (crewItems.length > 0) {
       const firstItem = crewItems[0];

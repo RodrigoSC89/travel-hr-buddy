@@ -71,17 +71,20 @@ test.describe('Authentication Flow', () => {
   });
 
   test('should show loading state during authentication', async ({ page }) => {
+    // The local auth server answers in milliseconds, so the loading state was over before
+    // it could be observed. Hold the sign-in request briefly to make it observable.
+    await page.route('**/auth/v1/token**', async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1500));
+      await route.continue();
+    });
     await page.locator('input[type="email"]').fill('test@example.com');
     await page.locator('input[type="password"]').fill('password123');
     
     const submitButton = page.locator('button[type="submit"]').filter({ hasText: /sign in|login|entrar/i });
     await submitButton.click();
     
-    // Check for loading state (disabled button or loading spinner)
-    await expect(submitButton).toBeDisabled({ timeout: 1000 }).catch(() => {
-      // If not disabled, check for loading indicator
-      expect(page.locator(':text-matches("loading|carregando", "i"), [role="status"]')).toBeVisible();
-    });
+    // Loading state: the submit button is disabled while the request is in flight
+    await expect(submitButton).toBeDisabled({ timeout: 1000 });
   });
 });
 

@@ -136,7 +136,7 @@ export function FleetKPISummaryCards() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {kpis.map((kpi) => (
-        <Card key={kpi.label} className="bg-card/80 backdrop-blur-sm border-border/50 hover:border-border transition-colors">
+        <Card key={kpi.label} data-testid="card" className="bg-card/80 backdrop-blur-sm border-border/50 hover:border-border transition-colors">
           <CardContent className="p-4">
             <div className="flex items-center justify-between mb-2">
               <kpi.icon className={`h-5 w-5 ${kpi.color}`} />

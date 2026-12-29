@@ -11,6 +11,8 @@ test.describe('Integrations Module', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/integrations');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasIntegrationContent = await page.getByText(/integration|integração|connect|conexão|api/i).first().isVisible().catch(() => false);
@@ -24,6 +26,7 @@ test.describe('Integrations Module', () => {
 
   test('should display available integrations', async ({ page }) => {
     await page.goto('/integrations');
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(1000);
     
     // Look for integration cards or list
@@ -40,6 +43,8 @@ test.describe('Settings Module', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/settings');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasSettingsContent = await page.getByText(/settings|configurações|preferences|preferências/i).first().isVisible().catch(() => false);
@@ -53,6 +58,7 @@ test.describe('Settings Module', () => {
 
   test('should have settings form elements', async ({ page }) => {
     await page.goto('/settings');
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(1000);
     
     // Look for form elements
@@ -69,6 +75,8 @@ test.describe('Analytics Module', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/analytics');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasAnalyticsContent = await page.getByText(/analytics|análise|metrics|métricas|dashboard/i).first().isVisible().catch(() => false);
@@ -82,6 +90,7 @@ test.describe('Analytics Module', () => {
 
   test('should display charts or data visualizations', async ({ page }) => {
     await page.goto('/analytics');
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     // Look for chart elements
@@ -98,6 +107,8 @@ test.describe('Reports Module', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/reports');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasReportsContent = await page.getByText(/report|relatório|export|exportar/i).first().isVisible().catch(() => false);
@@ -115,6 +126,8 @@ test.describe('AI Modules', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/ai-dashboard');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasAIContent = await page.getByText(/ai|inteligência|artificial|machine|learning/i).first().isVisible().catch(() => false);
@@ -130,6 +143,8 @@ test.describe('AI Modules', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/ai-suggestions');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasContent = await page.locator('body').textContent();
@@ -145,6 +160,8 @@ test.describe('AI Modules', () => {
     const consoleErrors = setupConsoleErrorListener(page);
     
     await page.goto('/ai-adoption');
+    
+    await page.waitForLoadState('networkidle'); // checks below read the page once: let it render first
     await page.waitForTimeout(2000);
     
     const hasContent = await page.locator('body').textContent();
