@@ -10,12 +10,13 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Activity, ArrowUp, ArrowDown, Minus, Target } from "lucide-react";
 import { motion } from "framer-motion";
+import { computeReliability } from "./reliability-metrics";
 
 interface ReliabilityRow {
   equipment: string;
-  mtbf: number; // days between failures
-  mttr: number; // hours to repair
-  availability: number; // percentage
+  mtbf: number | null; // days between failures
+  mttr: number | null; // hours to repair
+  availability: number | null; // percentage
   trend: "up" | "down" | "stable";
   failures30d: number;
 }
@@ -57,41 +58,15 @@ export function ReliabilityMetricsPanel() {
       byComponent[key].push(r);
     });
 
-    const result: ReliabilityRow[] = Object.entries(byComponent).map(([equipment, recs]) => {
-      const corrective = recs.filter((r: any) => r.maintenance_type === "corrective" || r.maintenance_type === "emergency");
-      const failures = corrective.length || 1;
+    const result: ReliabilityRow[] = Object.entries(byComponent).map(([equipment, recs]) => ({
+      equipment,
+      ...computeReliability(recs),
+    }));
 
-      // Calculate MTBF from span of records
-      const dates = recs.map((r: any) => new Date(r.created_at).getTime()).sort();
-      const spanDays = dates.length > 1 ? (dates[dates.length - 1] - dates[0]) / 86400000 : 365;
-      const mtbf = Math.round(spanDays / failures);
-
-      // Calculate MTTR from completed records
-      const repairTimes = recs
-        .filter((r: any) => r.completed_date && r.created_at)
-        .map((r: any) => (new Date(r.completed_date).getTime() - new Date(r.created_at).getTime()) / 3600000);
-      const mttr = repairTimes.length > 0
-        ? Math.round(repairTimes.reduce((a: number, b: number) => a + b, 0) / repairTimes.length)
-        : 24;
-
-      // Availability = MTBF / (MTBF + MTTR/24)
-      const availability = Math.min(99.9, (mtbf / (mtbf + mttr / 24)) * 100);
-
-      // Recent failures (30d)
-      const thirtyDaysAgo = Date.now() - 30 * 86400000;
-      const failures30d = corrective.filter((r: any) => new Date(r.created_at).getTime() > thirtyDaysAgo).length;
-
-      return {
-        equipment,
-        mtbf,
-        mttr,
-        availability: Math.round(availability * 10) / 10,
-        trend: failures30d === 0 ? "up" : failures30d > 2 ? "down" : "stable",
-        failures30d,
-      };
-    });
-
-    return result.sort((a, b) => a.availability - b.availability).slice(0, 8);
+    // Lowest availability first; items whose availability cannot be measured go last.
+    return result
+      .sort((a, b) => (a.availability ?? Infinity) - (b.availability ?? Infinity))
+      .slice(0, 8);
   }, [records]);
 
   const TrendIcon = ({ trend }: { trend: string }) => {
@@ -100,7 +75,8 @@ export function ReliabilityMetricsPanel() {
     return <Minus className="h-3.5 w-3.5 text-muted-foreground" />;
   };
 
-  const avgAvail = rows.length > 0 ? (rows.reduce((a, r) => a + r.availability, 0) / rows.length).toFixed(1) : "—";
+  const measured = rows.map((r) => r.availability).filter((v): v is number => v !== null);
+  const avgAvail = measured.length > 0 ? (measured.reduce((a, v) => a + v, 0) / measured.length).toFixed(1) : null;
 
   return (
     <Card className="border-border/50 bg-card/80 backdrop-blur-sm">
@@ -112,7 +88,7 @@ export function ReliabilityMetricsPanel() {
           </CardTitle>
           <Badge variant="outline" className="text-xs">
             <Target className="h-3 w-3 mr-1" />
-            Avg Availability: {avgAvail}%
+            Avg Availability: {avgAvail === null ? "—" : `${avgAvail}%`}
           </Badge>
         </div>
       </CardHeader>
@@ -144,12 +120,12 @@ export function ReliabilityMetricsPanel() {
               className="grid grid-cols-[1fr_60px_60px_70px_40px_50px] gap-2 items-center py-1.5 px-1 rounded hover:bg-muted/30 transition-colors text-sm"
             >
               <span className="truncate font-medium">{row.equipment}</span>
-              <span className="text-right text-muted-foreground">{row.mtbf}d</span>
-              <span className="text-right text-muted-foreground">{row.mttr}h</span>
+              <span className="text-right text-muted-foreground">{row.mtbf === null ? "—" : `${row.mtbf}d`}</span>
+              <span className="text-right text-muted-foreground">{row.mttr === null ? "—" : `${row.mttr}h`}</span>
               <span className={`text-right font-semibold ${
-                row.availability >= 97 ? "text-success" : row.availability >= 90 ? "text-warning" : "text-destructive"
+                row.availability === null ? "text-muted-foreground" : row.availability >= 97 ? "text-success" : row.availability >= 90 ? "text-warning" : "text-destructive"
               }`}>
-                {row.availability}%
+                {row.availability === null ? "—" : `${row.availability}%`}
               </span>
               <span className="flex justify-center"><TrendIcon trend={row.trend} /></span>
               <span className={`text-right ${row.failures30d > 0 ? "text-destructive font-bold" : "text-muted-foreground"}`}>
@@ -160,7 +136,7 @@ export function ReliabilityMetricsPanel() {
         </div>
 
         <div className="text-[10px] text-muted-foreground mt-3 pt-2 border-t border-border/40">
-          MTBF = Mean Time Between Failures (dias) | MTTR = Mean Time To Repair (horas) | Target: Avail &gt;97%
+          MTBF = Mean Time Between Failures (dias) | MTTR = Mean Time To Repair (horas) | Target: Avail &gt;97% | "—": sem falha corretiva datada para medir
         </div>
       </CardContent>
     </Card>

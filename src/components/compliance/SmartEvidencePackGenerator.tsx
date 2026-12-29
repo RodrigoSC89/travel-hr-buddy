@@ -22,32 +22,22 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
-
-interface EvidenceDocument {
-  id: string;
-  name: string;
-  category: string;
-  source: string;
-  status: "ready" | "missing" | "expired" | "generating";
-  lastUpdated?: string;
-  expiryDate?: string;
-}
+import { buildCategoryDocs, type EvidenceDocument, type EvidenceSources } from "./evidence-pack";
 
 interface AuditFramework {
   id: string;
   name: string;
   icon: React.ReactNode;
   categories: string[];
-  requiredDocs: number;
 }
 
 const FRAMEWORKS: AuditFramework[] = [
-  { id: "psc", name: "PSC Inspection", icon: <Shield className="h-4 w-4" />, categories: ["Certificates", "Crew", "Safety", "Navigation", "MARPOL", "Structural"], requiredDocs: 47 },
-  { id: "mlc", name: "MLC 2006", icon: <Users className="h-4 w-4" />, categories: ["SEA", "Work/Rest", "Wages", "Repatriation", "Medical", "Accommodation", "Food", "Complaints"], requiredDocs: 35 },
-  { id: "ism", name: "ISM Code", icon: <FileText className="h-4 w-4" />, categories: ["SMS Manual", "DOC/SMC", "Drills", "NC/CAPA", "Internal Audits", "Management Review"], requiredDocs: 28 },
-  { id: "isps", name: "ISPS Code", icon: <Shield className="h-4 w-4" />, categories: ["SSP", "SSA", "ISSC", "Drills", "Access Control", "Cybersecurity"], requiredDocs: 22 },
-  { id: "peodp", name: "PEO-DP (Petrobras)", icon: <Ship className="h-4 w-4" />, categories: ["FMEA", "ASOG", "DP Logbook", "Emergency Drills", "DPO Competence", "Equipment"], requiredDocs: 40 },
-  { id: "peotram", name: "PEOTRAM", icon: <Ship className="h-4 w-4" />, categories: ["13 Elements", "SAT Chambers", "Divers", "Gas Inventory", "MOC", "NC Actions"], requiredDocs: 38 },
+  { id: "psc", name: "PSC Inspection", icon: <Shield className="h-4 w-4" />, categories: ["Certificates", "Crew", "Safety", "Navigation", "MARPOL", "Structural"] },
+  { id: "mlc", name: "MLC 2006", icon: <Users className="h-4 w-4" />, categories: ["SEA", "Work/Rest", "Wages", "Repatriation", "Medical", "Accommodation", "Food", "Complaints"] },
+  { id: "ism", name: "ISM Code", icon: <FileText className="h-4 w-4" />, categories: ["SMS Manual", "DOC/SMC", "Drills", "NC/CAPA", "Internal Audits", "Management Review"] },
+  { id: "isps", name: "ISPS Code", icon: <Shield className="h-4 w-4" />, categories: ["SSP", "SSA", "ISSC", "Drills", "Access Control", "Cybersecurity"] },
+  { id: "peodp", name: "PEO-DP (Petrobras)", icon: <Ship className="h-4 w-4" />, categories: ["FMEA", "ASOG", "DP Logbook", "Emergency Drills", "DPO Competence", "Equipment"] },
+  { id: "peotram", name: "PEOTRAM", icon: <Ship className="h-4 w-4" />, categories: ["13 Elements", "SAT Chambers", "Divers", "Gas Inventory", "MOC", "NC Actions"] },
 ];
 
 export function SmartEvidencePackGenerator() {
@@ -69,49 +59,65 @@ export function SmartEvidencePackGenerator() {
     },
   });
 
-  // Fetch certificates for selected vessel
-  const { data: certificates = [] } = useQuery({
-    queryKey: ["evidence-certs", selectedVessel],
+  // Every source is read for the selected vessel only; a failed read aborts generation.
+  const { data: sources, error: sourcesError } = useQuery({
+    queryKey: ["evidence-sources", selectedVessel],
     enabled: !!selectedVessel,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("vessel_certificates")
-        .select("id, certificate_name, certificate_type, status, expiry_date, updated_at")
-        .eq("vessel_id", selectedVessel)
-        .limit(100);
-      return data || [];
-    },
-  });
-
-  // Fetch crew for vessel
-  const { data: crewMembers = [] } = useQuery({
-    queryKey: ["evidence-crew", selectedVessel],
-    enabled: !!selectedVessel,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("crew_members")
-        .select("id, full_name, position, status")
-        .limit(200);
-      return data || [];
-    },
-  });
-
-  // Fetch maintenance records
-  const { data: maintenanceTasks = [] } = useQuery({
-    queryKey: ["evidence-maintenance", selectedVessel],
-    enabled: !!selectedVessel,
-    queryFn: async () => {
-      const { data } = await supabase
-        .from("maintenance_tasks")
-        .select("id, title, status, priority, due_date")
-        .limit(100);
-      return data || [];
+    queryFn: async (): Promise<EvidenceSources> => {
+      const v = selectedVessel;
+      const rows = async (q: PromiseLike<{ data: any[] | null; error: unknown }>) => {
+        const { data, error } = await q;
+        if (error) throw error;
+        return data || [];
+      };
+      const [
+        certificates, crew, crewContracts, medicalRecords, safetyDrills, oilRecordBook,
+        garbageRecordBook, bunkerOperations, hullIntegrity, classSurveys, internalAudits,
+        nonConformities, workRest, wageRecords, foodInspections, complaints, peodpFmea,
+        peodpLogbook, peodpDrills, mocRequests, peotramNCs,
+      ] = await Promise.all([
+        rows(supabase.from("vessel_certificates").select("id, certificate_name, certificate_type, expiry_date").eq("vessel_id", v).limit(200)),
+        rows(supabase.from("crew_members").select("id, full_name, status").eq("vessel_id", v).limit(300)),
+        rows(supabase.from("crew_contracts").select("id, crew_member_id, end_date, status").eq("vessel_id", v).limit(500)),
+        rows(supabase.from("medical_records").select("id, crew_member_id").eq("vessel_id", v).limit(500)),
+        rows(supabase.from("safety_drills").select("id, drill_type, conducted_date, status").eq("vessel_id", v).limit(500)),
+        rows(supabase.from("oil_record_book").select("id, entry_date").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("garbage_record_book").select("id, entry_date").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("bunker_operations").select("id, bdn_number").eq("vessel_id", v).limit(200)),
+        rows(supabase.from("hull_integrity_records").select("id, next_inspection_date").eq("vessel_id", v).limit(200)),
+        rows(supabase.from("class_surveys").select("id, due_date, status").eq("vessel_id", v).limit(200)),
+        rows(supabase.from("internal_audits").select("id, status, completed_date").eq("vessel_id", v).limit(200)),
+        rows(supabase.from("non_conformities").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("mlc_work_rest_records").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("mlc_wage_records").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("mlc_food_inspections").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("mlc_complaints").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("peodp_fmea_items").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("peodp_logbook_entries").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("peodp_emergency_drills").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("peotram_moc_requests").select("id").eq("vessel_id", v).limit(1)),
+        rows(supabase.from("peotram_non_conformities").select("id").eq("vessel_id", v).limit(1)),
+      ]);
+      const crewIds = crew.map((c: any) => c.id);
+      const crewCertifications = crewIds.length
+        ? await rows(supabase.from("crew_certifications").select("id, crew_member_id, expiry_date").in("crew_member_id", crewIds).limit(2000))
+        : [];
+      return {
+        certificates, crew, crewCertifications, crewContracts, medicalRecords, safetyDrills,
+        oilRecordBook, garbageRecordBook, bunkerOperations, hullIntegrity, classSurveys,
+        internalAudits, nonConformities, workRest, wageRecords, foodInspections, complaints,
+        peodpFmea, peodpLogbook, peodpDrills, mocRequests, peotramNCs,
+      };
     },
   });
 
   const generateEvidencePack = useCallback(async () => {
     if (!selectedVessel) {
       toast.error("Selecione uma embarcação");
+      return;
+    }
+    if (!sources) {
+      toast.error(sourcesError ? "Não foi possível ler os registros da embarcação" : "Registros da embarcação ainda carregando");
       return;
     }
 
@@ -127,7 +133,7 @@ export function SmartEvidencePackGenerator() {
         setProgress(Math.round(((i + 1) / totalSteps) * 100));
 
         // Generate documents based on category and real data
-        const categoryDocs = generateCategoryDocs(category, certificates, crewMembers, maintenanceTasks);
+        const categoryDocs = buildCategoryDocs(category, sources, Date.now(), framework.id);
         docs.push(...categoryDocs);
 
         // Small delay for visual feedback
@@ -140,19 +146,21 @@ export function SmartEvidencePackGenerator() {
       const readyCount = docs.filter(d => d.status === "ready").length;
       const missingCount = docs.filter(d => d.status === "missing").length;
       const expiredCount = docs.filter(d => d.status === "expired").length;
+      const unverifiedCount = docs.filter(d => d.status === "not_verified").length;
 
       toast.success(`Pacote de evidências compilado!`, {
-        description: `${readyCount} prontos, ${missingCount} faltando, ${expiredCount} expirados`,
+        description: `${readyCount} prontos, ${missingCount} faltando, ${expiredCount} expirados, ${unverifiedCount} não verificados`,
       });
     } catch (err) {
       toast.error("Erro ao gerar pacote de evidências");
     } finally {
       setIsGenerating(false);
     }
-  }, [selectedVessel, framework, certificates, crewMembers, maintenanceTasks]);
+  }, [selectedVessel, framework, sources, sourcesError]);
 
   const readyDocs = generatedDocs.filter(d => d.status === "ready");
   const missingDocs = generatedDocs.filter(d => d.status === "missing");
+  const unverifiedDocs = generatedDocs.filter(d => d.status === "not_verified");
   const expiredDocs = generatedDocs.filter(d => d.status === "expired");
   const readinessScore = generatedDocs.length > 0 
     ? Math.round((readyDocs.length / generatedDocs.length) * 100) 
@@ -204,7 +212,7 @@ export function SmartEvidencePackGenerator() {
                       <div className="flex items-center gap-2">
                         {fw.icon}
                         <span>{fw.name}</span>
-                        <Badge variant="secondary" className="text-xs ml-1">{fw.requiredDocs} docs</Badge>
+                        <Badge variant="secondary" className="text-xs ml-1">{fw.categories.length} categorias</Badge>
                       </div>
                     </SelectItem>
                   ))}
@@ -298,6 +306,9 @@ export function SmartEvidencePackGenerator() {
                 <Clock className="h-6 w-6 text-destructive mx-auto mb-1" />
                 <p className="text-2xl font-bold text-destructive">{missingDocs.length}</p>
                 <p className="text-sm text-muted-foreground">Faltando</p>
+                {unverifiedDocs.length > 0 && (
+                  <p className="text-xs text-muted-foreground mt-1">+ {unverifiedDocs.length} não verificados (sem fonte)</p>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -341,32 +352,35 @@ export function SmartEvidencePackGenerator() {
                             key={doc.id}
                             className={cn(
                               "flex items-center gap-3 p-2 rounded-lg hover:bg-accent/50 transition-colors",
-                              doc.status === "missing" && "opacity-60",
+                              (doc.status === "missing" || doc.status === "not_verified") && "opacity-60",
                               doc.status === "expired" && "border-l-2 border-l-warning"
                             )}
                           >
                             <Checkbox
                               checked={selectedDocs.has(doc.id)}
                               onCheckedChange={() => toggleDoc(doc.id)}
-                              disabled={doc.status === "missing"}
+                              disabled={doc.status === "missing" || doc.status === "not_verified"}
                             />
                             <div className={cn(
                               "w-2 h-2 rounded-full shrink-0",
                               doc.status === "ready" ? "bg-success" :
-                              doc.status === "expired" ? "bg-warning" : "bg-destructive"
+                              doc.status === "expired" ? "bg-warning" :
+                              doc.status === "not_verified" ? "bg-muted-foreground" : "bg-destructive"
                             )} />
                             <div className="flex-1 min-w-0">
                               <p className="text-sm truncate">{doc.name}</p>
-                              <p className="text-xs text-muted-foreground">{doc.source}</p>
+                              <p className="text-xs text-muted-foreground">{doc.note ?? doc.source}</p>
                             </div>
                             <Badge variant="outline" className={cn(
                               "text-xs",
                               doc.status === "ready" ? "text-success border-success/50" :
                               doc.status === "expired" ? "text-warning border-warning/50" :
+                              doc.status === "not_verified" ? "text-muted-foreground" :
                               "text-destructive border-destructive/50"
                             )}>
                               {doc.status === "ready" ? "Pronto" :
-                               doc.status === "expired" ? "Expirado" : "Faltando"}
+                               doc.status === "expired" ? "Expirado" :
+                               doc.status === "not_verified" ? "Não verificado" : "Faltando"}
                             </Badge>
                           </div>
                         ))}
@@ -382,83 +396,6 @@ export function SmartEvidencePackGenerator() {
       )}
     </div>
   );
-}
-
-// Helper to generate documents from real data
-function generateCategoryDocs(
-  category: string,
-  certificates: any[],
-  crew: any[],
-  maintenance: any[]
-): EvidenceDocument[] {
-  const docs: EvidenceDocument[] = [];
-  const now = new Date();
-
-  const categoryMappings: Record<string, () => EvidenceDocument[]> = {
-    "Certificates": () => {
-      // Status comes only from the vessel's certificates in vessel_certificates:
-      // ready when a matching certificate exists and is not expired, expired when every
-      // match is past its expiry date, missing when there is none.
-      const required: Array<{ id: string; name: string; keywords: string[] }> = [
-        { id: "cert-doc", name: "Certificate of Registry", keywords: ["registry", "registro"] },
-        { id: "cert-class", name: "Class Certificate", keywords: ["class", "classe"] },
-        { id: "cert-safety", name: "Safety Management Certificate (SMC)", keywords: ["smc", "safety management"] },
-        { id: "cert-issc", name: "ISSC", keywords: ["issc", "ship security"] },
-        { id: "cert-loadline", name: "International Load Line Certificate", keywords: ["load line", "loadline", "borda livre"] },
-        { id: "cert-tonnage", name: "International Tonnage Certificate", keywords: ["tonnage", "arqueação"] },
-      ];
-      return required.map(({ id, name, keywords }) => {
-        const matches = certificates.filter(c => {
-          const text = `${c.certificate_type ?? ""} ${c.certificate_name ?? ""}`.toLowerCase();
-          return keywords.some(k => text.includes(k));
-        });
-        const valid = matches.some(c => !c.expiry_date || new Date(c.expiry_date) >= now);
-        const status: EvidenceDocument["status"] = matches.length === 0 ? "missing" : valid ? "ready" : "expired";
-        return { id, name, category, source: "vessel_certificates", status };
-      });
-    },
-    "Crew": () => [
-      { id: `crew-list`, name: "Crew List (IMO FAL 5)", category, source: "crew_members", status: crew.length > 0 ? "ready" : "missing" },
-      { id: `crew-certs`, name: "STCW Certificates Matrix", category, source: "crew_certifications", status: crew.length > 0 ? "ready" : "missing" },
-      { id: `crew-medical`, name: "Medical Certificates", category, source: "medical_records", status: "ready" },
-      { id: `crew-contract`, name: "Seafarer Employment Agreements", category, source: "crew_contracts", status: crew.length > 0 ? "ready" : "missing" },
-    ],
-    "Safety": () => [
-      { id: `safety-plan`, name: "Fire Safety Plan", category, source: "documents", status: "ready" },
-      { id: `safety-drills`, name: "Drill Records (Last 3 months)", category, source: "emergency_drills", status: "ready" },
-      { id: `safety-equip`, name: "LSA Equipment Certificates", category, source: "maintenance_tasks", status: maintenance.length > 0 ? "ready" : "missing" },
-      { id: `safety-ffa`, name: "FFA Equipment Records", category, source: "maintenance_tasks", status: "ready" },
-    ],
-    "Navigation": () => [
-      { id: `nav-charts`, name: "Updated Nautical Charts", category, source: "navigation", status: "ready" },
-      { id: `nav-pub`, name: "Nautical Publications (NTM Updated)", category, source: "navigation", status: "ready" },
-      { id: `nav-equip`, name: "Navigation Equipment Test Records", category, source: "maintenance_tasks", status: "ready" },
-    ],
-    "MARPOL": () => [
-      { id: `marpol-orb1`, name: "Oil Record Book Part I", category, source: "waste_records", status: "ready" },
-      { id: `marpol-orb2`, name: "Oil Record Book Part II", category, source: "waste_records", status: "ready" },
-      { id: `marpol-grb`, name: "Garbage Record Book", category, source: "waste_records", status: "ready" },
-      { id: `marpol-bdn`, name: "Bunker Delivery Notes", category, source: "bunker_operations", status: "ready" },
-      { id: `marpol-sopep`, name: "SOPEP Plan", category, source: "documents", status: "ready" },
-    ],
-    "Structural": () => [
-      { id: `struct-hull`, name: "Hull Thickness Measurement Report", category, source: "hull_integrity_records", status: "ready" },
-      { id: `struct-survey`, name: "Class Survey Status", category, source: "class_surveys", status: "ready" },
-    ],
-  };
-
-  // Default generator for unmapped categories
-  const generator = categoryMappings[category];
-  if (generator) {
-    return generator();
-  }
-
-  // Generic docs for any category
-  return [
-    { id: `${category.toLowerCase().replace(/\s/g, "-")}-1`, name: `${category} - Registro Principal`, category, source: "system", status: "ready" },
-    { id: `${category.toLowerCase().replace(/\s/g, "-")}-2`, name: `${category} - Evidências de Conformidade`, category, source: "compliance_items", status: "ready" },
-    { id: `${category.toLowerCase().replace(/\s/g, "-")}-3`, name: `${category} - Relatório de Auditoria`, category, source: "internal_audits", status: "ready" },
-  ];
 }
 
 export default SmartEvidencePackGenerator;
