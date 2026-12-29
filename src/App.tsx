@@ -41,7 +41,7 @@ if (typeof window !== 'undefined') {
     const shouldIgnore = ignorableErrors.some(e => message.includes(e));
     if (!shouldIgnore) {
       logger.error('[App] Unhandled rejection:', { message });
-      toast.error('Ocorreu um erro inesperado', { description: 'A operação será tentada novamente automaticamente.', duration: 3000 });
+      toast.error('Ocorreu um erro inesperado', { description: 'Tente novamente. Se o erro continuar, recarregue a página.', duration: 5000 });
     }
     event.preventDefault();
   });
