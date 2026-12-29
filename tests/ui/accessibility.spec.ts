@@ -82,70 +82,54 @@ test.describe("UI Accessibility Tests", () => {
   });
 
   test("should have sufficient color contrast for UI components", async ({ page }) => {
-    // Create a test page with common UI component color combinations
-    await page.goto("about:blank");
+    // The swatches use the app's own theme tokens, read from the running app (the
+    // previous version hard-coded a palette that the app does not use, so it could
+    // neither catch nor confirm a real contrast problem).
+    await page.goto("/dashboard");
+    await page.waitForLoadState("networkidle");
+    const pairs: Array<[string, string, string]> = [
+      ["Primary Button Text", "primary", "primary-foreground"],
+      ["Secondary Button Text", "secondary", "secondary-foreground"],
+      ["Success Message", "success", "success-foreground"],
+      ["Warning Message", "warning", "warning-foreground"],
+      ["Error Message", "destructive", "destructive-foreground"],
+      ["Info Message", "info", "info-foreground"],
+      ["Status Active", "status-active", "status-active-foreground"],
+      ["Status Inactive", "status-inactive", "status-inactive-foreground"],
+      ["Base text with high contrast", "background", "foreground"],
+      ["Muted text on page background", "background", "muted-foreground"],
+      ["Card text", "card", "card-foreground"],
+      ["Muted text on cards", "card", "muted-foreground"],
+    ];
+    const tokens = await page.evaluate((names: string[]) => {
+      const styles = getComputedStyle(document.documentElement);
+      return Object.fromEntries(names.map(n => [n, styles.getPropertyValue(`--${n}`).trim()]));
+    }, [...new Set(pairs.flatMap(([, bg, fg]) => [bg, fg]))]);
+    for (const [label, bg, fg] of pairs) {
+      expect(tokens[bg], `theme token --${bg} (${label})`).toBeTruthy();
+      expect(tokens[fg], `theme token --${fg} (${label})`).toBeTruthy();
+    }
+
     await page.setContent(`
       <!DOCTYPE html>
-      <html>
+      <html lang="pt-BR">
         <head>
+          <title>Contraste dos tokens do tema</title>
           <style>
-            body { 
-              margin: 20px;
-              font-family: system-ui, -apple-system, sans-serif;
-            }
-            .component {
-              margin: 10px 0;
-              padding: 12px;
-            }
-            /* Primary colors */
-            .bg-primary { background: hsl(222.2, 47.4%, 11.2%); color: hsl(210, 40%, 98%); }
-            .bg-secondary { background: hsl(210, 40%, 96.1%); color: hsl(222.2, 47.4%, 11.2%); }
-            
-            /* Status colors */
-            .status-success { background: hsl(142, 71%, 45%); color: white; }
-            .status-warning { background: hsl(38, 92%, 50%); color: white; }
-            .status-error { background: hsl(0, 84%, 60%); color: white; }
-            .status-info { background: hsl(221, 83%, 53%); color: white; }
-            
-            /* Maritime variants */
-            .maritime { background: rgb(30, 58, 138); color: white; border: 2px solid rgb(30, 64, 175); }
-            .maritime-success { background: rgb(21, 128, 61); color: white; border: 2px solid rgb(22, 101, 52); }
-            .maritime-danger { background: rgb(185, 28, 28); color: white; border: 2px solid rgb(153, 27, 27); }
-            .maritime-warning { background: rgb(217, 119, 6); color: white; border: 2px solid rgb(180, 83, 9); }
-            
-            /* Text colors on dark background */
-            .dark-bg { background: #0f172a; }
-            .text-base { color: #f1f5f9; }
-            .text-muted { color: #cbd5e1; }
-            .text-subtle { color: #94a3b8; }
+            body { margin: 20px; font-family: system-ui, -apple-system, sans-serif; background: hsl(${tokens.background}); color: hsl(${tokens.foreground}); }
+            .component { margin: 10px 0; padding: 12px; font-size: 14px; }
           </style>
         </head>
         <body>
-          <h1>UI Component Color Contrast Test</h1>
-          
-          <div class="component bg-primary">Primary Button Text</div>
-          <div class="component bg-secondary">Secondary Button Text</div>
-          
-          <div class="component status-success">Success Message</div>
-          <div class="component status-warning">Warning Message</div>
-          <div class="component status-error">Error Message</div>
-          <div class="component status-info">Info Message</div>
-          
-          <div class="component maritime">Maritime Button</div>
-          <div class="component maritime-success">Maritime Success</div>
-          <div class="component maritime-danger">Maritime Danger</div>
-          <div class="component maritime-warning">Maritime Warning</div>
-          
-          <div class="component dark-bg">
-            <div class="text-base">Base text with high contrast</div>
-            <div class="text-muted">Muted text with good contrast</div>
-            <div class="text-subtle">Subtle text with minimum contrast</div>
-          </div>
+          <main>
+            <h1>UI Component Color Contrast Test</h1>
+            ${pairs.map(([label, bg, fg]) => `<div class="component" style="background: hsl(${tokens[bg]}); color: hsl(${tokens[fg]})">${label}</div>`).join("\n")}
+          </main>
         </body>
       </html>
     `);
 
-    // Run axe on our component color test page
+    // Run axe on the theme swatches
     const results = await new AxeBuilder({ page }).withTags(["wcag2aa", "wcag21aa"]).analyze();
 
     // Filter for contrast issues

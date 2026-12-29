@@ -147,7 +147,7 @@ export function CrossModuleRiskPanel() {
           <div className="flex items-center gap-1">
             <Tooltip>
               <TooltipTrigger asChild>
-                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { refetch(); persistScores(); }}>
+                <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => { refetch(); persistScores(); }} aria-label="Recalcular scores">
                   <RefreshCw className={cn("h-3.5 w-3.5", isPersisting && "animate-spin")} />
                 </Button>
               </TooltipTrigger>

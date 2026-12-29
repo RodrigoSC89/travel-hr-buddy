@@ -93,6 +93,15 @@ export default defineConfig(({ mode }) => ({
           if (id.includes('@radix-ui/')) return 'ui-vendor';
           // Animation
           if (id.includes('framer-motion')) return 'animation-vendor';
+          // Small runtime helpers that both the app shell and the heavy chunks depend on.
+          // Left unassigned, Rollup places them inside three-vendor/charts-vendor, and then
+          // every page has to download those chunks just to get these few KB.
+          if (/node_modules\/(use-sync-external-store|zustand|scheduler|react-is|prop-types|@babel\/runtime|eventemitter3|tiny-invariant)\//.test(id)) {
+            return 'shared-vendor';
+          }
+          // Tiny class-name helpers used by every component: keep them out of the charts
+          // chunk (recharts also depends on clsx), or every page would load recharts.
+          if (/node_modules\/(clsx|tailwind-merge|class-variance-authority)\//.test(id)) return 'ui-vendor';
           // Charts - separate chunk, loaded on dashboard routes
           if (id.includes('recharts')) return 'charts-vendor';
           // PDF generation - lazy loaded on export actions (~600KB)
@@ -100,7 +109,10 @@ export default defineConfig(({ mode }) => ({
           // Excel - lazy loaded on export actions (~400KB)
           if (id.includes('/xlsx')) return 'xlsx-vendor';
           // 3D rendering - lazy loaded (~500KB+)
-          if (id.includes('three')) return 'three-vendor';
+          // Only the 3D libraries: a bare 'three' match also caught src/components/three,
+          // which pulled cn(), Card and Badge into this chunk and made every page (the
+          // login page included) download ~250 KB gzip of three.js.
+          if (/node_modules\/(three|@react-three|troika-three|three-)/.test(id)) return 'three-vendor';
           // Date utilities
           if (id.includes('date-fns')) return 'date-vendor';
           // Form handling

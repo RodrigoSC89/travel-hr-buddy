@@ -105,7 +105,7 @@ const STATUS_CONFIG: Record<ASOGStatus, {
     bgColor: "bg-success/10",
     textColor: "text-success",
     borderColor: "border-success/30",
-    badgeColor: "bg-success"
+    badgeColor: "bg-success text-success-foreground"
   },
   blue: {
     label: "BLUE",
@@ -114,7 +114,7 @@ const STATUS_CONFIG: Record<ASOGStatus, {
     bgColor: "bg-info/10",
     textColor: "text-info",
     borderColor: "border-info/30",
-    badgeColor: "bg-info"
+    badgeColor: "bg-info text-info-foreground"
   },
   yellow: {
     label: "YELLOW",
@@ -123,7 +123,7 @@ const STATUS_CONFIG: Record<ASOGStatus, {
     bgColor: "bg-warning/10",
     textColor: "text-warning",
     borderColor: "border-warning/30",
-    badgeColor: "bg-warning"
+    badgeColor: "bg-warning text-warning-foreground"
   },
   red: {
     label: "RED",
@@ -132,7 +132,7 @@ const STATUS_CONFIG: Record<ASOGStatus, {
     bgColor: "bg-destructive/10",
     textColor: "text-destructive",
     borderColor: "border-destructive/30",
-    badgeColor: "bg-destructive"
+    badgeColor: "bg-destructive text-destructive-foreground"
   }
 };
 
@@ -168,7 +168,7 @@ export function ASOGStatusDisplay({
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold">ASOG Status: {config.description}</span>
-                  <Badge className={cn(config.badgeColor, "text-white font-bold px-3")}>
+                  <Badge className={cn(config.badgeColor, "font-bold px-3")}>
                     {config.label}
                   </Badge>
                 </div>
@@ -232,7 +232,7 @@ export function ASOGStatusDisplay({
             <div>
               <CardTitle className="flex items-center gap-3">
                 <span>ASOG Status: {config.description}</span>
-                <Badge className={cn(config.badgeColor, "text-white font-bold px-4 py-1 text-lg")}>
+                <Badge className={cn(config.badgeColor, "font-bold px-4 py-1 text-lg")}>
                   {config.label}
                 </Badge>
               </CardTitle>

@@ -54,11 +54,9 @@ export const ModuleActionButton: React.FC<ModuleActionButtonProps> = ({
 
   if (isMinimized) {
     return (
-      <div 
-        className="fixed bottom-6 left-6 z-40"
-        role="button"
-        aria-label={`Botão de Ações ${moduleName}`}
-      >
+      // No role here: the button inside is the control (and carries the label);
+      // a role="button" wrapper made it a nested interactive element.
+      <div className="fixed bottom-6 left-6 z-40">
         <FloatingShortcutButton
           icon={moduleIcon}
           onClick={() => setIsMinimized(false)}

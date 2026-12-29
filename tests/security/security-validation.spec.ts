@@ -4,23 +4,44 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { backend, userAccessToken } from './backend';
+
+// The data tables these checks read. Each has rows for the signed-in QA user, so an
+// empty answer for anonymous callers is RLS at work, not an empty table.
+const PROTECTED_TABLES = ['vessels', 'maintenance_tasks', 'profiles'];
 
 test.describe('Authentication Security', () => {
   test('should prevent authentication bypass', async ({ request }) => {
-    // Try to access protected endpoint without auth
-    const response = await request.get('/api/vessels');
-    expect(response.status()).toBe(401);
+    // The SPA has no /api/vessels (it served index.html). The data API is PostgREST.
+    // Without a user session the anon key must not read protected rows; a signed-in
+    // user does see them, which proves the tables are not simply empty.
+    const { url, anonKey } = backend();
+    const userToken = userAccessToken();
+    for (const table of PROTECTED_TABLES) {
+      const asUser = await request.get(`${url}/rest/v1/${table}?select=id`, {
+        headers: { apikey: anonKey, Authorization: `Bearer ${userToken}` },
+      });
+      expect(asUser.status(), `${table} as the signed-in user`).toBe(200);
+      expect((await asUser.json()).length, `${table} must have rows for the user`).toBeGreaterThan(0);
+
+      const anonymous = await request.get(`${url}/rest/v1/${table}?select=id`, { headers: { apikey: anonKey } });
+      // RLS answers 200 with no rows, or refuses outright
+      if (anonymous.status() === 200) {
+        expect(await anonymous.json(), `${table} rows visible without a session`).toEqual([]);
+      } else {
+        expect([401, 403]).toContain(anonymous.status());
+      }
+    }
   });
 
   test('should reject invalid tokens', async ({ request }) => {
-    const response = await request.post('/api/admin/users', {
-      headers: {
-        'Authorization': 'Bearer invalid-token-12345',
-        'Content-Type': 'application/json'
-      },
-      data: { role: 'admin' }
-    });
-    expect(response.status()).toBe(401);
+    // A forged bearer token must be refused by the data API and by the auth API.
+    const { url, anonKey } = backend();
+    const forged = { apikey: anonKey, Authorization: 'Bearer invalid-token-12345', 'Content-Type': 'application/json' };
+    const write = await request.post(`${url}/rest/v1/user_roles`, { headers: forged, data: { role: 'admin' } });
+    expect(write.status()).toBe(401);
+    const whoAmI = await request.get(`${url}/auth/v1/user`, { headers: forged });
+    expect([401, 403]).toContain(whoAmI.status());
   });
 
   test('should implement rate limiting', async ({ request }) => {
@@ -59,17 +80,23 @@ test.describe('Authentication Security', () => {
 
 test.describe('Input Validation Security', () => {
   test('should sanitize SQL injection attempts', async ({ request }) => {
-    const response = await request.get('/api/vessels?id=1; DROP TABLE vessels;--');
-    
+    // Against the real data API, as the signed-in user (the strongest caller we have).
+    const { url, anonKey } = backend();
+    const headers = { apikey: anonKey, Authorization: `Bearer ${userAccessToken()}` };
+    const count = async () => (await (await request.get(`${url}/rest/v1/vessels?select=id`, { headers })).json()).length;
+    const before = await count();
+
+    const response = await request.get(`${url}/rest/v1/vessels?id=eq.1; DROP TABLE vessels;--`, { headers });
+
     // Should either return 400 (bad request) or empty/filtered results
     expect([400, 200]).toContain(response.status());
-    
-    if (response.status() === 200) {
-      const data = await response.json();
-      // Should not contain error messages revealing SQL structure
-      expect(JSON.stringify(data)).not.toContain('SQL');
-      expect(JSON.stringify(data)).not.toContain('syntax error');
-    }
+    const body = await response.text();
+    // Should not contain error messages revealing SQL structure
+    expect(body).not.toContain('SQL');
+    expect(body).not.toContain('syntax error');
+    if (response.status() === 200) expect(JSON.parse(body)).toEqual([]);
+    // ...and the statement did not run: the table is still there with the same rows
+    expect(await count()).toBe(before);
   });
 
   test('should prevent XSS in user inputs', async ({ page }) => {
@@ -173,12 +200,17 @@ test.describe('Session Security', () => {
 
 test.describe('Data Protection', () => {
   test('should not expose sensitive data in responses', async ({ request }) => {
-    const response = await request.get('/api/users/me');
-    
-    if (response.status() === 200) {
-      const data = await response.json();
-      const dataString = JSON.stringify(data);
-      
+    // The "who am I" endpoint of the real backend, and the user's own profile row.
+    const { url, anonKey } = backend();
+    const headers = { apikey: anonKey, Authorization: `Bearer ${userAccessToken()}` };
+    const responses = [
+      await request.get(`${url}/auth/v1/user`, { headers }),
+      await request.get(`${url}/rest/v1/profiles?select=*`, { headers }),
+    ];
+    for (const response of responses) {
+      expect(response.status(), response.url()).toBe(200);
+      const dataString = await response.text();
+
       // Should not contain password hashes
       expect(dataString).not.toMatch(/\$2[aby]\$\d{2}\$/); // bcrypt pattern
       expect(dataString).not.toContain('password');

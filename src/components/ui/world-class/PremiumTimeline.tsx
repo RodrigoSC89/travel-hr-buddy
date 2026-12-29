@@ -265,8 +265,11 @@ export function PremiumTimeline({
                 size="sm"
                 onClick={() => setShowFilterMenu(!showFilterMenu)}
                 className={cn(selectedTypes.length > 0 && 'text-primary')}
+                aria-label="Filtrar atividades"
+                aria-expanded={showFilterMenu}
+                title="Filtrar atividades"
               >
-                <Filter className="h-4 w-4" />
+                <Filter className="h-4 w-4" aria-hidden="true" />
                 {selectedTypes.length > 0 && (
                   <Badge variant="secondary" className="ml-1 h-5 w-5 p-0 justify-center">
                     {selectedTypes.length}
@@ -276,8 +279,8 @@ export function PremiumTimeline({
             )}
             
             {onAddEvent && (
-              <Button variant="ghost" size="sm" onClick={onAddEvent}>
-                <Plus className="h-4 w-4" />
+              <Button variant="ghost" size="sm" onClick={onAddEvent} aria-label="Adicionar evento" title="Adicionar evento">
+                <Plus className="h-4 w-4" aria-hidden="true" />
               </Button>
             )}
           </div>

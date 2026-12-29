@@ -286,8 +286,9 @@ export function EnhancedActionBar({
                     }
                   }}
                   disabled={isRefreshing}
+                  aria-label="Atualizar dados"
                 >
-                  <RefreshCw className={cn('h-4 w-4', isRefreshing && 'animate-spin')} />
+                  <RefreshCw className={cn('h-4 w-4', isRefreshing && 'animate-spin')} aria-hidden="true" />
                 </Button>
               </TooltipTrigger>
               <TooltipContent>
@@ -304,8 +305,8 @@ export function EnhancedActionBar({
         {secondaryActions.length > 0 && (
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm">
-                <MoreHorizontal className="h-4 w-4" />
+              <Button variant="outline" size="sm" aria-label="Mais ações" title="Mais ações">
+                <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
