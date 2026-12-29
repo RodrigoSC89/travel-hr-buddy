@@ -30,7 +30,8 @@ test.describe('Authentication Flow', () => {
     await page.locator('button[type="submit"]').filter({ hasText: /sign in|login|entrar/i }).click();
     
     // Check for error message (toast or inline)
-    await expect(page.locator('text=/invalid|error|erro/i')).toBeVisible({ timeout: 3000 });
+    // The app is in Portuguese ("Email inválido", "Credenciais inválidas")
+    await expect(page.locator('text=/inv[aá]lid|error|erro/i').first()).toBeVisible({ timeout: 3000 });
   });
 
   test('should handle empty form submission', async ({ page }) => {
@@ -103,7 +104,8 @@ test.describe('Protected Routes', () => {
   });
 
   test('should redirect to login when accessing health route', async ({ page }) => {
-    await page.goto('/health');
+    // /health no longer exists (it renders "Rota não encontrada"); the health page is /health-monitor
+    await page.goto('/health-monitor');
     
     // Should redirect to login or show auth requirement
     await page.waitForURL(/login|signin|auth|\/$/, { timeout: 5000 });

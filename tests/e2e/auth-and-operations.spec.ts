@@ -10,7 +10,8 @@ test.describe('🔐 Authentication E2E Tests', () => {
 
   test('should show login page for unauthenticated users', async ({ page }) => {
     await page.goto('/auth');
-    await expect(page.locator('text=Login')).toBeVisible({ timeout: 10000 });
+    // PT-BR is the default language: the sign-in tab reads "Entrar"
+    await expect(page.getByRole('tab', { name: /login|entrar/i })).toBeVisible({ timeout: 10000 });
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
   });
@@ -39,7 +40,7 @@ test.describe('🔐 Authentication E2E Tests', () => {
     await page.goto('/auth');
     
     // Should start on login
-    await expect(page.locator('text=Login')).toBeVisible();
+    await expect(page.getByRole('tab', { name: /login|entrar/i })).toBeVisible();
     
     // Toggle to signup
     const signupLink = page.locator('text=/criar conta|cadastrar|registrar/i');
@@ -64,8 +65,8 @@ test.describe('🔐 Authentication E2E Tests', () => {
     await page.goto('/central-comando');
     
     // Should redirect to auth or show login prompt
-    const currentUrl = page.url();
-    expect(currentUrl.includes('/auth') || currentUrl.includes('/login')).toBeTruthy();
+    // Wait for the client-side redirect instead of reading the URL once
+    await expect(page).toHaveURL(/\/(auth|login)/, { timeout: 10000 });
   });
 
 });

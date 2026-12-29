@@ -525,6 +525,7 @@ export const AppRoutes = () => (
       <Route path="/integrations-center" element={<Navigate to="/integrations" replace />} />
       <Route path="/hr" element={<Navigate to="/hr-dashboard" replace />} />
       <Route path="/training" element={<Navigate to="/nautilus-academy" replace />} />
+      <Route path="/solas-training" element={<Navigate to="/nautilus-academy" replace />} />
       <Route path="/voyage-planner" element={<Navigate to="/voyage-command" replace />} />
       <Route path="/maintenance-planner" element={<Navigate to="/maintenance" replace />} />
       <Route path="/subsea-operations" element={<Navigate to="/maritime-command" replace />} />

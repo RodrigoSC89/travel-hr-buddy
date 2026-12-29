@@ -700,7 +700,7 @@ const Auth: React.FC = () => {
 
                 {/* Sign In Form */}
                 <TabsContent value="signin" className="space-y-4">
-                  <form onSubmit={signInForm.handleSubmit(handleSignIn)} className="space-y-4">
+                  <form noValidate onSubmit={signInForm.handleSubmit(handleSignIn)} className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="signin-email" className="text-white/80">Email</Label>
                       <div className="relative group">
@@ -818,7 +818,7 @@ const Auth: React.FC = () => {
 
                 {/* Sign Up Form */}
                 <TabsContent value="signup" className="space-y-4">
-                  <form onSubmit={signUpForm.handleSubmit(handleSignUp)} className="space-y-4">
+                  <form noValidate onSubmit={signUpForm.handleSubmit(handleSignUp)} className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="signup-name" className="text-white/80">Nome Completo</Label>
                       <div className="relative group">
