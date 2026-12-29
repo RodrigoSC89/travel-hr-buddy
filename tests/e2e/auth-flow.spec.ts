@@ -18,7 +18,7 @@ test.describe('Authentication Flow', () => {
     // Check if login form is visible
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
-    await expect(page.getByRole('button', { name: /sign in|login|entrar/i })).toBeVisible();
+    await expect(page.locator('button[type="submit"]').filter({ hasText: /sign in|login|entrar/i })).toBeVisible();
   });
 
   test('should show validation errors for invalid credentials', async ({ page }) => {
@@ -27,7 +27,7 @@ test.describe('Authentication Flow', () => {
     await page.locator('input[type="password"]').fill('short');
     
     // Try to submit
-    await page.getByRole('button', { name: /sign in|login|entrar/i }).click();
+    await page.locator('button[type="submit"]').filter({ hasText: /sign in|login|entrar/i }).click();
     
     // Check for error message (toast or inline)
     await expect(page.locator('text=/invalid|error|erro/i')).toBeVisible({ timeout: 3000 });
@@ -35,7 +35,7 @@ test.describe('Authentication Flow', () => {
 
   test('should handle empty form submission', async ({ page }) => {
     // Try to submit without filling
-    await page.getByRole('button', { name: /sign in|login|entrar/i }).click();
+    await page.locator('button[type="submit"]').filter({ hasText: /sign in|login|entrar/i }).click();
     
     // Should show validation or remain on page
     await expect(page.locator('input[type="email"]')).toBeVisible();
@@ -73,7 +73,7 @@ test.describe('Authentication Flow', () => {
     await page.locator('input[type="email"]').fill('test@example.com');
     await page.locator('input[type="password"]').fill('password123');
     
-    const submitButton = page.getByRole('button', { name: /sign in|login|entrar/i });
+    const submitButton = page.locator('button[type="submit"]').filter({ hasText: /sign in|login|entrar/i });
     await submitButton.click();
     
     // Check for loading state (disabled button or loading spinner)
@@ -91,7 +91,8 @@ test.describe('Protected Routes', () => {
     
     // Should redirect to login or show login form
     await page.waitForURL(/login|signin|auth|\/$/, { timeout: 5000 });
-    await expect(page.locator('input[type="email"], input[type="password"]')).toBeVisible();
+    await expect(page.locator('input[type="email"]').first()).toBeVisible();
+    await expect(page.locator('input[type="password"]').first()).toBeVisible();
   });
 
   test('should redirect to login when accessing admin routes', async ({ page }) => {

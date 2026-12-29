@@ -39,9 +39,10 @@ const LEGACY_ROUTES = [
   { from: '/compliance-unified', to: '/compliance' },
   { from: '/voyage-pnl', to: '/voyage-pnl' },
   { from: '/crew-scheduler', to: '/crew-scheduler' },
-  { from: '/peo-dp', to: '/compliance' },
+  // PEO-DP and SGSO are dedicated audit pages (section 4 below opens them directly).
+  { from: '/peo-dp', to: '/peo-dp' },
   { from: '/peotram', to: '/compliance' },
-  { from: '/sgso', to: '/compliance' },
+  { from: '/sgso', to: '/sgso' },
 ];
 
 // P0 Critical pages that were fixed
@@ -99,9 +100,8 @@ test.describe('Functional Parity Suite v8.0', () => {
         await page.goto(`${BASE_URL}${route.from}`);
         await page.waitForLoadState('networkidle');
         
-        // Should redirect to new route (or contain the path)
-        const url = page.url();
-        expect(url).toContain(route.to);
+        // Should redirect to new route (or contain the path); waits for the client-side redirect
+        await expect(page).toHaveURL(new RegExp(route.to.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
         
         // Should not be 404
         const notFound = page.locator(':text("404"), :text("Not Found")');

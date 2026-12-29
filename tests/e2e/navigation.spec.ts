@@ -49,25 +49,22 @@ test.describe('Module Redirects', () => {
   });
 
   // PATCH UNIFIED: Novos redirects para o Command Center unificado
-  test('executive-dashboard redirects to nautilus-command', async ({ page }) => {
+  // The executive dashboards were consolidated into /command (see AppRoutes).
+  test('executive-dashboard redirects to command', async ({ page }) => {
     await page.goto('/executive-dashboard');
-    await page.waitForLoadState('networkidle');
-    const url = page.url();
-    expect(url).toContain('nautilus-command');
+    await expect(page).toHaveURL(/\/command(\?|$)/);
   });
 
-  test('command-center redirects to nautilus-command', async ({ page }) => {
+  // The executive dashboards were consolidated into /command (see AppRoutes).
+  test('command-center redirects to command', async ({ page }) => {
     await page.goto('/command-center');
-    await page.waitForLoadState('networkidle');
-    const url = page.url();
-    expect(url).toContain('nautilus-command');
+    await expect(page).toHaveURL(/\/command(\?|$)/);
   });
 
-  test('dashboard-executivo redirects to nautilus-command', async ({ page }) => {
+  // The executive dashboards were consolidated into /command (see AppRoutes).
+  test('dashboard-executivo redirects to command', async ({ page }) => {
     await page.goto('/dashboard-executivo');
-    await page.waitForLoadState('networkidle');
-    const url = page.url();
-    expect(url).toContain('nautilus-command');
+    await expect(page).toHaveURL(/\/command(\?|$)/);
   });
 });
 

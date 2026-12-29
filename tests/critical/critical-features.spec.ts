@@ -11,7 +11,7 @@ test.describe('💥 Critical Features - Functional Tests', () => {
     test('should load vessel contracts page', async ({ page }) => {
       await page.goto('/vessel-contracts');
       await expect(page).toHaveURL(/vessel-contracts/);
-      await expect(page.locator('text=Contrato')).toBeVisible();
+      await expect(page.locator('#main-content').locator('text=Contrato').first()).toBeVisible();
     });
 
     test('should display downtime trend chart', async ({ page }) => {

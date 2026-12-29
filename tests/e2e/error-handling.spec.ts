@@ -80,7 +80,7 @@ test.describe('Accessibility', () => {
     const nav = page.locator('nav, [role="navigation"]');
     
     // Should have semantic HTML
-    await expect(main.or(nav)).toBeVisible({ timeout: 5000 });
+    await expect(main.or(nav).first()).toBeVisible({ timeout: 5000 });
   });
 
   test('should be keyboard navigable', async ({ page }) => {

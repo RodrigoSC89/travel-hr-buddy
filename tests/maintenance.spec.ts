@@ -53,12 +53,12 @@ test.describe("PEO-DP Module", () => {
 test.describe("SGSO Module", () => {
   test("loads SGSO dashboard", async ({ page }) => {
     await page.goto("/compliance/sgso");
-    await expect(page.getByText(/SGSO|Segurança/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').getByText(/SGSO|Segurança/i).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("navigate to audits page", async ({ page }) => {
     await page.goto("/compliance/sgso/audit");
-    await expect(page.getByText(/Audit|Auditoria/i)).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').getByText(/Audit|Auditoria/i).first()).toBeVisible({ timeout: 10000 });
   });
 
   test("displays findings page", async ({ page }) => {
