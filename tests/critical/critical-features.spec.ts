@@ -96,7 +96,9 @@ test.describe('💥 Critical Features - Functional Tests', () => {
     test('should load PEOTRAM page', async ({ page }) => {
       await page.goto('/peotram');
       await expect(page).toHaveURL(/peotram/);
-      await expect(page.locator('text=PEOTRAM')).toBeVisible();
+      // The page title is the h1; "PEOTRAM" also appears in card headings once data loads,
+      // which made the bare text locator ambiguous (strict-mode violation).
+      await expect(page.getByRole('heading', { level: 1, name: /PEOTRAM/ })).toBeVisible();
     });
 
     test('should have AI capabilities available', async ({ page }) => {
