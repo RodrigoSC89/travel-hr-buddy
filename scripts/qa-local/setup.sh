@@ -12,7 +12,9 @@ WORK="${QA_LOCAL_DIR:-$ROOT/.qa-local}"
 PROJECT_ID="nauti-qa-local"
 DB="supabase_db_${PROJECT_ID}"
 SUPABASE="${SUPABASE_BIN:-npx --yes supabase@3.6.0}"
-EXCLUDE="realtime,imgproxy,studio,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta"
+# realtime stays on: the app subscribes to channels, and without it every page logs
+# WebSocket 503 errors that the E2E "no console errors" checks rightly count.
+EXCLUDE="imgproxy,studio,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta"
 QA_EMAIL="qa.sintetico@example.test"
 export DO_NOT_TRACK=1 SUPABASE_TELEMETRY_DISABLED=1
 
