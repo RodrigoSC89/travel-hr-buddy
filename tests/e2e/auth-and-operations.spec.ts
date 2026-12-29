@@ -10,7 +10,8 @@ test.describe('🔐 Authentication E2E Tests', () => {
 
   test('should show login page for unauthenticated users', async ({ page }) => {
     await page.goto('/auth');
-    await expect(page.locator('text=Login')).toBeVisible({ timeout: 10000 });
+    // PT-BR is the default language: the sign-in tab reads "Entrar"
+    await expect(page.getByRole('tab', { name: /login|entrar/i })).toBeVisible({ timeout: 10000 });
     await expect(page.locator('input[type="email"]')).toBeVisible();
     await expect(page.locator('input[type="password"]')).toBeVisible();
   });
@@ -21,7 +22,8 @@ test.describe('🔐 Authentication E2E Tests', () => {
     await page.fill('input[type="password"]', 'password123');
     await page.click('button[type="submit"]');
     // Should show validation error
-    await expect(page.locator('text=/email|inválido/i')).toBeVisible({ timeout: 5000 });
+    // The field error, not the "Email" label that is always on the page
+    await expect(page.locator('.text-destructive, [role="alert"]').filter({ hasText: /email|inválido/i }).first()).toBeVisible({ timeout: 5000 });
   });
 
   test('should validate password minimum length', async ({ page }) => {
@@ -30,14 +32,15 @@ test.describe('🔐 Authentication E2E Tests', () => {
     await page.fill('input[type="password"]', '123');
     await page.click('button[type="submit"]');
     // Should show validation error for short password
-    await expect(page.locator('text=/senha|caracteres|curta/i')).toBeVisible({ timeout: 5000 });
+    // The field error, not the "Senha" label that is always on the page
+    await expect(page.locator('.text-destructive, [role="alert"]').filter({ hasText: /senha|caracteres|curta/i }).first()).toBeVisible({ timeout: 5000 });
   });
 
   test('should toggle between login and signup', async ({ page }) => {
     await page.goto('/auth');
     
     // Should start on login
-    await expect(page.locator('text=Login')).toBeVisible();
+    await expect(page.getByRole('tab', { name: /login|entrar/i })).toBeVisible();
     
     // Toggle to signup
     const signupLink = page.locator('text=/criar conta|cadastrar|registrar/i');
@@ -62,8 +65,8 @@ test.describe('🔐 Authentication E2E Tests', () => {
     await page.goto('/central-comando');
     
     // Should redirect to auth or show login prompt
-    const currentUrl = page.url();
-    expect(currentUrl.includes('/auth') || currentUrl.includes('/login')).toBeTruthy();
+    // Wait for the client-side redirect instead of reading the URL once
+    await expect(page).toHaveURL(/\/(auth|login)/, { timeout: 10000 });
   });
 
 });
@@ -77,37 +80,37 @@ test.describe('🚀 Critical Operations E2E Tests', () => {
 
   test('should navigate to Command Center', async ({ page }) => {
     await page.goto('/central-comando/visao-geral');
-    await expect(page.locator('text=/comando|command|visão/i')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').locator('text=/comando|command|visão/i').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should load fleet management', async ({ page }) => {
     await page.goto('/fleet-command');
-    await expect(page.locator('text=/frota|fleet|embarcação/i')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').locator('text=/frota|fleet|embarcação/i').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should load maintenance center', async ({ page }) => {
     await page.goto('/maintenance-command');
-    await expect(page.locator('text=/manutenção|maintenance/i')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').locator('text=/manutenção|maintenance/i').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should load crew management', async ({ page }) => {
     await page.goto('/crew-management');
-    await expect(page.locator('text=/tripulação|crew|pessoal/i')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').locator('text=/tripulação|crew|pessoal/i').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should load compliance hub', async ({ page }) => {
     await page.goto('/compliance-hub');
-    await expect(page.locator('text=/compliance|conformidade/i')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').locator('text=/compliance|conformidade/i').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should load AI operations center', async ({ page }) => {
     await page.goto('/ai-operations-center');
-    await expect(page.locator('text=/ai|ia|inteligência/i')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').locator('text=/ai|ia|inteligência/i').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('should load security center', async ({ page }) => {
     await page.goto('/security-center');
-    await expect(page.locator('text=/segurança|security/i')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('#main-content').locator('text=/segurança|security/i').first()).toBeVisible({ timeout: 10000 });
   });
 
 });

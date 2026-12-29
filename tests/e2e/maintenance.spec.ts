@@ -21,8 +21,8 @@ test.describe("Maintenance Management", () => {
 
   test("should show work orders list", async ({ page }) => {
     const workOrdersTab = page.getByRole("tab", { name: /ordens|work orders|os/i }).or(
-      page.getByText(/ordens de serviço|work orders/i).first()
-    );
+      page.getByText(/ordens de serviço|work orders/i)
+    ).first();
     
     if (await workOrdersTab.isVisible()) {
       await workOrdersTab.click();

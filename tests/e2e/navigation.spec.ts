@@ -28,46 +28,47 @@ test.describe('Module Redirects', () => {
     await expect(page).toHaveURL(/nautilus-academy/);
   });
 
-  test('voyage-planner redirects to nautilus-voyage', async ({ page }) => {
+  // Consolidated navigation: target taken from AppRoutes.
+  test('voyage-planner redirects to /voyage-command', async ({ page }) => {
     await page.goto('/voyage-planner');
-    await expect(page).toHaveURL(/nautilus-voyage/);
+    await expect(page).toHaveURL(/\/voyage-command/);
   });
 
-  test('ai-insights redirects to nautilus-ai-hub', async ({ page }) => {
+  // Consolidated navigation: target taken from AppRoutes.
+  test('ai-insights redirects to /ai?tab=analytics', async ({ page }) => {
     await page.goto('/ai-insights');
-    await expect(page).toHaveURL(/nautilus-ai-hub/);
+    await expect(page).toHaveURL(/\/ai\?tab=analytics/);
   });
 
-  test('intelligent-maintenance redirects to nautilus-maintenance', async ({ page }) => {
+  // Consolidated navigation: target taken from AppRoutes.
+  test('intelligent-maintenance redirects to /maintenance?tab=predictive', async ({ page }) => {
     await page.goto('/intelligent-maintenance');
-    await expect(page).toHaveURL(/nautilus-maintenance/);
+    await expect(page).toHaveURL(/\/maintenance\?tab=predictive/);
   });
 
-  test('ocean-sonar redirects to subsea-operations', async ({ page }) => {
+  // Consolidated navigation: target taken from AppRoutes.
+  test('ocean-sonar redirects to /maritime-command', async ({ page }) => {
     await page.goto('/ocean-sonar');
-    await expect(page).toHaveURL(/subsea-operations/);
+    await expect(page).toHaveURL(/\/maritime-command/);
   });
 
   // PATCH UNIFIED: Novos redirects para o Command Center unificado
-  test('executive-dashboard redirects to nautilus-command', async ({ page }) => {
+  // The executive dashboards were consolidated into /command (see AppRoutes).
+  test('executive-dashboard redirects to command', async ({ page }) => {
     await page.goto('/executive-dashboard');
-    await page.waitForLoadState('networkidle');
-    const url = page.url();
-    expect(url).toContain('nautilus-command');
+    await expect(page).toHaveURL(/\/command(\?|$)/);
   });
 
-  test('command-center redirects to nautilus-command', async ({ page }) => {
+  // The executive dashboards were consolidated into /command (see AppRoutes).
+  test('command-center redirects to command', async ({ page }) => {
     await page.goto('/command-center');
-    await page.waitForLoadState('networkidle');
-    const url = page.url();
-    expect(url).toContain('nautilus-command');
+    await expect(page).toHaveURL(/\/command(\?|$)/);
   });
 
-  test('dashboard-executivo redirects to nautilus-command', async ({ page }) => {
+  // The executive dashboards were consolidated into /command (see AppRoutes).
+  test('dashboard-executivo redirects to command', async ({ page }) => {
     await page.goto('/dashboard-executivo');
-    await page.waitForLoadState('networkidle');
-    const url = page.url();
-    expect(url).toContain('nautilus-command');
+    await expect(page).toHaveURL(/\/command(\?|$)/);
   });
 });
 

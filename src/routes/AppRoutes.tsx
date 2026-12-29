@@ -76,6 +76,7 @@ export const AppRoutes = () => (
       <Route path="/central-comando/ia" element={<Navigate to="/ai" replace />} />
       <Route path="/central-comando/alertas" element={<Navigate to="/command?tab=alerts" replace />} />
       <Route path="/central-comando/*" element={<Navigate to="/command" replace />} />
+      <Route path="/dashboard-executivo" element={<Navigate to="/command" replace />} />
       <Route path="/noc" element={<Pages.NOC />} />
       <Route path="/health-monitor" element={<Pages.HealthMonitor />} />
       
@@ -524,6 +525,7 @@ export const AppRoutes = () => (
       <Route path="/integrations-center" element={<Navigate to="/integrations" replace />} />
       <Route path="/hr" element={<Navigate to="/hr-dashboard" replace />} />
       <Route path="/training" element={<Navigate to="/nautilus-academy" replace />} />
+      <Route path="/solas-training" element={<Navigate to="/nautilus-academy" replace />} />
       <Route path="/voyage-planner" element={<Navigate to="/voyage-command" replace />} />
       <Route path="/maintenance-planner" element={<Navigate to="/maintenance" replace />} />
       <Route path="/subsea-operations" element={<Navigate to="/maritime-command" replace />} />

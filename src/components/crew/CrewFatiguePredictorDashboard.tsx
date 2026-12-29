@@ -22,21 +22,24 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import { format, differenceInHours, differenceInDays } from "date-fns";
 import { ptBR } from "date-fns/locale";
+import { assessFatigue, type FatiguePrediction } from "./fatigue-profile";
 
 interface FatigueProfile {
   id: string;
   name: string;
   position: string;
   vessel: string;
-  fatigueScore: number; // 0-100, higher = more fatigued
-  restDebt: number; // hours of rest owed
-  hoursWorked24h: number;
-  hoursWorked7d: number;
+  /** 0-100, higher = more fatigued; null without work/rest records. */
+  fatigueScore: number | null;
+  restDebt: number | null; // hours of rest owed
+  /** Average worked hours per recorded day. */
+  hoursWorked24h: number | null;
+  hoursWorked7d: number | null;
   /** null when no open embarkation exists in crew_rotations. */
   daysOnboard: number | null;
-  lastRestPeriod: string;
-  prediction48h: "safe" | "caution" | "danger";
-  stcwCompliant: boolean;
+  prediction48h: FatiguePrediction;
+  /** null: no records, not verified. */
+  stcwCompliant: boolean | null;
   riskFactors: string[];
   recommendation: string;
 }
@@ -84,8 +87,8 @@ export function CrewFatiguePredictorDashboard() {
     queryKey: ["fatigue-work-rest"],
     queryFn: async () => {
       const { data } = await fromUntyped("mlc_work_rest_records")
-        .select("crew_member_id, work_hours, rest_hours, date, violations")
-        .gte("date", new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0])
+        .select("crew_member_id, work_hours, rest_hours, record_date, has_violation, violation_type")
+        .gte("record_date", new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0])
         .limit(1000);
       return data || [];
     },
@@ -95,10 +98,6 @@ export function CrewFatiguePredictorDashboard() {
   const profiles: FatigueProfile[] = useMemo(() => {
     return crewData.map((crew: any) => {
       const crewWorkRest = workRestData.filter((wr: any) => wr.crew_member_id === crew.id);
-      const totalWorkHours7d = crewWorkRest.reduce((sum: number, wr: any) => sum + (wr.work_hours || 0), 0);
-      const totalRestHours7d = crewWorkRest.reduce((sum: number, wr: any) => sum + (wr.rest_hours || 0), 0);
-      const avgDailyWork = crewWorkRest.length > 0 ? totalWorkHours7d / crewWorkRest.length : 8;
-      const hoursWorked24h = avgDailyWork;
       const embarkedAt = openRotations
         .filter((r: any) => r.crew_member_id === crew.id)
         .map((r: any) => r.embarked_at)
@@ -106,46 +105,8 @@ export function CrewFatiguePredictorDashboard() {
         .sort()
         .pop();
       const daysOnboard: number | null = embarkedAt ? differenceInDays(new Date(), new Date(embarkedAt)) : null;
-
-      // Calculate fatigue score based on STCW factors
-      let fatigueScore = 0;
-      
-      // Work hours factor (STCW: max 14h/24h, max 72h/7d)
-      if (hoursWorked24h > 14) fatigueScore += 30;
-      else if (hoursWorked24h > 12) fatigueScore += 20;
-      else if (hoursWorked24h > 10) fatigueScore += 10;
-      
-      if (totalWorkHours7d > 72) fatigueScore += 25;
-      else if (totalWorkHours7d > 60) fatigueScore += 15;
-      
-      // Days onboard factor
-      if (daysOnboard !== null) {
-        if (daysOnboard > 150) fatigueScore += 20;
-        else if (daysOnboard > 90) fatigueScore += 10;
-        else if (daysOnboard > 60) fatigueScore += 5;
-      }
-      
-      // Rest debt
-      const expectedRest7d = 7 * 10; // 10h minimum per day
-      const restDebt = Math.max(0, expectedRest7d - totalRestHours7d);
-      if (restDebt > 10) fatigueScore += 15;
-      else if (restDebt > 5) fatigueScore += 8;
-
-      // STCW compliance
-      const hasViolations = crewWorkRest.some((wr: any) => wr.violations && (Array.isArray(wr.violations) ? wr.violations.length > 0 : true));
-      const stcwCompliant = hoursWorked24h <= 14 && totalWorkHours7d <= 72 && !hasViolations;
-
-      fatigueScore = Math.min(100, Math.max(0, fatigueScore));
-      
-      const prediction48h: "safe" | "caution" | "danger" = 
-        fatigueScore >= 60 ? "danger" : fatigueScore >= 35 ? "caution" : "safe";
-
-      const riskFactors: string[] = [];
-      if (hoursWorked24h > 12) riskFactors.push(`Trabalho excessivo: ${hoursWorked24h.toFixed(1)}h/24h`);
-      if (totalWorkHours7d > 60) riskFactors.push(`Carga semanal alta: ${totalWorkHours7d.toFixed(1)}h/7d`);
-      if (daysOnboard !== null && daysOnboard > 90) riskFactors.push(`${daysOnboard} dias a bordo`);
-      if (restDebt > 5) riskFactors.push(`Déficit de descanso: ${restDebt.toFixed(1)}h`);
-      if (!stcwCompliant) riskFactors.push("Violação STCW detectada");
+      const a = assessFatigue(crewWorkRest, daysOnboard);
+      const prediction48h = a.prediction48h;
 
       const vesselName = vessels.find((v: any) => v.id === crew.vessel_id)?.name || "N/A";
 
@@ -154,16 +115,17 @@ export function CrewFatiguePredictorDashboard() {
         name: crew.full_name || "N/A",
         position: crew.position || "N/A",
         vessel: vesselName,
-        fatigueScore,
-        restDebt,
-        hoursWorked24h,
-        hoursWorked7d: totalWorkHours7d,
+        fatigueScore: a.fatigueScore,
+        restDebt: a.restDebt,
+        hoursWorked24h: a.hoursWorkedPerDay,
+        hoursWorked7d: a.hoursWorked7d,
         daysOnboard,
-        lastRestPeriod: "6h ago",
         prediction48h,
-        stcwCompliant,
-        riskFactors,
-        recommendation: prediction48h === "danger" 
+        stcwCompliant: a.stcwCompliant,
+        riskFactors: a.riskFactors,
+        recommendation: prediction48h === "unknown"
+          ? "Sem registros de trabalho/descanso nos últimos 7 dias: não é possível avaliar a fadiga. Registre as horas no módulo MLC."
+          : prediction48h === "danger" 
           ? "Reduzir carga de trabalho imediatamente. Garantir 10h de descanso nas próximas 24h."
           : prediction48h === "caution"
           ? "Monitorar de perto. Evitar turnos extras nas próximas 48h."
@@ -175,8 +137,11 @@ export function CrewFatiguePredictorDashboard() {
   const dangerCount = profiles.filter(p => p.prediction48h === "danger").length;
   const cautionCount = profiles.filter(p => p.prediction48h === "caution").length;
   const safeCount = profiles.filter(p => p.prediction48h === "safe").length;
-  const avgFatigue = profiles.length > 0 ? Math.round(profiles.reduce((s, p) => s + p.fatigueScore, 0) / profiles.length) : 0;
-  const stcwViolations = profiles.filter(p => !p.stcwCompliant).length;
+  const unknownCount = profiles.filter(p => p.prediction48h === "unknown").length;
+  // Only crew with work/rest records enter the average; with none it is unknown.
+  const scored = profiles.map(p => p.fatigueScore).filter((v): v is number => v !== null);
+  const avgFatigue: number | null = scored.length > 0 ? Math.round(scored.reduce((s, v) => s + v, 0) / scored.length) : null;
+  const stcwViolations = profiles.filter(p => p.stcwCompliant === false).length;
 
   return (
     <div className="space-y-6">
@@ -260,15 +225,20 @@ export function CrewFatiguePredictorDashboard() {
             <span className="text-sm font-medium">Índice Médio de Fadiga da Frota</span>
             <span className={cn(
               "text-2xl font-bold",
-              avgFatigue <= 30 ? "text-success" : avgFatigue <= 50 ? "text-warning" : "text-destructive"
+              avgFatigue === null ? "text-muted-foreground" : avgFatigue <= 30 ? "text-success" : avgFatigue <= 50 ? "text-warning" : "text-destructive"
             )}>
-              {avgFatigue}/100
+              {avgFatigue === null ? "—" : `${avgFatigue}/100`}
             </span>
           </div>
-          <Progress value={avgFatigue} className={cn(
+          <Progress value={avgFatigue ?? 0} className={cn(
             "h-3",
-            avgFatigue <= 30 ? "[&>div]:bg-success" : avgFatigue <= 50 ? "[&>div]:bg-warning" : "[&>div]:bg-destructive"
+            avgFatigue === null ? "" : avgFatigue <= 30 ? "[&>div]:bg-success" : avgFatigue <= 50 ? "[&>div]:bg-warning" : "[&>div]:bg-destructive"
           )} />
+          {unknownCount > 0 && (
+            <p className="text-xs text-muted-foreground mt-2">
+              {unknownCount} tripulante(s) sem registro de trabalho/descanso nos últimos 7 dias: fora da média e das contagens acima.
+            </p>
+          )}
           <div className="flex justify-between text-xs text-muted-foreground mt-1">
             <span>0 - Descansado</span>
             <span>50 - Moderado</span>
@@ -294,7 +264,7 @@ export function CrewFatiguePredictorDashboard() {
             <ScrollArea className="h-[450px] pr-4">
               <div className="space-y-2">
                 {profiles
-                  .sort((a, b) => b.fatigueScore - a.fatigueScore)
+                  .sort((a, b) => (b.fatigueScore ?? -1) - (a.fatigueScore ?? -1))
                   .map(profile => (
                     <div
                       key={profile.id}
@@ -315,7 +285,7 @@ export function CrewFatiguePredictorDashboard() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="font-medium text-sm truncate">{profile.name}</span>
-                            {!profile.stcwCompliant && (
+                            {profile.stcwCompliant === false && (
                               <Badge variant="destructive" className="text-[10px] px-1.5 py-0">STCW ⚠</Badge>
                             )}
                           </div>
@@ -325,19 +295,20 @@ export function CrewFatiguePredictorDashboard() {
                           <div>
                             <p className={cn(
                               "text-sm font-bold",
-                              profile.fatigueScore <= 30 ? "text-success" : profile.fatigueScore <= 50 ? "text-warning" : "text-destructive"
+                              profile.fatigueScore === null ? "text-muted-foreground" : profile.fatigueScore <= 30 ? "text-success" : profile.fatigueScore <= 50 ? "text-warning" : "text-destructive"
                             )}>
-                              {profile.fatigueScore}
+                              {profile.fatigueScore ?? "—"}
                             </p>
                             <p className="text-[10px] text-muted-foreground">Fadiga</p>
                           </div>
                           <Badge variant="outline" className={cn(
                             "text-xs",
+                            profile.prediction48h === "unknown" ? "text-muted-foreground" :
                             profile.prediction48h === "safe" ? "text-success border-success/50" :
                             profile.prediction48h === "caution" ? "text-warning border-warning/50" :
                             "text-destructive border-destructive/50"
                           )}>
-                            {profile.prediction48h === "safe" ? "Seguro" : profile.prediction48h === "caution" ? "Atenção" : "Perigo"}
+                            {profile.prediction48h === "unknown" ? "Sem registros" : profile.prediction48h === "safe" ? "Seguro" : profile.prediction48h === "caution" ? "Atenção" : "Perigo"}
                           </Badge>
                         </div>
                       </div>
@@ -372,12 +343,12 @@ export function CrewFatiguePredictorDashboard() {
                   <p className="text-xs text-muted-foreground mb-1">Score de Fadiga</p>
                   <p className={cn(
                     "text-4xl font-bold",
-                    selectedCrew.fatigueScore <= 30 ? "text-success" : selectedCrew.fatigueScore <= 50 ? "text-warning" : "text-destructive"
+                    selectedCrew.fatigueScore === null ? "text-muted-foreground" : selectedCrew.fatigueScore <= 30 ? "text-success" : selectedCrew.fatigueScore <= 50 ? "text-warning" : "text-destructive"
                   )}>
-                    {selectedCrew.fatigueScore}
+                    {selectedCrew.fatigueScore ?? "—"}
                   </p>
-                  <Progress value={selectedCrew.fatigueScore} className={cn("h-2 mt-2",
-                    selectedCrew.fatigueScore <= 30 ? "[&>div]:bg-success" : selectedCrew.fatigueScore <= 50 ? "[&>div]:bg-warning" : "[&>div]:bg-destructive"
+                  <Progress value={selectedCrew.fatigueScore ?? 0} className={cn("h-2 mt-2",
+                    selectedCrew.fatigueScore === null ? "" : selectedCrew.fatigueScore <= 30 ? "[&>div]:bg-success" : selectedCrew.fatigueScore <= 50 ? "[&>div]:bg-warning" : "[&>div]:bg-destructive"
                   )} />
                 </div>
 
@@ -385,23 +356,23 @@ export function CrewFatiguePredictorDashboard() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div className="p-2 rounded bg-muted/50 text-center">
                     <Timer className="h-4 w-4 mx-auto mb-1 text-primary" />
-                    <p className="font-bold">{selectedCrew.hoursWorked24h.toFixed(1)}h</p>
-                    <p className="text-[10px] text-muted-foreground">Trabalho/24h</p>
+                    <p className="font-bold">{selectedCrew.hoursWorked24h === null ? "—" : `${selectedCrew.hoursWorked24h.toFixed(1)}h`}</p>
+                    <p className="text-[10px] text-muted-foreground">Trabalho/dia (média)</p>
                   </div>
                   <div className="p-2 rounded bg-muted/50 text-center">
                     <Clock className="h-4 w-4 mx-auto mb-1 text-primary" />
-                    <p className="font-bold">{selectedCrew.hoursWorked7d.toFixed(1)}h</p>
+                    <p className="font-bold">{selectedCrew.hoursWorked7d === null ? "—" : `${selectedCrew.hoursWorked7d.toFixed(1)}h`}</p>
                     <p className="text-[10px] text-muted-foreground">Trabalho/7d</p>
                   </div>
                   <div className="p-2 rounded bg-muted/50 text-center">
                     <BedDouble className="h-4 w-4 mx-auto mb-1 text-primary" />
-                    <p className="font-bold">{selectedCrew.restDebt.toFixed(1)}h</p>
+                    <p className="font-bold">{selectedCrew.restDebt === null ? "—" : `${selectedCrew.restDebt.toFixed(1)}h`}</p>
                     <p className="text-[10px] text-muted-foreground">Déficit Descanso</p>
                   </div>
                   <div className="p-2 rounded bg-muted/50 text-center">
-                    <Shield className={cn("h-4 w-4 mx-auto mb-1", selectedCrew.stcwCompliant ? "text-success" : "text-destructive")} />
-                    <p className={cn("font-bold text-xs", selectedCrew.stcwCompliant ? "text-success" : "text-destructive")}>
-                      {selectedCrew.stcwCompliant ? "OK" : "VIOLAÇÃO"}
+                    <Shield className={cn("h-4 w-4 mx-auto mb-1", selectedCrew.stcwCompliant === null ? "text-muted-foreground" : selectedCrew.stcwCompliant ? "text-success" : "text-destructive")} />
+                    <p className={cn("font-bold text-xs", selectedCrew.stcwCompliant === null ? "text-muted-foreground" : selectedCrew.stcwCompliant ? "text-success" : "text-destructive")}>
+                      {selectedCrew.stcwCompliant === null ? "Não verificado" : selectedCrew.stcwCompliant ? "OK" : "VIOLAÇÃO"}
                     </p>
                     <p className="text-[10px] text-muted-foreground">STCW</p>
                   </div>

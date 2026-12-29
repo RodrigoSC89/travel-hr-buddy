@@ -41,8 +41,8 @@ test.describe("Control Hub Module - PATCH 549", () => {
   });
 
   test("should handle navigation to control hub", async ({ page }) => {
-    const url = page.url();
-    expect(url).toContain("/control-hub");
+    // /control-hub is a legacy alias that redirects to /command (see AppRoutes).
+    await expect(page).toHaveURL(/\/command(\?|$)/);
     
     await page.screenshot({ 
       path: "e2e-results/control-hub-patch549.png",
