@@ -25,7 +25,7 @@ import { CrossModulePanel } from '@/components/integration';
 import { publishEvent } from '@/lib/events/event-bus';
 import { HubModulesBrowser } from '@/components/ui/HubModulesBrowser';
 import { WORKBENCH_ABSORBED, WORKBENCH_TAB_MODULES } from '@/lib/hub-absorbed-modules';
-import { TabTriggerWithModules } from '@/components/ui/TabTriggerWithModules';
+import { TabTriggerWithModules, ModuleLauncherButton } from '@/components/ui/TabTriggerWithModules';
 import { ModuleLauncherModal } from '@/components/ui/ModuleLauncherModal';
 import { SubTabSelector } from '@/components/ui/SubTabSelector';
 
@@ -210,12 +210,13 @@ export default function WorkbenchMegaHub() {
 
       <Tabs value={activeSection} onValueChange={handleSectionChange} className="w-full">
         <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-[73px] z-10">
-          <div className="container">
+          <div className="container flex items-start gap-2">
             <TabsList className="h-auto flex-wrap bg-transparent gap-1.5 justify-start py-2">
               {sectionConfig.map((section) => (
-                <TabTriggerWithModules key={section.id} tabId={section.id} label={section.label} icon={section.icon} modules={WORKBENCH_TAB_MODULES[section.id] || []} onModuleSelect={(moduleId) => setSearchParams({ section: 'modules', module: moduleId })} onOpenLauncher={() => setLauncherOpen(true)} />
+                <TabTriggerWithModules key={section.id} tabId={section.id} label={section.label} icon={section.icon} modules={WORKBENCH_TAB_MODULES[section.id] || []} onModuleSelect={(moduleId) => setSearchParams({ section: 'modules', module: moduleId })} />
               ))}
             </TabsList>
+            <ModuleLauncherButton onClick={() => setLauncherOpen(true)} />
           </div>
         </div>
 

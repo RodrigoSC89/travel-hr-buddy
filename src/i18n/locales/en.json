@@ -527,6 +527,7 @@
     "results": "{{count}} result(s)",
     "logout": "Logout",
     "navigateTo": "Navigate to {{label}}",
+    "mainNavigation": "Main navigation",
     "maritimePlatform": "Maritime Platform",
     "online": "Online",
     "offline": "Offline"
