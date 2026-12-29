@@ -5,13 +5,15 @@
 
 import { test, expect } from "@playwright/test";
 
+// The MLC inspection page is /mlc-inspection; /compliance/mlc-inspection falls into the
+// compliance hub, which has no MLC heading.
 test.describe("MLC Inspection Module", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/compliance/mlc-inspection");
+    await page.goto("/mlc-inspection");
   });
 
   test("should verify page load", async ({ page }) => {
-    await expect(page.getByRole("heading", { name: /MLC/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /MLC/i, level: 1 })).toBeVisible();
   });
 
   test("should validate form submission", async ({ page }) => {
@@ -50,12 +52,10 @@ test.describe("MLC Inspection Module", () => {
     await page.reload();
     
     const loginIndicator = page.getByText(/Login|Sign In|Authentication/i).first();
-    const protectedContent = page.getByRole("heading", { name: /MLC/i });
+    const protectedContent = page.getByRole("heading", { name: /MLC/i, level: 1 });
     
-    const hasLogin = await loginIndicator.isVisible();
-    const hasContent = await protectedContent.isVisible();
-    
-    expect(hasLogin || hasContent).toBeTruthy();
+    // Same condition as before, but waiting for the reload to render instead of reading once
+    await expect(loginIndicator.or(protectedContent).first()).toBeVisible();
   });
 
   test("should simulate scroll and lazy load", async ({ page }) => {
@@ -69,7 +69,7 @@ test.describe("MLC Inspection Module", () => {
 
 test.describe("MLC Inspection Accessibility", () => {
   test("should have accessible form elements", async ({ page }) => {
-    await page.goto("/compliance/mlc-inspection");
+    await page.goto("/mlc-inspection");
     
     const buttons = page.getByRole("button");
     const buttonsCount = await buttons.count();
@@ -77,7 +77,7 @@ test.describe("MLC Inspection Accessibility", () => {
   });
 
   test("should support keyboard navigation", async ({ page }) => {
-    await page.goto("/compliance/mlc-inspection");
+    await page.goto("/mlc-inspection");
     await page.keyboard.press("Tab");
   });
 });

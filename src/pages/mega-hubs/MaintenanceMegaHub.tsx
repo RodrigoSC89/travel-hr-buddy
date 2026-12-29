@@ -201,16 +201,32 @@ export default function MaintenanceMegaHub() {
 
   const handleNewWorkOrder = useCallback(() => { setWoDialogOpen(true); }, []);
 
+  // Deep links that ask for a new work order (context actions and command palette use
+  // ?action=new, the quick-action button uses ?action=new-wo) open the dialog; the
+  // parameter is then dropped so a reload or back navigation does not reopen it.
+  React.useEffect(() => {
+    const action = searchParams.get('action');
+    if (action !== 'new' && action !== 'new-wo') return;
+    setWoDialogOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete('action');
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   const handleSubmitWorkOrder = useCallback(async () => {
     if (!woForm.title) { toast.error('Título obrigatório'); return; }
     try {
       const { PMSService } = await import('@/services/domain/pms-service');
-      await PMSService.createWorkOrder({ title: woForm.title, description: woForm.description || null, component_name: woForm.component || null, priority: woForm.priority, vessel_id: woForm.vessel_id || null });
+      // pms_work_orders has no free-text component column (only component_id, a FK); the
+      // typed component name is kept in the description instead of a non-existent column.
+      const description = [woForm.component && `Componente: ${woForm.component}`, woForm.description].filter(Boolean).join('\n') || null;
+      await PMSService.createWorkOrder({ title: woForm.title, description, priority: woForm.priority, vessel_id: woForm.vessel_id || null });
       queryClient.invalidateQueries({ queryKey: ['maintenance-records-hub'] });
       queryClient.invalidateQueries({ queryKey: ['maintenance'] });
       queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
       setWoDialogOpen(false);
       setWoForm({ vessel_id: '', component: '', title: '', description: '', priority: 'medium' });
+      toast.success('Ordem de serviço criada');
     } catch (err: any) {
       toast.error('Erro ao criar OS: ' + (err?.message || ''));
     }
@@ -358,12 +374,12 @@ export default function MaintenanceMegaHub() {
         <DialogContent className="sm:max-w-md">
           <DialogHeader><DialogTitle>Nova Ordem de Serviço</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            <div><Label>Título *</Label><Input value={woForm.title} onChange={e => setWoForm(p => ({ ...p, title: e.target.value }))} placeholder="Descrição da OS" /></div>
-            <div><Label>Componente</Label><Input value={woForm.component} onChange={e => setWoForm(p => ({ ...p, component: e.target.value }))} placeholder="Ex: Motor Principal" /></div>
-            <div><Label>Descrição</Label><Textarea value={woForm.description} onChange={e => setWoForm(p => ({ ...p, description: e.target.value }))} placeholder="Detalhes da ordem..." /></div>
-            <div><Label>Prioridade</Label>
+            <div><Label htmlFor="wo-title">Título *</Label><Input id="wo-title" value={woForm.title} onChange={e => setWoForm(p => ({ ...p, title: e.target.value }))} placeholder="Descrição da OS" /></div>
+            <div><Label htmlFor="wo-component">Componente</Label><Input id="wo-component" value={woForm.component} onChange={e => setWoForm(p => ({ ...p, component: e.target.value }))} placeholder="Ex: Motor Principal" /></div>
+            <div><Label htmlFor="wo-description">Descrição</Label><Textarea id="wo-description" value={woForm.description} onChange={e => setWoForm(p => ({ ...p, description: e.target.value }))} placeholder="Detalhes da ordem..." /></div>
+            <div><Label htmlFor="wo-priority">Prioridade</Label>
               <Select value={woForm.priority} onValueChange={v => setWoForm(p => ({ ...p, priority: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="wo-priority"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="low">Baixa</SelectItem><SelectItem value="medium">Média</SelectItem><SelectItem value="high">Alta</SelectItem><SelectItem value="critical">Crítica</SelectItem>
                 </SelectContent>

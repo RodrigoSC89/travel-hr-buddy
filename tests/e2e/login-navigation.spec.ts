@@ -152,22 +152,20 @@ test.describe("Login and Navigation Flow", () => {
   });
 
   test("should handle browser back navigation", async ({ page }) => {
-    const initialUrl = page.url();
-    
-    // Navigate to a different page if possible
-    const firstLink = page.getByRole("link").first();
-    if (await firstLink.count() > 0) {
-      await firstLink.click();
-      // "networkidle" never settles (polling, realtime); wait for the navigation instead.
-      await page.waitForLoadState("domcontentloaded");
+    // Signed out, "/" lands on /auth. Its only links are the visually hidden "skip to
+    // content" anchors (the old first-link click hung on them); "Conheça o Sistema Nauti
+    // One" is the in-app navigation available here and leads to /about.
+    await expect(page).toHaveURL(/\/auth/);
+    const initialPath = new URL(page.url()).pathname;
 
-      // Go back
-      await page.goBack();
-      await page.waitForLoadState("domcontentloaded");
+    await page.getByRole("button", { name: /Conheça o Sistema/i }).click();
+    await expect(page).not.toHaveURL((url) => url.pathname === initialPath);
 
-      // Should be back to initial page
-      await expect.poll(() => page.url()).toContain(initialUrl.split("?")[0]);
-    }
+    // Go back
+    await page.goBack();
+
+    // Should be back to initial page
+    await expect(page).toHaveURL((url) => url.pathname === initialPath);
   });
 
   test("should be responsive on mobile viewport", async ({ page }) => {

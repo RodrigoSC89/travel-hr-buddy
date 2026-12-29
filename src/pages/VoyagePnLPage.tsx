@@ -219,7 +219,7 @@ export default function VoyagePnLPage() {
               {isLoading ? (
                 <div className="space-y-2">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={`row-${i}`} className="h-12 w-full" />)}</div>
               ) : filteredVoyages.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
+                <div data-testid="empty-state" className="text-center py-8 text-muted-foreground">
                   <Ship className="h-12 w-12 mx-auto mb-4 opacity-50" />
                   <p>Nenhuma viagem encontrada</p>
                   <p className="text-sm mt-1">Adicione viagens em Voyage Accounting para visualizar o P&L</p>

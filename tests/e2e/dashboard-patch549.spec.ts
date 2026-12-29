@@ -135,7 +135,9 @@ test.describe("Dashboard Module - PATCH 549", () => {
 
   test("should navigate to QA Dashboard link", async ({ page }) => {
     // Look for QA Dashboard link
-    const qaLink = page.locator(`:text-matches("QA", "i"), a[href*='qa']`).first();
+    // A link to the QA dashboard. Matching any "QA" text also hit the avatar initials of
+    // a user whose name starts with "QA", which is not a link.
+    const qaLink = page.getByRole("link", { name: /QA Dashboard/i }).or(page.locator("a[href*='qa']")).first();
     
     const isVisible = await qaLink.isVisible().catch(() => false);
     

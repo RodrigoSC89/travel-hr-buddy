@@ -59,7 +59,9 @@ test.describe("Crew Management", () => {
   });
 
   test("should handle search functionality", async ({ page }) => {
-    const searchInput = page.getByPlaceholder(/buscar|search|pesquisar/i);
+    // The crew page's own search, not the global module search in the header
+    // ("Buscar módulos..."), which #main-content also contains
+    const searchInput = page.getByPlaceholder(/buscar|search|pesquisar/i).and(page.locator(':not([placeholder^="Buscar módulos"])')).first();
     
     if (await searchInput.isVisible()) {
       await searchInput.fill("Test");

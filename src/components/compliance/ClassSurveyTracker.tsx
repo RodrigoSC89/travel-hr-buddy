@@ -97,9 +97,12 @@ export default function ClassSurveyTracker() {
   const { data: certs = [] } = useQuery({
     queryKey: ['statutory-certificates'],
     queryFn: async () => {
-      const { data } = await supabase.from('maritime_certificates')
+      // Vessel statutory certificates. maritime_certificates holds crew certificates and has
+      // no vessel_id, so the old query always failed with 400 and the tab showed zero.
+      const { data, error } = await supabase.from('vessel_certificates')
         .select('*, vessels:vessel_id(name)')
         .order('expiry_date', { ascending: true });
+      if (error) throw error;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any -- dynamic computed status field
       return (data || []).map((c: any) => {
         const daysUntil = c.expiry_date ? differenceInDays(new Date(c.expiry_date), new Date()) : 999;
@@ -307,7 +310,7 @@ export default function ClassSurveyTracker() {
           <Card>
             <CardContent className="pt-4">
               {filtered.length === 0 ? (
-                <div className="text-center py-8 text-muted-foreground">
+                <div data-testid="empty-state" className="text-center py-8 text-muted-foreground">
                   <Shield className="h-10 w-10 mx-auto mb-2 opacity-50" />
                   <p>No surveys found. Add your first class survey.</p>
                 </div>
@@ -368,9 +371,9 @@ export default function ClassSurveyTracker() {
         <TabsContent value="certificates" className="mt-4">
           <Card><CardContent className="pt-4">
             {certs.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
+              <div data-testid="empty-state" className="text-center py-8 text-muted-foreground">
                 <FileText className="h-10 w-10 mx-auto mb-2 opacity-50" />
-                <p>No statutory certificates found. Add certificates via the Crew Document Vault.</p>
+                <p>No statutory certificates recorded for the fleet.</p>
               </div>
             ) : (
               <div className="overflow-x-auto">
@@ -406,7 +409,7 @@ export default function ClassSurveyTracker() {
         <TabsContent value="conditions" className="mt-4">
           <Card><CardContent className="pt-4">
             {conditions.length === 0 ? (
-              <div className="text-center py-8 text-muted-foreground">
+              <div data-testid="empty-state" className="text-center py-8 text-muted-foreground">
                 <Activity className="h-10 w-10 mx-auto mb-2 opacity-50" />
                 <p>No conditions of class recorded.</p>
               </div>

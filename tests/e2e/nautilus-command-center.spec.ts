@@ -6,13 +6,14 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Nautilus Command Center", () => {
   test.beforeEach(async ({ page }) => {
-    // Navigate to the command center
-    await page.goto("/nautilus-command");
+    // The unified command center is /command (its tabs are the ones listed below);
+    // /nautilus-command now redirects to the AI hub (/nauti-command).
+    await page.goto("/command");
   });
 
   test("should display the unified command center", async ({ page }) => {
     // Check main title is visible
-    await expect(page.locator("text=Command Center")).toBeVisible({ timeout: 10000 });
+    await expect(page.locator("#main-content").getByRole("heading", { name: /Central de Comando|Command Center/i }).first()).toBeVisible({ timeout: 10000 });
     
     // Verify the page loaded without errors
     const errorBoundary = page.locator("text=Algo deu errado");
@@ -59,7 +60,7 @@ test.describe("Nautilus Command Center", () => {
 
 test.describe("AI Integration", () => {
   test("should display AI copilot button", async ({ page }) => {
-    await page.goto("/nautilus-command");
+    await page.goto("/command");
     await page.waitForLoadState("networkidle");
     
     // Look for AI/Copilot related elements
@@ -78,7 +79,7 @@ test.describe("Performance", () => {
   test("should load within acceptable time", async ({ page }) => {
     const startTime = Date.now();
     
-    await page.goto("/nautilus-command");
+    await page.goto("/command");
     await page.waitForLoadState("domcontentloaded");
     
     const loadTime = Date.now() - startTime;
@@ -96,7 +97,7 @@ test.describe("Performance", () => {
       }
     });
     
-    await page.goto("/nautilus-command");
+    await page.goto("/command");
     await page.waitForLoadState("networkidle");
     
     // Filter out expected/acceptable errors
