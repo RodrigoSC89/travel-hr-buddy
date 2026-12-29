@@ -92,7 +92,7 @@ const REACTIONS: EventReaction[] = [
     handler: (event, qc) => {
       const p = event.payload as Record<string, unknown>;
       toast.info("Nova OS Criada", {
-        description: `Prioridade: ${p.priority ?? 'normal'} — Procurement e Compliance notificados`,
+        description: `Prioridade: ${p.priority ?? 'normal'} — evento registrado para Procurement e Compliance`,
         action: { label: "Ver Manutenção", onClick: () => spaNavigate('/maintenance') },
       });
       qc.invalidateQueries({ queryKey: ['maintenance'] });

@@ -65,29 +65,6 @@ interface ASOGStatusDisplayProps {
   compact?: boolean;
 }
 
-const DEFAULT_DATA: ASOGStatusData = {
-  status: "green",
-  statusLabel: "GREEN",
-  statusDescription: "Operações Normais - Todos os sistemas operando dentro dos parâmetros",
-  environmentalLimits: {
-    windSpeed: { current: 12, limit: 25, unit: "kt" },
-    waveHeight: { current: 1.8, limit: 3.5, unit: "m" },
-    current: { current: 0.8, limit: 2.0, unit: "kt" },
-    visibility: { current: 8, limit: 2, unit: "nm" }
-  },
-  systems: [
-    { id: "dp-1", name: "DP System 1", status: "operational", redundancy: 100 },
-    { id: "dp-2", name: "DP System 2", status: "operational", redundancy: 100 },
-    { id: "thrusters", name: "Thrusters", status: "operational", redundancy: 95 },
-    { id: "generators", name: "Power Generation", status: "operational", redundancy: 100 },
-    { id: "references", name: "Position References", status: "operational", redundancy: 85 },
-    { id: "ups", name: "UPS Systems", status: "operational", redundancy: 100 }
-  ],
-  lastUpdate: new Date(),
-  operationType: "Cargo Operations",
-  dpClass: "DP2",
-  vesselName: "PSV Atlantic Explorer"
-};
 
 const STATUS_CONFIG: Record<ASOGStatus, {
   label: string;
@@ -142,7 +119,19 @@ export function ASOGStatusDisplay({
   onAcknowledgeAlert, 
   compact = false 
 }: ASOGStatusDisplayProps) {
-  const data = propData || DEFAULT_DATA;
+  // Without real environmental / DP-system readings there is nothing to show: no sample
+  // vessel, limits or redundancy figures are filled in.
+  if (!propData) {
+    return (
+      <Card data-testid="asog-no-telemetry">
+        <CardContent className="p-6 text-sm text-muted-foreground">
+          ASOG: sem telemetria ambiental e de sistemas DP conectada. Status, limites operacionais e
+          redundância só são exibidos a partir de leituras reais.
+        </CardContent>
+      </Card>
+    );
+  }
+  const data = propData;
   const config = STATUS_CONFIG[data.status];
   const StatusIcon = config.icon;
 

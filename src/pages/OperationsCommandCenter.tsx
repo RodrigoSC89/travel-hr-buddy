@@ -26,7 +26,7 @@ import { ptBR } from "date-fns/locale";
 import { getJsPDF } from '@/lib/pdf/lazy-pdf';
 import { logger } from '@/lib/logger';
 import type { OperationsData, Insight, OperationsSettings, VesselRecord, CrewRecord } from "./operations/types";
-import { sampleInsights, stagger } from "./operations/types";
+import { sampleInsights, stagger, computeOperationsData, computeVesselDistribution } from "./operations/types";
 import { OverviewTab, OperationsTab, InsightsTab, TrendsTab, PredictionsTab, AITab, InsightDialogs } from "./operations/OperationsTabs";
 
 export default function OperationsCommandCenter() {
@@ -49,9 +49,9 @@ export default function OperationsCommandCenter() {
 
   const [data, setData] = useState<OperationsData>({
     activeVessels: 0, totalVessels: 0, crewMembers: 0, activeCrew: 0,
-    completedVoyages: 0, activeAlerts: 0, fleetEfficiency: 0,
+    completedVoyages: null, activeAlerts: 0, fleetEfficiency: 0,
     vesselsInOperation: 0, vesselsAtPort: 0, vesselsInMaintenance: 0,
-    fuelConsumption: 0, maintenancePending: 0, complianceRate: 95,
+    fuelConsumption: null, maintenancePending: 0, complianceRate: null,
   });
 
   const [settings, setSettings] = useState<OperationsSettings>(() => {
@@ -59,22 +59,10 @@ export default function OperationsCommandCenter() {
     return saved ? JSON.parse(saved) : { autoRefresh: true, refreshInterval: 60, showNotifications: true, compactMode: false };
   });
 
-  const [performanceData] = useState([
-    { day: "Seg", efficiency: 85, fuel: 120, voyages: 12 },
-    { day: "Ter", efficiency: 88, fuel: 115, voyages: 14 },
-    { day: "Qua", efficiency: 82, fuel: 125, voyages: 10 },
-    { day: "Qui", efficiency: 91, fuel: 110, voyages: 16 },
-    { day: "Sex", efficiency: 87, fuel: 118, voyages: 13 },
-    { day: "Sáb", efficiency: 78, fuel: 130, voyages: 8 },
-    { day: "Dom", efficiency: 72, fuel: 95, voyages: 6 },
-  ]);
+  // No weekly efficiency/voyage series is recorded: the chart shows its empty state.
+  const performanceData: { day: string; efficiency: number; fuel: number; voyages: number }[] = [];
 
-  const [vesselDistribution, setVesselDistribution] = useState([
-    { name: "Em Operação", value: 12, color: "hsl(var(--chart-1))" },
-    { name: "No Porto", value: 5, color: "hsl(var(--chart-2))" },
-    { name: "Manutenção", value: 3, color: "hsl(var(--chart-3))" },
-    { name: "Inativos", value: 2, color: "hsl(var(--chart-4))" },
-  ]);
+  const [vesselDistribution, setVesselDistribution] = useState<{ name: string; value: number; color: string }[]>([]);
 
   const fetchOperationalData = useCallback(async (showToast = false) => {
     if (showToast) setIsRefreshing(true); else setIsLoading(true);
@@ -85,24 +73,8 @@ export default function OperationsCommandCenter() {
       const { data: alerts } = await supabase.from("price_alerts").select("id, is_active").eq("is_active", true);
       const vesselsList = ((vessels || []) as unknown as VesselRecord[]);
       const crewList = ((crew || []) as unknown as CrewRecord[]);
-      const activeVessels = vesselsList.filter(v => v.status === "active" || v.status === "operational").length;
-      const vesselsInOperation = vesselsList.filter(v => v.status === "operational").length;
-      const vesselsAtPort = vesselsList.filter(v => ["at_port", "docked", "active", "in_port"].includes(v.status)).length;
-      const vesselsInMaintenance = vesselsList.filter(v => v.status === "maintenance").length;
-      const activeCrew = crewList.filter(c => c.status === "active" || c.status === "onboard").length;
-      setData({
-        activeVessels, totalVessels: vesselsList.length, crewMembers: crewList.length, activeCrew,
-        completedVoyages: 12, activeAlerts: alerts?.length || 0,
-        fleetEfficiency: activeVessels > 0 ? Math.round((activeVessels / (vesselsList.length || 1)) * 100 * 10) / 10 : 0,
-        vesselsInOperation, vesselsAtPort, vesselsInMaintenance,
-        fuelConsumption: 12500, maintenancePending: maintenanceCount || 0, complianceRate: 97,
-      });
-      setVesselDistribution([
-        { name: "Em Operação", value: vesselsInOperation || 1, color: "hsl(var(--chart-1))" },
-        { name: "No Porto", value: vesselsAtPort || 1, color: "hsl(var(--chart-2))" },
-        { name: "Manutenção", value: vesselsInMaintenance || 1, color: "hsl(var(--chart-3))" },
-        { name: "Inativos", value: Math.max(0, vesselsList.length - activeVessels) || 1, color: "hsl(var(--chart-4))" },
-      ]);
+      setData(computeOperationsData(vesselsList, crewList, maintenanceCount || 0, alerts?.length || 0));
+      setVesselDistribution(computeVesselDistribution(vesselsList));
       if (showToast) toast({ title: "Dados atualizados", description: "Dashboard atualizado com dados mais recentes." });
     } catch (err) { logger.error("Error fetching data:", err); }
     finally { setIsLoading(false); setIsRefreshing(false); }
@@ -118,7 +90,7 @@ export default function OperationsCommandCenter() {
       const { data: response, error } = await supabase.functions.invoke("generate-ai-report", { body: { type: "operations-analysis", data, prompt: `Analise os dados operacionais da frota.` } });
       if (error) throw error;
       setAiInsight(response?.content || "Análise gerada com sucesso.");
-    } catch { setAiInsight(`📊 **Análise Integrada - ${format(new Date(), "dd/MM/yyyy")}**\n\n🚢 ${data.activeVessels}/${data.totalVessels} embarcações ativas (${data.fleetEfficiency}%)\n👥 ${data.activeCrew}/${data.crewMembers} tripulantes ativos\n💡 ${insights.filter(i => i.type === "opportunity").length} oportunidades identificadas\n⚠️ ${data.activeAlerts} alertas ativos\n✅ Compliance: ${data.complianceRate}%`); }
+    } catch { setAiInsight(`📊 **Análise Integrada - ${format(new Date(), "dd/MM/yyyy")}**\n\n🚢 ${data.activeVessels}/${data.totalVessels} embarcações ativas (${data.fleetEfficiency}%)\n👥 ${data.activeCrew}/${data.crewMembers} tripulantes ativos\n💡 ${insights.filter(i => i.type === "opportunity").length} oportunidades identificadas\n⚠️ ${data.activeAlerts} alertas ativos\n✅ Compliance: ${data.complianceRate === null ? "sem dados" : `${data.complianceRate}%`}`); }
     finally { setIsAnalyzing(false); }
   };
 
@@ -135,7 +107,7 @@ export default function OperationsCommandCenter() {
       doc.text(`• Embarcações Ativas: ${data.activeVessels}/${data.totalVessels}`, 25, y); y += 7;
       doc.text(`• Eficiência: ${data.fleetEfficiency}%`, 25, y); y += 7;
       doc.text(`• Tripulação: ${data.activeCrew}/${data.crewMembers}`, 25, y); y += 7;
-      doc.text(`• Compliance: ${data.complianceRate}%`, 25, y);
+      doc.text(`• Compliance: ${data.complianceRate === null ? "sem dados" : `${data.complianceRate}%`}`, 25, y);
       doc.save(`ops-command-${format(new Date(), "yyyy-MM-dd")}.pdf`);
       toast({ title: "PDF Gerado", description: "Relatório baixado com sucesso." });
     } catch { toast({ title: "Erro", description: "Não foi possível gerar o PDF.", variant: "destructive" }); }
@@ -177,15 +149,16 @@ export default function OperationsCommandCenter() {
   const kpiCards = [
     { label: "Embarcações Ativas", value: data.activeVessels, suffix: `/${data.totalVessels}`, sub: `${data.fleetEfficiency}% eficiência`, icon: Ship, glow: "cyan" as const, gradient: "from-primary/10 to-primary/5" },
     { label: "Tripulação Ativa", value: data.activeCrew, suffix: `/${data.crewMembers}`, sub: `${data.crewMembers > 0 ? Math.round((data.activeCrew / data.crewMembers) * 100) : 0}% alocação`, icon: Users, glow: "success" as const, gradient: "from-success/10 to-success/5" },
-    { label: "Insights Ativos", value: insights.length, sub: `${insights.filter(i => i.status === "pending").length} pendentes`, icon: Lightbulb, glow: "warning" as const, gradient: "from-warning/10 to-warning/5" },
-    { label: "Compliance", value: data.complianceRate, suffix: "%", sub: "Taxa de conformidade", icon: ShieldCheck, glow: "primary" as const, gradient: "from-primary/10 to-primary/5" },
+    { label: "Insights Ativos", value: insights.length, sub: `${insights.filter(i => i.status === "pending").length} pendentes (exemplo)`, icon: Lightbulb, glow: "warning" as const, gradient: "from-warning/10 to-warning/5" },
+    { label: "Compliance", value: data.complianceRate, suffix: data.complianceRate === null ? undefined : "%", sub: data.complianceRate === null ? "Sem fonte de dados" : "Taxa de conformidade", icon: ShieldCheck, glow: "primary" as const, gradient: "from-primary/10 to-primary/5" },
   ];
 
+  // No ROI / savings / insight-history source exists: titles only, values render as "—".
   const businessKpis = [
-    { title: "ROI Total", value: "247%", change: "+18%", trend: "up", icon: DollarSign },
-    { title: "Insights Gerados", value: "342", change: "+45", trend: "up", icon: Lightbulb },
-    { title: "Ações Executadas", value: "89%", change: "+12%", trend: "up", icon: CheckCircle2 },
-    { title: "Economia Gerada", value: "R$ 1.2M", change: "+R$ 180K", trend: "up", icon: TrendingUp },
+    { title: "ROI Total", icon: DollarSign },
+    { title: "Insights Gerados", icon: Lightbulb },
+    { title: "Ações Executadas", icon: CheckCircle2 },
+    { title: "Economia Gerada", icon: TrendingUp },
   ];
 
   return (
@@ -220,7 +193,7 @@ export default function OperationsCommandCenter() {
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{kpi.label}</p>
-                    <p className="text-3xl font-bold tracking-tight"><AnimatedCounter value={kpi.value} />{kpi.suffix && <span className="text-lg text-muted-foreground font-normal">{kpi.suffix}</span>}</p>
+                    <p className="text-3xl font-bold tracking-tight">{kpi.value === null ? "—" : <AnimatedCounter value={kpi.value} />}{kpi.suffix && <span className="text-lg text-muted-foreground font-normal">{kpi.suffix}</span>}</p>
                     <p className="text-xs text-muted-foreground">{kpi.sub}</p>
                   </div>
                   <div className={`p-2.5 rounded-xl bg-gradient-to-br ${kpi.gradient}`}><kpi.icon className="h-6 w-6 text-foreground/70" /></div>

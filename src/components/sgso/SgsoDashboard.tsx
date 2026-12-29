@@ -50,6 +50,15 @@ import { SGSOKnowledgeBase } from "./SGSOKnowledgeBase";
 import { SGSOEvidenceManager } from "./SGSOEvidenceManager";
 import { SGSOPDFReportGenerator } from "./SGSOPDFReportGenerator";
 import { SGSOIncidentsList } from "./SGSOIncidentsList";
+import { useQuery } from "@tanstack/react-query";
+import { supabase } from "@/integrations/supabase/client";
+import {
+  computeSgsoKpis,
+  type SgsoAuditItemRow,
+  type SgsoAuditRow,
+  type SgsoFindingRow,
+  type SgsoRiskRow,
+} from "./sgso-kpis";
 
 export const SgsoDashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState("overview");
@@ -88,41 +97,25 @@ export const SgsoDashboard: React.FC = () => {
     practices: ""
   });
 
-  // Sample KPIs
-  const kpis = {
-    overallCompliance: 84,
-    practices: {
-      compliant: 10,
-      nonCompliant: 3,
-      inProgress: 3,
-      pending: 1
+  // KPIs from recorded SGSO data only; missing figures render as "—".
+  const { data: kpis } = useQuery({
+    queryKey: ["sgso-overview-kpis"],
+    queryFn: async () => {
+      const [audits, items, findings, risks] = await Promise.all([
+        supabase.from("sgso_audits").select("id, audit_date, status, compliance_score, next_audit_date, created_at").limit(500),
+        supabase.from("sgso_audit_items").select("audit_id, compliance_status").limit(5000),
+        supabase.from("sgso_findings").select("id, title, severity, status, deadline, closed_at, created_at").limit(2000),
+        supabase.from("sgso_risk_assessments").select("id, risk_level, status").limit(2000),
+      ]);
+      return computeSgsoKpis({
+        audits: (audits.error ? [] : audits.data ?? []) as SgsoAuditRow[],
+        auditItems: (items.error ? [] : items.data ?? []) as SgsoAuditItemRow[],
+        findings: (findings.error ? [] : findings.data ?? []) as SgsoFindingRow[],
+        risks: (risks.error ? [] : risks.data ?? []) as SgsoRiskRow[],
+      });
     },
-    incidents: {
-      total: 12,
-      critical: 1,
-      high: 3,
-      medium: 5,
-      low: 3,
-      openIncidents: 4
-    },
-    risks: {
-      critical: 1,
-      high: 2,
-      medium: 8,
-      low: 15,
-      totalRisks: 26
-    },
-    audits: {
-      completed: 8,
-      planned: 3,
-      overdue: 1
-    },
-    training: {
-      upToDate: 87,
-      expiringSoon: 5,
-      expired: 2
-    }
-  };
+  });
+  const dash = (v: number | null | undefined, suffix = "") => (v === null || v === undefined ? "—" : `${v}${suffix}`);
 
   const handleSubmitIncident = () => {
     if (!incidentForm.title || !incidentForm.type || !incidentForm.severity) {
@@ -215,15 +208,15 @@ export const SgsoDashboard: React.FC = () => {
               <div className="flex gap-3 flex-wrap">
                 <Badge className="bg-success text-success-foreground px-4 py-2 text-sm font-semibold">
                   <CheckCircle className="h-4 w-4 mr-2" />
-                  {kpis.practices.compliant} Práticas Conformes
+                  {dash(kpis?.practices?.compliant)} Práticas Conformes
                 </Badge>
                 <Badge className="bg-destructive text-destructive-foreground px-4 py-2 text-sm font-semibold">
                   <XCircle className="h-4 w-4 mr-2" />
-                  {kpis.practices.nonCompliant} Não Conformes
+                  {dash(kpis?.practices?.nonCompliant)} Não Conformes
                 </Badge>
                 <Badge className="bg-primary text-primary-foreground px-4 py-2 text-sm font-semibold">
                   <TrendingUp className="h-4 w-4 mr-2" />
-                  {kpis.overallCompliance}% Compliance Geral
+                  {dash(kpis?.overallCompliance, "%")} Compliance Geral
                 </Badge>
               </div>
             </div>
@@ -240,12 +233,12 @@ export const SgsoDashboard: React.FC = () => {
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-4">
               <AlertTriangle className="h-10 w-10 text-destructive" />
-              <Badge className="bg-destructive text-destructive-foreground font-bold">CRÍTICO</Badge>
+              <Badge className="bg-destructive text-destructive-foreground font-bold">CONSTATAÇÕES</Badge>
             </div>
-            <h3 className="text-sm font-medium text-destructive mb-1">Incidentes Abertos</h3>
-            <p className="text-3xl font-bold">{kpis.incidents.openIncidents}</p>
+            <h3 className="text-sm font-medium text-destructive mb-1">Constatações Abertas</h3>
+            <p className="text-3xl font-bold">{dash(kpis?.findings?.open)}</p>
             <p className="text-xs text-destructive/80 mt-2">
-              {kpis.incidents.critical} críticos, {kpis.incidents.high} altos
+              {kpis?.findings ? `${kpis.findings.critical} críticas, ${kpis.findings.high} altas` : "Sem constatações registradas"}
             </p>
           </CardContent>
         </Card>
@@ -260,9 +253,9 @@ export const SgsoDashboard: React.FC = () => {
               <Badge className="bg-warning text-warning-foreground font-bold">RISCOS</Badge>
             </div>
             <h3 className="text-sm font-medium text-warning mb-1">Riscos Ativos</h3>
-            <p className="text-3xl font-bold">{kpis.risks.totalRisks}</p>
+            <p className="text-3xl font-bold">{dash(kpis?.risks?.total)}</p>
             <p className="text-xs text-warning/80 mt-2">
-              {kpis.risks.critical} críticos, {kpis.risks.high} altos
+              {kpis?.risks ? `${kpis.risks.critical} críticos, ${kpis.risks.high} altos` : "Sem avaliações de risco registradas"}
             </p>
           </CardContent>
         </Card>
@@ -277,9 +270,9 @@ export const SgsoDashboard: React.FC = () => {
               <Badge className="bg-primary text-primary-foreground font-bold">AUDITORIAS</Badge>
             </div>
             <h3 className="text-sm font-medium text-primary mb-1">Auditorias</h3>
-            <p className="text-3xl font-bold">{kpis.audits.completed}</p>
+            <p className="text-3xl font-bold">{dash(kpis?.audits?.completed)}</p>
             <p className="text-xs text-primary/80 mt-2">
-              {kpis.audits.planned} planejadas, {kpis.audits.overdue} atrasadas
+              {kpis?.audits ? `${kpis.audits.planned} planejadas, ${kpis.audits.overdue} atrasadas` : "Sem auditorias registradas"}
             </p>
           </CardContent>
         </Card>
@@ -294,9 +287,9 @@ export const SgsoDashboard: React.FC = () => {
               <Badge className="bg-success text-success-foreground font-bold">TREINAMENTO</Badge>
             </div>
             <h3 className="text-sm font-medium text-success mb-1">Compliance Treinamento</h3>
-            <p className="text-3xl font-bold text-success">{kpis.training.upToDate}%</p>
-            <p className="text-xs text-success/70 mt-2">
-              {kpis.training.expiringSoon} expirando, {kpis.training.expired} expirados
+            <p className="text-3xl font-bold">—</p>
+            <p className="text-xs text-muted-foreground mt-2">
+              Sem fonte de dados nesta tela — ver aba Treinamentos
             </p>
           </CardContent>
         </Card>
@@ -464,36 +457,12 @@ export const SgsoDashboard: React.FC = () => {
                     <CardTitle className="text-lg">Atividades Recentes</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-3">
-                      {[
-                        { type: "incident", title: "Novo incidente registrado", time: "2 horas atrás", severity: "high", tab: "incidents" },
-                        { type: "audit", title: "Auditoria ANP concluída", time: "5 horas atrás", severity: "info", tab: "audits" },
-                        { type: "practice", title: "Prática 4 atualizada", time: "1 dia atrás", severity: "warning", tab: "practices" },
-                        { type: "risk", title: "Novo risco identificado", time: "2 dias atrás", severity: "medium", tab: "risks" }
-                      ].map((activity) => (
-                        <div 
-                          key={activity.title} 
-                          className="flex items-start gap-3 p-3 bg-muted/50 rounded-lg border cursor-pointer hover:bg-muted transition-colors"
-                          onClick={() => navigateToTab(activity.tab)}
-                        >
-                          <div className={`p-2 rounded-full ${
-                            activity.severity === "high" ? "bg-destructive/10" :
-                              activity.severity === "warning" ? "bg-warning/10" :
-                                activity.severity === "info" ? "bg-info/10" : "bg-muted"
-                          }`}>
-                            <Activity className={`h-4 w-4 ${
-                              activity.severity === "high" ? "text-destructive" :
-                                activity.severity === "warning" ? "text-warning" :
-                                  activity.severity === "info" ? "text-info" : "text-muted-foreground"
-                            }`} />
-                          </div>
-                          <div className="flex-1">
-                            <p className="font-semibold text-sm">{activity.title}</p>
-                            <p className="text-xs text-muted-foreground">{activity.time}</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <p data-testid="empty-state" className="text-sm text-muted-foreground py-4">
+                      O histórico de atividades SGSO está na aba Trilha Auditoria.{" "}
+                      <button type="button" className="underline" onClick={() => navigateToTab("audit-trail")}>
+                        Abrir trilha
+                      </button>
+                    </p>
                   </CardContent>
                 </Card>
 
@@ -503,31 +472,30 @@ export const SgsoDashboard: React.FC = () => {
                     <CardTitle className="text-lg">Próximas Ações</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="space-y-3">
-                      {[
-                        { task: "Auditoria interna Prática 13", due: "Amanhã", priority: "high", tab: "audits" },
-                        { task: "Revisão matriz de riscos", due: "3 dias", priority: "medium", tab: "risks" },
-                        { task: "Treinamento SGSO tripulação", due: "1 semana", priority: "medium", tab: "training" },
-                        { task: "Relatório ANP mensal", due: "2 semanas", priority: "low", tab: "dossie" }
-                      ].map((task) => (
-                        <div 
-                          key={task.task} 
-                          className="flex items-center justify-between p-3 bg-muted/50 rounded-lg border cursor-pointer hover:bg-muted transition-colors"
-                          onClick={() => navigateToTab(task.tab)}
-                        >
-                          <div className="flex items-center gap-3">
-                            <Clock className={`h-4 w-4 ${
-                              task.priority === "high" ? "text-destructive" :
-                                task.priority === "medium" ? "text-warning" : "text-info"
-                            }`} />
-                            <span className="font-semibold text-sm">{task.task}</span>
-                          </div>
-                          <Badge variant="outline" className="text-xs">
-                            {task.due}
-                          </Badge>
-                        </div>
-                      ))}
-                    </div>
+                    {!kpis || kpis.upcoming.length === 0 ? (
+                      <p data-testid="empty-state" className="text-sm text-muted-foreground py-4">
+                        Nenhuma constatação aberta com prazo registrado.
+                      </p>
+                    ) : (
+                      <div className="space-y-3">
+                        {kpis.upcoming.map((task) => (
+                          <button
+                            type="button"
+                            key={task.id}
+                            className="w-full text-left flex items-center justify-between p-3 bg-muted/50 rounded-lg border hover:bg-muted transition-colors"
+                            onClick={() => navigateToTab("nc")}
+                          >
+                            <div className="flex items-center gap-3">
+                              <Clock className={`h-4 w-4 ${task.overdue ? "text-destructive" : "text-warning"}`} />
+                              <span className="font-semibold text-sm">{task.title}</span>
+                            </div>
+                            <Badge variant="outline" className="text-xs">
+                              {task.overdue ? "Vencida " : ""}{new Date(task.deadline).toLocaleDateString("pt-BR")}
+                            </Badge>
+                          </button>
+                        ))}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               </div>

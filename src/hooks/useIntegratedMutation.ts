@@ -7,6 +7,7 @@
  * 4. Local event bus emission for UI reactivity
  */
 
+import { useRef } from "react";
 import { useMutation, useQueryClient, type UseMutationOptions } from "@tanstack/react-query";
 import { publishEvent, type EventType, type DomainEvent } from "@/lib/events/event-bus";
 import type { EntityType } from "@/lib/domain/types";
@@ -149,39 +150,63 @@ const CROSS_MODULE_INVALIDATIONS: Partial<Record<EventType, string[][]>> = {
   'tracking.telemetry_alert.created': [['tracking-alerts'], ['alerts'], ['smart-alerts'], ['dashboard-kpis']],
 };
 
+/**
+ * Success toast text for an integrated mutation. Messages may claim a cross-module effect
+ * after " — " (e.g. "OS concluída — Compliance notificado"); that claim depends on the
+ * domain event being recorded. When publishing failed, only the base text is confirmed and
+ * a warning says the other modules were not informed.
+ */
+export function integratedSuccessToast(
+  message: string,
+  published: boolean,
+): { success: string; warning?: string } {
+  if (published) return { success: message };
+  const base = message.split(" — ")[0].trim();
+  return {
+    success: base,
+    warning: "Integração com outros módulos não confirmada: o evento não foi registrado. Os demais módulos não foram avisados.",
+  };
+}
+
 export function useIntegratedMutation<TInput, TOutput>(
   config: IntegratedMutationConfig<TInput, TOutput>
 ) {
   const queryClient = useQueryClient();
+  // Outcome of the last publish, read by onSuccess (set just before the mutation resolves).
+  const publishedRef = useRef(true);
 
   return useMutation<TOutput, Error, TInput>({
     mutationFn: async (input: TInput) => {
       // 1. Execute the actual mutation
       const result = await config.mutationFn(input);
 
-      // 2. Publish event to outbox (async, non-blocking)
+      // 2. Publish event to outbox. Awaited so the success message only claims what
+      //    actually happened; a failed publish never fails the mutation itself.
       const payload = config.buildPayload
         ? config.buildPayload(input, result)
         : { input, result };
 
       const entityId = config.getEntityId?.(result);
 
-      publishEvent({
+      const published = await publishEvent({
         type: config.eventType,
         payload,
         sourceEntityType: config.entityType,
         sourceEntityId: entityId,
-      }).catch(() => {
-        // Event publishing failure shouldn't break the mutation
+      }).catch(() => ({ success: false }));
+      publishedRef.current = published.success;
+      if (!published.success) {
         console.warn(`[IntegratedMutation] Failed to publish ${config.eventType}`);
-      });
+      }
 
       return result;
     },
     onSuccess: (_data: TOutput, _vars: TInput, _ctx: unknown) => {
       // 3. Show success toast
       if (config.successMessage) {
-        toast.success(config.successMessage);
+        const t = integratedSuccessToast(config.successMessage, publishedRef.current);
+        toast.success(t.success);
+        if (t.warning) toast.warning(t.warning);
       }
 
       // 4. Invalidate cross-module caches

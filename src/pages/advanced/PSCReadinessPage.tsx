@@ -1,293 +1,194 @@
 /**
- * PSC Readiness AI Page
- * Preparação automatizada para inspeções Port State Control
+ * PSC Readiness Page
+ * Preparação para inspeções Port State Control a partir dos registros reais
+ * (psc_inspections, psc_deficiencies). Sem modelo de prontidão validado, a página não
+ * mostra nota: mostra deficiências abertas, prazos e histórico.
  */
-import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Progress } from "@/components/ui/progress";
-import { 
-  Shield, CheckCircle, AlertTriangle, FileText, 
-  Users, Anchor, Brain, Eye, ClipboardList, Target
-} from "lucide-react";
+import { Shield, AlertTriangle, Anchor, ClipboardList, RefreshCw, Target } from "lucide-react";
+import {
+  summarizePscReadiness,
+  type PscDeficiencyRow,
+  type PscInspectionRow,
+} from "./psc-readiness";
+
+const severityLabel = (s: string | null) => {
+  const v = (s ?? "").toLowerCase();
+  if (["critical", "crítico", "critico", "detainable"].includes(v)) return { text: "Crítico", cls: "bg-destructive text-destructive-foreground" };
+  if (["high", "alto", "major"].includes(v)) return { text: "Alto", cls: "bg-warning text-warning-foreground" };
+  if (["medium", "médio", "medio", "minor", "low", "baixo"].includes(v)) return { text: s ?? "", cls: "bg-info text-info-foreground" };
+  return { text: s || "Sem severidade", cls: "bg-muted text-muted-foreground" };
+};
 
 const PSCReadinessPage = () => {
-  const [scanning, setScanning] = useState(false);
-
-  const readinessScore = 87;
-  
-  const categories = [
-    { name: "Certificados", score: 95, items: 24, issues: 1 },
-    { name: "Segurança", score: 88, items: 45, issues: 4 },
-    { name: "MARPOL", score: 82, items: 18, issues: 3 },
-    { name: "ISM/ISPS", score: 92, items: 32, issues: 2 },
-    { name: "MLC 2006", score: 78, items: 28, issues: 6 },
-    { name: "Navegação", score: 90, items: 15, issues: 1 }
-  ];
-
-  const criticalIssues = [
-    { 
-      id: 1,
-      category: "MLC 2006",
-      item: "Registro de Horas de Descanso",
-      description: "3 tripulantes sem registro completo nos últimos 7 dias",
-      priority: "critical",
-      action: "Completar registros imediatamente"
+  const { data, isLoading, error, refetch, isFetching } = useQuery({
+    queryKey: ["psc-readiness"],
+    queryFn: async () => {
+      const [insp, defs] = await Promise.all([
+        supabase
+          .from("psc_inspections")
+          .select("id, inspection_date, port_name, port_country, deficiencies_count, detention, mou_region")
+          .order("inspection_date", { ascending: false })
+          .limit(200),
+        supabase
+          .from("psc_deficiencies")
+          .select("id, inspection_id, category, deficiency_code, deficiency_description, severity, status, corrected_at, corrective_deadline, corrective_action")
+          .limit(1000),
+      ]);
+      if (insp.error) throw insp.error;
+      if (defs.error) throw defs.error;
+      return summarizePscReadiness(
+        (insp.data ?? []) as PscInspectionRow[],
+        (defs.data ?? []) as PscDeficiencyRow[],
+      );
     },
-    { 
-      id: 2,
-      category: "MARPOL",
-      item: "Plano de Gerenciamento de Lixo",
-      description: "Plano não atualizado para MARPOL Anexo V revisado",
-      priority: "high",
-      action: "Atualizar plano conforme regulamento"
-    },
-    { 
-      id: 3,
-      category: "Segurança",
-      item: "Equipamento de Salvamento",
-      description: "2 coletes salva-vidas com vistoria vencida há 5 dias",
-      priority: "high",
-      action: "Solicitar vistoria urgente"
-    },
-    { 
-      id: 4,
-      category: "MLC 2006",
-      item: "Contratos de Trabalho",
-      description: "1 contrato sem assinatura do tripulante",
-      priority: "medium",
-      action: "Obter assinatura"
-    }
-  ];
+  });
 
-  const inspectionHistory = [
-    { port: "Singapore", date: "2024-01-15", result: "No Deficiencies", detained: false },
-    { port: "Rotterdam", date: "2023-10-22", result: "2 Deficiencies", detained: false },
-    { port: "Houston", date: "2023-07-08", result: "1 Deficiency", detained: false },
-    { port: "Santos", date: "2023-04-12", result: "No Deficiencies", detained: false }
-  ];
-
-  const handleScan = async () => {
-    setScanning(true);
-    try {
-      const { error } = await supabase.from("psc_inspections").select("id").limit(5);
-      if (error) throw error;
-    } catch {
-      // Continue with offline data
-    } finally {
-      setScanning(false);
-    }
-  };
+  const s = data;
 
   return (
     <div className="container mx-auto p-6 space-y-6">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-3xl font-bold flex items-center gap-3">
             <Shield className="h-8 w-8 text-primary" />
-            PSC Readiness AI
+            PSC Readiness
           </h1>
           <p className="text-muted-foreground mt-1">
-            Preparação automatizada para inspeções Port State Control
+            Preparação para inspeções Port State Control com base nos registros de inspeções e deficiências
           </p>
         </div>
         <div className="flex items-center gap-3">
-          <Badge variant="outline" className="gap-2 py-1.5">
-            <Brain className="h-4 w-4 text-success" />
-            IA Ativa
-          </Badge>
-          <Button onClick={handleScan} disabled={scanning}>
-            <Eye className="h-4 w-4 mr-2" />
-            {scanning ? "Escaneando..." : "Scan Completo"}
+          <Button variant="outline" asChild>
+            <Link to="/compliance/pre-psc">
+              <ClipboardList className="h-4 w-4 mr-2" />
+              Checklist Pre-PSC
+            </Link>
+          </Button>
+          <Button onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`} />
+            Atualizar
           </Button>
         </div>
       </div>
 
-      {/* Overall Score */}
-      <Card className="bg-gradient-to-br from-primary/10 to-primary/5">
-        <CardContent className="p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <h2 className="text-lg font-semibold mb-2">PSC Readiness Score</h2>
-              <p className="text-sm text-muted-foreground">
-                Baseado em 162 pontos de verificação
-              </p>
-              <div className="mt-4 flex items-center gap-4">
-                <Badge className={
-                  readinessScore >= 90 ? "bg-success" :
-                  readinessScore >= 75 ? "bg-warning" : "bg-destructive"
-                }>
-                  {readinessScore >= 90 ? "Excelente" :
-                   readinessScore >= 75 ? "Bom" : "Requer Atenção"}
-                </Badge>
-                <span className="text-sm text-muted-foreground">
-                  17 itens requerem ação
-                </span>
-              </div>
-            </div>
-            <div className="text-center">
-              <div className="relative w-32 h-32">
-                <svg className="w-32 h-32 transform -rotate-90">
-                  <circle
-                    cx="64"
-                    cy="64"
-                    r="56"
-                    stroke="currentColor"
-                    strokeWidth="12"
-                    fill="none"
-                    className="text-muted"
-                  />
-                  <circle
-                    cx="64"
-                    cy="64"
-                    r="56"
-                    stroke="currentColor"
-                    strokeWidth="12"
-                    fill="none"
-                    strokeDasharray={`${readinessScore * 3.52} 352`}
-                    className={
-                      readinessScore >= 90 ? "text-success" :
-                      readinessScore >= 75 ? "text-warning" : "text-destructive"
-                    }
-                  />
-                </svg>
-                <div className="absolute inset-0 flex items-center justify-center">
-                  <span className="text-3xl font-bold">{readinessScore}%</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      {error && (
+        <Card className="border-destructive/40">
+          <CardContent className="p-4 text-sm text-destructive">
+            Não foi possível carregar os registros PSC. Nenhum valor é exibido no lugar dos dados.
+          </CardContent>
+        </Card>
+      )}
 
-      {/* Categories */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
-        {categories.map((cat) => (
-          <Card key={cat.name}>
-            <CardContent className="p-4">
-              <div className="text-center">
-                <p className="text-sm text-muted-foreground">{cat.name}</p>
-                <p className={`text-2xl font-bold ${
-                  cat.score >= 90 ? "text-success" :
-                  cat.score >= 75 ? "text-warning" : "text-destructive"
-                }`}>{cat.score}%</p>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {cat.issues} pendências
-                </p>
-              </div>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {[
+          { label: "Deficiências abertas", value: s?.openDeficiencies.length },
+          { label: "Com prazo vencido", value: s?.overdue },
+          { label: "Inspeções registradas", value: s?.inspections },
+          { label: "Detenções", value: s?.detentions },
+        ].map((k) => (
+          <Card key={k.label}>
+            <CardContent className="p-4 text-center">
+              <p className="text-sm text-muted-foreground">{k.label}</p>
+              <p className="text-2xl font-bold">{isLoading || k.value === undefined ? "—" : k.value}</p>
             </CardContent>
           </Card>
         ))}
       </div>
 
+      <Card>
+        <CardContent className="p-4 text-sm text-muted-foreground">
+          Nota de prontidão: <strong>não calculada</strong>. Não há modelo de prontidão PSC validado; use as
+          deficiências abertas e o checklist Pre-PSC para preparar a embarcação.
+          {s?.lastInspection && (
+            <> Última inspeção: {s.lastInspection.port_name} ({s.lastInspection.port_country}) em{" "}
+              {new Date(s.lastInspection.inspection_date).toLocaleDateString("pt-BR")}.</>
+          )}
+        </CardContent>
+      </Card>
+
       <Tabs defaultValue="issues" className="space-y-6">
         <TabsList>
-          <TabsTrigger value="issues">Pendências Críticas</TabsTrigger>
-          <TabsTrigger value="checklist">Checklist Completo</TabsTrigger>
+          <TabsTrigger value="issues">Deficiências Abertas</TabsTrigger>
+          <TabsTrigger value="categories">Por Categoria</TabsTrigger>
           <TabsTrigger value="history">Histórico PSC</TabsTrigger>
-          <TabsTrigger value="predictions">Predições IA</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="issues" className="space-y-6">
+        <TabsContent value="issues">
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <AlertTriangle className="h-5 w-5 text-warning" />
-                Pendências que Requerem Ação ({criticalIssues.length})
+                Deficiências que requerem ação ({s?.openDeficiencies.length ?? "—"})
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {criticalIssues.map((issue) => (
-                  <div 
-                    key={issue.id}
-                    className={`p-4 rounded-lg border-l-4 ${
-                      issue.priority === "critical" ? "border-l-destructive bg-destructive/5" :
-                      issue.priority === "high" ? "border-l-warning bg-warning/5" :
-                      "border-l-info bg-info/5"
-                    }`}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="outline">{issue.category}</Badge>
-                          <h3 className="font-semibold">{issue.item}</h3>
-                        </div>
-                        <p className="text-sm text-muted-foreground">{issue.description}</p>
-                        <div className="flex items-center gap-2 mt-2">
-                          <Target className="h-4 w-4 text-primary" />
-                          <span className="text-sm font-medium">Ação: {issue.action}</span>
+              {!isLoading && s && s.openDeficiencies.length === 0 ? (
+                <p data-testid="empty-state" className="text-sm text-muted-foreground py-6 text-center">
+                  Nenhuma deficiência PSC aberta registrada.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {s?.openDeficiencies.map((d) => {
+                    const sev = severityLabel(d.severity);
+                    return (
+                      <div key={d.id} className="p-4 rounded-lg border">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                              {d.category && <Badge variant="outline">{d.category}</Badge>}
+                              <h3 className="font-semibold">{d.deficiency_code}</h3>
+                            </div>
+                            <p className="text-sm text-muted-foreground">{d.deficiency_description}</p>
+                            {d.corrective_action && (
+                              <div className="flex items-center gap-2 mt-2">
+                                <Target className="h-4 w-4 text-primary" />
+                                <span className="text-sm">Ação: {d.corrective_action}</span>
+                              </div>
+                            )}
+                            {d.corrective_deadline && (
+                              <p className="text-xs text-muted-foreground">
+                                Prazo: {new Date(d.corrective_deadline).toLocaleDateString("pt-BR")}
+                              </p>
+                            )}
+                          </div>
+                          <Badge className={sev.cls}>{sev.text}</Badge>
                         </div>
                       </div>
-                      <Badge className={
-                         issue.priority === "critical" ? "bg-destructive" :
-                        issue.priority === "high" ? "bg-warning" : "bg-info"
-                      }>
-                        {issue.priority === "critical" ? "Crítico" :
-                         issue.priority === "high" ? "Alto" : "Médio"}
-                      </Badge>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Insights da IA</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="p-3 bg-warning/10 rounded-lg">
-                  <p className="text-sm">
-                    <strong>⚠️ MLC 2006:</strong> Área com mais pendências. Priorize correções 
-                    antes da próxima escala em porto da Paris MOU.
-                  </p>
+                    );
+                  })}
                 </div>
-                <div className="p-3 bg-info/10 rounded-lg">
-                  <p className="text-sm">
-                    <strong>📊 Análise:</strong> Seu score está 12 pontos acima da média 
-                    da frota. Manter padrão atual.
-                  </p>
-                </div>
-                <div className="p-3 bg-success/10 rounded-lg">
-                  <p className="text-sm">
-                    <strong>✅ Próxima Inspeção:</strong> Probabilidade de 89% de 
-                    "No Deficiencies" se itens críticos forem resolvidos.
-                  </p>
-                </div>
-              </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
 
-        <TabsContent value="checklist">
+        <TabsContent value="categories">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <ClipboardList className="h-5 w-5" />
-                Checklist de Preparação PSC
-              </CardTitle>
+              <CardTitle>Deficiências abertas por categoria</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-4">
-                {categories.map((cat) => (
-                  <div key={cat.name} className="space-y-2">
-                    <div className="flex items-center justify-between">
-                      <h3 className="font-semibold">{cat.name}</h3>
-                      <span className="text-sm text-muted-foreground">
-                        {cat.items - cat.issues}/{cat.items} OK
-                      </span>
+              {!isLoading && s && s.openByCategory.length === 0 ? (
+                <p data-testid="empty-state" className="text-sm text-muted-foreground py-6 text-center">
+                  Sem deficiências abertas.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  {s?.openByCategory.map((c) => (
+                    <div key={c.category} className="flex items-center justify-between p-3 border rounded-lg">
+                      <span>{c.category}</span>
+                      <Badge variant="secondary">{c.open}</Badge>
                     </div>
-                    <Progress value={cat.score} className="h-2" />
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
         </TabsContent>
@@ -298,48 +199,7 @@ const PSCReadinessPage = () => {
               <CardTitle>Histórico de Inspeções PSC</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="space-y-3">
-                {inspectionHistory.map((insp) => (
-                  <div 
-                    key={`${insp.port}-${insp.date}`}
-                    className="flex items-center justify-between p-3 border rounded-lg"
-                  >
-                    <div className="flex items-center gap-4">
-                      <Anchor className="h-5 w-5 text-muted-foreground" />
-                      <div>
-                        <p className="font-medium">{insp.port}</p>
-                        <p className="text-sm text-muted-foreground">{insp.date}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Badge variant={insp.result === "No Deficiencies" ? "default" : "secondary"}>
-                        {insp.result}
-                      </Badge>
-                      {!insp.detained && (
-                        <CheckCircle className="h-4 w-4 text-success" />
-                      )}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
-
-        <TabsContent value="predictions">
-          <Card>
-            <CardHeader>
-              <CardTitle>Predições de Inspeção</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-center py-8">
-                <Brain className="h-16 w-16 text-primary mx-auto mb-4" />
-                <h3 className="text-xl font-semibold mb-2">Modelo Preditivo PSC</h3>
-                <p className="text-muted-foreground max-w-md mx-auto">
-                  IA analisa padrões de inspeção por porto, bandeira e tipo de navio 
-                  para prever áreas de foco dos inspetores.
-                </p>
-              </div>
+              <HistoryList isLoading={isLoading} data={s?.history} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -347,5 +207,38 @@ const PSCReadinessPage = () => {
     </div>
   );
 };
+
+function HistoryList({ isLoading, data }: { isLoading: boolean; data: PscInspectionRow[] | undefined }) {
+  if (!isLoading && data && data.length === 0) {
+    return (
+      <p data-testid="empty-state" className="text-sm text-muted-foreground py-6 text-center">
+        Nenhuma inspeção PSC registrada.
+      </p>
+    );
+  }
+  return (
+    <div className="space-y-3">
+      {data?.map((insp) => (
+        <div key={insp.id} className="flex items-center justify-between p-3 border rounded-lg">
+          <div className="flex items-center gap-4">
+            <Anchor className="h-5 w-5 text-muted-foreground" />
+            <div>
+              <p className="font-medium">{insp.port_name} — {insp.port_country}</p>
+              <p className="text-sm text-muted-foreground">
+                {new Date(insp.inspection_date).toLocaleDateString("pt-BR")}
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary">
+              {insp.deficiencies_count === null ? "Deficiências: —" : `${insp.deficiencies_count} deficiência(s)`}
+            </Badge>
+            {insp.detention === true && <Badge className="bg-destructive text-destructive-foreground">Detido</Badge>}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
 
 export default PSCReadinessPage;
