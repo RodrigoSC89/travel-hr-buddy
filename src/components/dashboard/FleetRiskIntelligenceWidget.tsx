@@ -26,7 +26,10 @@ const RISK_LEVELS: Record<string, RiskLevel> = {
   critical: { label: "Crítico", color: "text-red-400", icon: AlertTriangle, bgClass: "bg-red-500/10 border-red-500/20" },
 };
 
-function getRiskLevel(score: number): RiskLevel {
+const NO_DATA: RiskLevel = { label: "Sem dados", color: "text-muted-foreground", icon: Activity, bgClass: "bg-muted/20 border-border/40" };
+
+function getRiskLevel(score: number | null): RiskLevel {
+  if (score === null) return NO_DATA;
   if (score >= 90) return RISK_LEVELS.excellent;
   if (score >= 75) return RISK_LEVELS.good;
   if (score >= 60) return RISK_LEVELS.moderate;
@@ -34,7 +37,8 @@ function getRiskLevel(score: number): RiskLevel {
   return RISK_LEVELS.critical;
 }
 
-function getProgressColor(score: number): string {
+function getProgressColor(score: number | null): string {
+  if (score === null) return "bg-muted";
   if (score >= 90) return "bg-emerald-500";
   if (score >= 75) return "bg-green-500";
   if (score >= 60) return "bg-amber-500";
@@ -43,7 +47,7 @@ function getProgressColor(score: number): string {
 }
 
 export function FleetRiskIntelligenceWidget() {
-  const { risks, isLoading, avgFleetScore, criticalVessels, degradedVessels, healthyVessels } = useVesselRiskScores();
+  const { risks, isLoading, avgFleetScore, criticalVessels, degradedVessels, healthyVessels, unknownVessels } = useVesselRiskScores();
   const { risks: correlations, criticalRisks } = useCrossModuleCorrelation();
 
   const fleetSummary = useMemo(() => {
@@ -53,9 +57,10 @@ export function FleetRiskIntelligenceWidget() {
       criticalCount: criticalVessels.length,
       warningCount: degradedVessels.length,
       healthyCount: healthyVessels.length,
+      unknownCount: unknownVessels.length,
       total: risks.length,
     };
-  }, [risks, avgFleetScore, criticalVessels, degradedVessels, healthyVessels]);
+  }, [risks, avgFleetScore, criticalVessels, degradedVessels, healthyVessels, unknownVessels]);
 
   if (isLoading) {
     return (
@@ -106,7 +111,7 @@ export function FleetRiskIntelligenceWidget() {
           </span>
           <Badge variant="outline" className={cn("text-[10px] font-mono", fleetRisk.color)}>
             <FleetIcon className="h-3 w-3 mr-1" />
-            {fleetSummary.avgScore}% — {fleetRisk.label}
+            {fleetSummary.avgScore === null ? fleetRisk.label : `${fleetSummary.avgScore}% — ${fleetRisk.label}`}
           </Badge>
         </CardTitle>
       </CardHeader>
@@ -144,12 +149,18 @@ export function FleetRiskIntelligenceWidget() {
           <span className="text-amber-400">{fleetSummary.warningCount} atenção</span>
           <span className="text-red-400">{fleetSummary.criticalCount} críticos</span>
         </div>
+        {fleetSummary.unknownCount > 0 && (
+          <p className="text-[10px] text-muted-foreground">
+            {fleetSummary.unknownCount} sem dados suficientes para pontuar
+          </p>
+        )}
 
         {/* Top risk vessels */}
         <div className="space-y-1.5">
           <AnimatePresence>
             {risks
-              .sort((a: VesselRisk, b: VesselRisk) => a.composite_score - b.composite_score)
+              .slice()
+              .sort((a: VesselRisk, b: VesselRisk) => (a.composite_score ?? Infinity) - (b.composite_score ?? Infinity))
               .slice(0, 4)
               .map((vessel: VesselRisk, idx: number) => {
                 const score = vessel.composite_score;
@@ -174,12 +185,12 @@ export function FleetRiskIntelligenceWidget() {
                       <div className="h-1.5 rounded-full bg-muted/30 overflow-hidden">
                         <div
                           className={cn("h-full rounded-full transition-all", getProgressColor(score))}
-                          style={{ width: `${score}%` }}
+                          style={{ width: `${score ?? 0}%` }}
                         />
                       </div>
                     </div>
                     <span className={cn("font-mono text-[10px] w-8 text-right", risk.color)}>
-                      {score}%
+                      {score === null ? "—" : `${score}%`}
                     </span>
                   </motion.div>
                 );

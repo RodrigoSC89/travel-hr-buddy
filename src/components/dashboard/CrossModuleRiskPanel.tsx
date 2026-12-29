@@ -21,12 +21,14 @@ const healthColors: Record<string, string> = {
   healthy: "text-emerald-500 bg-emerald-500/10 border-emerald-500/20",
   degraded: "text-amber-500 bg-amber-500/10 border-amber-500/20",
   critical: "text-destructive bg-destructive/10 border-destructive/20",
+  unknown: "text-muted-foreground bg-muted/30 border-border/50",
 };
 
 const healthLabels: Record<string, string> = {
   healthy: "Saudável",
   degraded: "Degradado",
   critical: "Crítico",
+  unknown: "Sem dados",
 };
 
 const categoryIcons: Record<string, typeof Ship> = {
@@ -36,16 +38,18 @@ const categoryIcons: Record<string, typeof Ship> = {
   operational: Ship,
 };
 
-function ScoreBar({ label, score, icon: Icon }: { label: string; score: number; icon: typeof Ship }) {
-  const color = score >= 75 ? "bg-emerald-500" : score >= 50 ? "bg-amber-500" : "bg-destructive";
+function ScoreBar({ label, score, icon: Icon }: { label: string; score: number | null; icon: typeof Ship }) {
+  const color = score === null ? "bg-muted" : score >= 75 ? "bg-emerald-500" : score >= 50 ? "bg-amber-500" : "bg-destructive";
   return (
     <div className="flex items-center gap-2 text-xs">
       <Icon className="h-3 w-3 text-muted-foreground shrink-0" />
       <span className="w-20 text-muted-foreground truncate">{label}</span>
       <div className="flex-1 h-1.5 rounded-full bg-muted overflow-hidden">
-        <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${score}%` }} />
+        <div className={cn("h-full rounded-full transition-all", color)} style={{ width: `${score ?? 0}%` }} />
       </div>
-      <span className="w-8 text-right font-mono">{score}</span>
+      <span className="w-8 text-right font-mono" title={score === null ? "Sem registros nesta dimensão" : undefined}>
+        {score ?? "—"}
+      </span>
     </div>
   );
 }
@@ -70,7 +74,7 @@ function VesselRiskCard({ vessel }: { vessel: VesselRisk }) {
         </div>
         <div className="flex items-center gap-1.5">
           <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-            {vessel.composite_score}%
+            {vessel.composite_score === null ? "—" : `${vessel.composite_score}%`}
           </Badge>
           <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
             {healthLabels[vessel.health_status]}
@@ -103,7 +107,9 @@ export function CrossModuleRiskPanel() {
   const { risks: correlatedRisks, criticalRisks } = useCrossModuleCorrelation();
   const navigate = useNavigate();
 
-  const fleetHealthColor = avgFleetScore >= 75 ? "text-emerald-500" : avgFleetScore >= 50 ? "text-amber-500" : "text-destructive";
+  const fleetHealthColor = avgFleetScore === null
+    ? "text-muted-foreground"
+    : avgFleetScore >= 75 ? "text-emerald-500" : avgFleetScore >= 50 ? "text-amber-500" : "text-destructive";
 
   if (isLoading) {
     return (
@@ -154,7 +160,7 @@ export function CrossModuleRiskPanel() {
         <div className="flex items-center gap-4 mt-2">
           <div className="text-center">
             <div className={cn("text-2xl font-bold font-mono", fleetHealthColor)}>
-              {avgFleetScore}%
+              {avgFleetScore === null ? "—" : `${avgFleetScore}%`}
             </div>
             <div className="text-[10px] text-muted-foreground">Saúde Frota</div>
           </div>
