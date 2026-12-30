@@ -4,6 +4,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { openSidebarGroup } from '../helpers/sidebar';
 
 test.describe('SGSO/ISM Audit - Critical Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,6 +12,9 @@ test.describe('SGSO/ISM Audit - Critical Tests', () => {
     // the fictitious account this test used to type in does not exist in any environment.
     await page.goto('/');
     await expect(page.locator('#main-content')).toBeVisible({ timeout: 15000 });
+    // Incidents, risks and audits live in the "Compliance" area of the side menu, which
+    // starts collapsed (one area open at a time).
+    await openSidebarGroup(page, /Expandir .*Compliance/);
   });
 
   test('Registrar auditoria SGSO com evidência', async ({ page }) => {
@@ -18,7 +22,9 @@ test.describe('SGSO/ISM Audit - Critical Tests', () => {
     await page.getByRole('button', { name: /nova auditoria/i }).click();
     
     await page.getByLabel('Tipo de auditoria').selectOption('SGSO');
-    await page.getByLabel('Embarcação').selectOption('Nautilus IX');
+    // First registered vessel ("Nautilus IX" does not exist in any environment).
+  // Scoped to the dialog: the header also has a vessel picker ("Selecionar embarcação").
+  await page.getByRole('dialog').getByLabel('Embarcação').selectOption({ index: 1 });
     
     // Upload evidence file
     await page.setInputFiles('input[type="file"]', 'tests/files/evidencia.jpg');

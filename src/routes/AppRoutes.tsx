@@ -51,6 +51,7 @@ export const AppRoutes = () => (
       <Route path="/ops" element={<Pages.OpsMegaHub />} />
       <Route path="/ops/*" element={<Pages.OpsMegaHub />} />
       <Route path="/maintenance" element={<Pages.MaintenanceMegaHub />} />
+      <Route path="/maintenance/history" element={<Pages.MaintenanceHistoryPage />} />
       <Route path="/maintenance/*" element={<Pages.MaintenanceMegaHub />} />
       <Route path="/ai" element={<Pages.AIMegaHub />} />
       <Route path="/ai/agents/:agentId" element={<Pages.AgentChat />} />

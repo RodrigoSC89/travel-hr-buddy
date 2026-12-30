@@ -5,7 +5,7 @@
  */
 
 import { ReactNode, useState } from 'react';
-import { useModuleAccess } from '@/hooks/useModuleAccess';
+import { useModuleAccess, findCatalogModule } from '@/hooks/useModuleAccess';
 import { Lock, Sparkles, Send, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -52,12 +52,12 @@ export function ModuleGate({
     return null;
   }
   
-  const moduleInfo = modules.find(m => m.slug === module);
+  const moduleInfo = findCatalogModule(modules, module);
 
   const handleRequest = async () => {
     setSending(true);
-    await requestAccess(module, reason);
-    setRequested(true);
+    // Confirm only what was recorded; on failure the hook already shows the error.
+    setRequested(await requestAccess(module, reason));
     setSending(false);
   };
   
@@ -92,7 +92,12 @@ export function ModuleGate({
             </div>
           )}
 
-          {requested ? (
+          {!moduleInfo ? (
+            <p className="text-sm text-muted-foreground" data-testid="module-not-in-catalog">
+              Este módulo não está cadastrado no catálogo de módulos, por isso não há acesso a
+              solicitar. Fale com o administrador do sistema.
+            </p>
+          ) : requested ? (
             <div className="flex flex-col items-center gap-2 p-4 rounded-lg bg-primary/10 border border-primary/20">
               <CheckCircle className="h-8 w-8 text-primary" />
               <p className="text-sm font-medium text-foreground">

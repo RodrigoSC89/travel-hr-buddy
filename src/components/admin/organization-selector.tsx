@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from "react";
+import React from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useOrganization } from "@/contexts/OrganizationContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -28,18 +29,15 @@ interface OrganizationUser {
 export const OrganizationSelector: React.FC = () => {
   const { user } = useAuth();
   const { currentOrganization, switchOrganization } = useOrganization();
-  const [organizations, setOrganizations] = useState<Organization[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const userId = user?.id;
 
-  const loadUserOrganizations = useCallback(async () => {
-    try {
-      setIsLoading(true);
-      
-      if (!user?.id) {
-        setIsLoading(false);
-        return;
-      }
-      
+  // Cached per user id: the auth context hands out a new user object when the session is
+  // refreshed, which used to re-run this read (twice per page load).
+  const { data: organizations = [], isLoading } = useQuery({
+    queryKey: ["user-organizations", userId],
+    enabled: !!userId,
+    staleTime: 5 * 60 * 1000,
+    queryFn: async (): Promise<Organization[]> => {
       // Try organization_members first, fallback to organization_users
       let { data, error } = await supabase
         .from("organization_members")
@@ -47,9 +45,9 @@ export const OrganizationSelector: React.FC = () => {
           role,
           organization:organizations(id, name)
         `)
-        .eq("user_id", user.id)
+        .eq("user_id", userId as string)
         .eq("status", "active");
-      
+
       if (!data || data.length === 0) {
         const { data: legacyData, error: legacyError } = await supabase
           .from("organization_users")
@@ -57,33 +55,21 @@ export const OrganizationSelector: React.FC = () => {
             role,
             organization:organizations(id, name)
           `)
-          .eq("user_id", user.id)
+          .eq("user_id", userId as string)
           .eq("status", "active");
         data = legacyData;
         error = legacyError;
       }
 
-      if (error) throw error;
+      if (error) return [];
 
-      const orgs = (data || []).map((item: OrganizationUser) => ({
+      return ((data || []) as unknown as OrganizationUser[]).map((item) => ({
         id: item.organization.id,
         name: item.organization.name,
-        role: item.role
+        role: item.role,
       }));
-
-      setOrganizations(orgs);
-    } catch (error) {
-      // Error loading organizations
-    } finally {
-      setIsLoading(false);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    if (user) {
-      loadUserOrganizations();
-    }
-  }, [user, loadUserOrganizations]);
+    },
+  });
 
   const handleOrganizationChange = async (orgId: string) => {
     try {

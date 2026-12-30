@@ -16,6 +16,10 @@ SUPABASE="${SUPABASE_BIN:-npx --yes supabase@3.6.0}"
 # WebSocket 503 errors that the E2E "no console errors" checks rightly count.
 EXCLUDE="imgproxy,studio,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta"
 QA_EMAIL="qa.sintetico@example.test"
+# Second synthetic user, only for session checks (logout revokes every session of the user
+# signing out, so the shared QA session must not be the one that signs out) and for
+# cross-user RLS checks.
+QA_SESSION_EMAIL="qa.sessao@example.test"
 export DO_NOT_TRACK=1 SUPABASE_TELEMETRY_DISABLED=1
 
 log() { printf '[qa-local] %s\n' "$*"; }
@@ -138,6 +142,15 @@ psql_db -c "insert into public.user_module_access(user_id, module_id, is_active,
     and not exists (select 1 from public.user_module_access a where a.user_id = u.id and a.module_id = m.id);" >/dev/null
 log "  module grants for the synthetic user: $(psql_db -tAc "select count(*) from public.user_module_access a join auth.users u on u.id = a.user_id where u.email = '$QA_EMAIL'")"
 
-printf 'VITE_QA_SUPABASE_URL=%s\nVITE_QA_SUPABASE_ANON_KEY=%s\n' "$API_URL" "$ANON_KEY" >"$ROOT/.env.qa.local"
+SESSION_PASS_FILE="$WORK/qa-session.pass"
+[ -s "$SESSION_PASS_FILE" ] || openssl rand -hex 12 | sed 's/^/Qa-/' >"$SESSION_PASS_FILE"
+chmod 600 "$SESSION_PASS_FILE"
+curl -s --noproxy 127.0.0.1 -X POST "$API_URL/auth/v1/admin/users" \
+  -H "apikey: $SERVICE_ROLE_KEY" -H "Authorization: Bearer $SERVICE_ROLE_KEY" -H "Content-Type: application/json" \
+  -d "{\"email\":\"$QA_SESSION_EMAIL\",\"password\":\"$(cat "$SESSION_PASS_FILE")\",\"email_confirm\":true,\"user_metadata\":{\"full_name\":\"Usuário QA Sessão\"}}" \
+  >"$WORK/report/create-session-user.json"
+
+printf 'VITE_QA_SUPABASE_URL=%s\nVITE_QA_SUPABASE_ANON_KEY=%s\nQA_SESSION_USER_EMAIL=%s\nQA_SESSION_USER_PASSWORD=%s\n' \
+  "$API_URL" "$ANON_KEY" "$QA_SESSION_EMAIL" "$(cat "$SESSION_PASS_FILE")" >"$ROOT/.env.qa.local"
 log "Ready. Synthetic user: $QA_EMAIL (password in $PASS_FILE)."
 log "Run the app: npx vite --mode qa   |   failed migrations: $WORK/report/migrations-failed.txt"

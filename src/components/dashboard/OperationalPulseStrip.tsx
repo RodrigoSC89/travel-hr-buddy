@@ -5,7 +5,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, Ship, Users, Shield, Wrench, AlertTriangle } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
+import { DASHBOARD_KPIS_QUERY_KEY, fetchDashboardKPIs } from "@/hooks/useDashboardKPIs";
 
 interface PulseMetric {
   label: string;
@@ -18,22 +18,21 @@ interface PulseMetric {
 export function OperationalPulseStrip() {
   // Infinite pulses honour "reduce motion" (WCAG 2.3.3); the values still update.
   const reduceMotion = useReducedMotion();
+  // Same cache entry as useDashboardKPIs (one get_dashboard_kpis call for the page); this
+  // strip adds its own 30 s refresh to that shared query.
   const { data: kpis } = useQuery({
-    queryKey: ["dashboard-kpis-pulse"],
-    queryFn: async () => {
-      const { data } = await supabase.rpc("get_dashboard_kpis");
-      return data as Record<string, number> | null;
-    },
+    queryKey: DASHBOARD_KPIS_QUERY_KEY,
+    queryFn: fetchDashboardKPIs,
     refetchInterval: 30000,
     staleTime: 15000,
   });
 
   const metrics: PulseMetric[] = [
-    { label: "Frota", value: kpis?.vessels_active ?? 0, icon: Ship, color: "text-primary", pulse: true },
-    { label: "Tripulação", value: kpis?.crew_onboard ?? 0, icon: Users, color: "text-info" },
-    { label: "Manutenção", value: kpis?.maint_pending ?? 0, icon: Wrench, color: "text-warning", pulse: (kpis?.maint_pending ?? 0) > 5 },
+    { label: "Frota", value: kpis?.active_vessels ?? 0, icon: Ship, color: "text-primary", pulse: true },
+    { label: "Tripulação", value: kpis?.active_crew ?? 0, icon: Users, color: "text-info" },
+    { label: "Manutenção", value: kpis?.pending_maintenance ?? 0, icon: Wrench, color: "text-warning", pulse: (kpis?.pending_maintenance ?? 0) > 5 },
     { label: "Compliance", value: kpis?.compliance_score ?? null, icon: Shield, color: "text-success" },
-    { label: "Alertas", value: kpis?.incidents_open ?? 0, icon: AlertTriangle, color: "text-destructive", pulse: (kpis?.incidents_open ?? 0) > 0 },
+    { label: "Alertas", value: kpis?.open_incidents ?? 0, icon: AlertTriangle, color: "text-destructive", pulse: (kpis?.open_incidents ?? 0) > 0 },
   ];
 
   return (

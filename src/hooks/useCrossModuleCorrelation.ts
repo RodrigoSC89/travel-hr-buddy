@@ -4,7 +4,8 @@
  */
 
 import { useCallback } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { fetchVesselsBasic } from "@/lib/queries/vessels-basic";
 import { supabase } from "@/integrations/supabase/client";
 import { logger } from "@/lib/logger";
 
@@ -26,6 +27,7 @@ interface RiskFactor {
 }
 
 export function useCrossModuleCorrelation(enabled = true) {
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["cross-module-correlation"],
     queryFn: async (): Promise<CorrelatedRisk[]> => {
@@ -33,15 +35,15 @@ export function useCrossModuleCorrelation(enabled = true) {
 
       try {
         // Parallel data fetch for correlation
-        const [vesselRes, certRes, maintRes, voyageRes, ncRes] = await Promise.all([
-          supabase.from("vessels").select("id, name, status"),
+        const [vesselRows, certRes, maintRes, voyageRes, ncRes] = await Promise.all([
+          fetchVesselsBasic(queryClient),
           supabase.from("crew_certifications").select("id, certification_name, expiry_date, crew_member_id").lte("expiry_date", new Date(Date.now() + 30 * 86400000).toISOString()).gte("expiry_date", new Date().toISOString()),
           supabase.from("maintenance_tasks").select("id, title, vessel_id, priority, status, due_date").in("status", ["pending", "overdue"]).order("due_date"),
           supabase.from("missions").select("id, mission_name, vessel_id, status, start_date").in("status", ["planned", "in_progress"]),
           supabase.from("non_conformities").select("id, vessel_id, severity, status").neq("status", "closed"),
         ]);
 
-        const vessels = vesselRes.data || [];
+        const vessels = vesselRows || [];
         const expiringCerts = certRes.data || [];
         const pendingMaint = maintRes.data || [];
         const activeVoyages = voyageRes.data || [];

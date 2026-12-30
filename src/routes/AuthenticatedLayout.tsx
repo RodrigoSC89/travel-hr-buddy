@@ -22,25 +22,26 @@ import { useTacticalMonitor } from "@/hooks/useTacticalMonitor";
 import { SmartContextActionsBar } from "@/components/layout/SmartContextActionsBar";
 import { OperationalPulseStrip } from "@/components/dashboard/OperationalPulseStrip";
 
-// Lazy load non-critical layout components
+// Lazy load non-critical layout components. The always-rendered extras come from one
+// module (./layout-extras) so they share a single chunk.
 const PresenceAvatars = lazy(() => 
-  import("@/components/ui/PresenceAvatars").then(mod => ({ default: mod.PresenceAvatars }))
+  import("./layout-extras").then(mod => ({ default: mod.PresenceAvatars }))
 );
 const HealthStatusBar = lazy(() => 
-  import("@/components/ui/HealthStatusBar").then(mod => ({ default: mod.HealthStatusBar }))
+  import("./layout-extras").then(mod => ({ default: mod.HealthStatusBar }))
 );
 const ProactiveAlertsBanner = lazy(() => 
   import("@/components/dashboard/ProactiveAlertsBanner").then(mod => ({ default: mod.ProactiveAlertsBanner }))
 );
 const ProductOnboardingTour = lazy(() => 
-  import("@/components/onboarding/ProductOnboardingTour").then(mod => ({ default: mod.ProductOnboardingTour }))
+  import("./layout-extras").then(mod => ({ default: mod.ProductOnboardingTour }))
 );
 
 const OfflineStatusBar = lazy(() => 
-  import("@/components/offline/OfflineStatusBar").then(mod => ({ default: mod.OfflineStatusBar }))
+  import("./layout-extras").then(mod => ({ default: mod.OfflineStatusBar }))
 );
 const GlobalAIAssistant = lazy(() => 
-  import("@/components/ai/GlobalAIAssistant").then(mod => ({ default: mod.GlobalAIAssistant }))
+  import("./layout-extras").then(mod => ({ default: mod.GlobalAIAssistant }))
 );
 const GlobalAICopilot = lazy(() => 
   import("@/components/ai/GlobalAICopilot").then(mod => ({ default: mod.GlobalAICopilot }))
@@ -52,13 +53,13 @@ const FloatingActionButton = lazy(() =>
   import("@/components/ui/floating-action-button").then(mod => ({ default: mod.FloatingActionButton }))
 );
 const InstallPrompt = lazy(() => 
-  import("@/components/pwa/InstallPrompt").then(mod => ({ default: mod.InstallPrompt }))
+  import("./layout-extras").then(mod => ({ default: mod.InstallPrompt }))
 );
 const UpdatePrompt = lazy(() => 
-  import("@/components/pwa/UpdatePrompt").then(mod => ({ default: mod.UpdatePrompt }))
+  import("./layout-extras").then(mod => ({ default: mod.UpdatePrompt }))
 );
 const KeyboardShortcutsPanel = lazy(() => 
-  import("@/components/shared/KeyboardShortcutsPanel").then(mod => ({ default: mod.KeyboardShortcutsPanel }))
+  import("./layout-extras").then(mod => ({ default: mod.KeyboardShortcutsPanel }))
 );
 
 export const AuthenticatedLayout = () => {

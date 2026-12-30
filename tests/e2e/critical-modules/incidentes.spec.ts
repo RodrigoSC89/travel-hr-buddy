@@ -4,6 +4,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { openSidebarGroup } from '../helpers/sidebar';
 
 test.describe('Incident Management - Critical Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,6 +12,9 @@ test.describe('Incident Management - Critical Tests', () => {
     // the fictitious account this test used to type in does not exist in any environment.
     await page.goto('/');
     await expect(page.locator('#main-content')).toBeVisible({ timeout: 15000 });
+    // Incidents, risks and audits live in the "Compliance" area of the side menu, which
+    // starts collapsed (one area open at a time).
+    await openSidebarGroup(page, /Expandir .*Compliance/);
   });
 
   test('Criar incidente com IA operacional', async ({ page }) => {
@@ -18,7 +22,10 @@ test.describe('Incident Management - Critical Tests', () => {
     await page.getByRole('button', { name: /novo incidente/i }).click();
     
     await page.getByLabel('Descrição').fill('Falha de comunicação com ponte de comando');
-    await page.getByLabel('Severidade').selectOption('Alta');
+    // Severity is a listbox (not a native select); the scale is the QHSE one
+  // (Quase Acidente … Fatal), so the high severity is "Sério".
+  await page.getByRole('dialog').getByLabel('Severidade', { exact: true }).click();
+  await page.getByRole('option', { name: 'Sério' }).click();
     
     // Request AI response
     await page.getByRole('button', { name: /gerar resposta IA/i }).click();
@@ -59,14 +66,13 @@ test.describe('Incident Management - Critical Tests', () => {
   test('Filtrar incidentes por severidade', async ({ page }) => {
     await page.getByRole('link', { name: /incidentes/i }).click();
     
-    // Look for severity filter
-    const filter = page.locator('select, [class*="filter"]').first();
-    if (await filter.isVisible({ timeout: 3000 })) {
-      await filter.selectOption({ index: 1 });
-      
-      // Wait for filtered results
-      await page.waitForTimeout(500);
-    }
+    // Severity filter (a listbox). The former locator `[class*="filter"]` matched the page
+    // header (Tailwind `supports-[backdrop-filter]`), which is not a select.
+    const filter = page.getByRole('combobox', { name: /severidade/i });
+    await expect(filter).toBeVisible({ timeout: 10000 });
+    await filter.click();
+    await page.getByRole('option', { name: 'Sério' }).click();
+    await expect(filter).toHaveText(/Sério/);
   });
 
   test('Verificar IA sugerir ação preventiva', async ({ page }) => {

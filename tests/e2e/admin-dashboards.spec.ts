@@ -35,7 +35,10 @@ test.describe('Admin Dashboards - Unauthenticated', () => {
 test.describe('Admin Dashboard Navigation', () => {
   test('should have navigation between admin sections', async ({ page }) => {
     await page.goto('/');
-    
+    // The layout (and its navigation) renders after the session and modules load; counting
+    // right after goto saw only the loading screen.
+    await page.locator('nav a, [role="navigation"] a').first().waitFor({ state: 'attached' });
+
     // Look for admin or dashboard links in navigation
     const navLinks = await page.locator('nav a, [role="navigation"] a').all();
     

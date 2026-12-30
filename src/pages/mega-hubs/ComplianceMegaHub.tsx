@@ -13,11 +13,7 @@ import React, { Suspense, lazy, useMemo, useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Shield, BarChart3, Bot, Award, Target, AlertTriangle, FileText, Lock, Plus, Download, ClipboardCheck, Wifi, Brain, HardHat, ClipboardList, Activity, Radar } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -32,13 +28,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { useRealActionHandlers } from '@/hooks/useRealActionHandlers';
 import { toast } from 'sonner';
 import { CrossModulePanel } from '@/components/integration';
-import { publishEvent } from '@/lib/events/event-bus';
 import { HubModulesBrowser } from '@/components/ui/HubModulesBrowser';
 import { COMPLIANCE_ABSORBED, COMPLIANCE_TAB_MODULES } from '@/lib/hub-absorbed-modules';
 import { TabTriggerWithModules, ModuleLauncherButton } from '@/components/ui/TabTriggerWithModules';
 import { ModuleLauncherModal } from '@/components/ui/ModuleLauncherModal';
 import { SubTabSelector } from '@/components/ui/SubTabSelector';
 import { cn } from '@/lib/utils';
+import { NewAuditDialog } from '@/components/compliance/NewAuditDialog';
+import { RiskAssessmentPanel } from '@/components/compliance/RiskAssessmentPanel';
 
 // Lazy components
 const ComplianceHubPage = lazy(() => import('@/pages/ComplianceRoadmapPage'));
@@ -212,22 +209,7 @@ export default function ComplianceMegaHub() {
   }, [queryClient]);
 
   const [auditDialogOpen, setAuditDialogOpen] = useState(false);
-  const [auditForm, setAuditForm] = useState({ audit_type: 'internal', scope: '', vessel_id: '' });
   const handleNewAudit = useCallback(() => { setAuditDialogOpen(true); }, []);
-
-  const handleSubmitAudit = useCallback(async () => {
-    if (!auditForm.audit_type) { toast.error('Tipo de auditoria obrigatório'); return; }
-    const auditNumber = `AUD-${new Date().getFullYear()}-${String(Date.now() % 9999).padStart(4, '0')}`;
-    const { data, error } = await supabase.from('internal_audits').insert({ audit_number: auditNumber, audit_type: auditForm.audit_type, scope: auditForm.scope || null, vessel_id: auditForm.vessel_id || null, status: 'planned' }).select().single();
-    if (error) { toast.error('Erro ao criar auditoria: ' + error.message); return; }
-    toast.success('Auditoria criada: ' + auditNumber);
-    publishEvent({ type: 'compliance.audit.created', payload: { audit_id: data?.id, audit_number: auditNumber, audit_type: auditForm.audit_type, vessel_id: auditForm.vessel_id }, sourceEntityType: 'audit', sourceEntityId: data?.id });
-    queryClient.invalidateQueries({ queryKey: ['compliance-audits-hub'] });
-    queryClient.invalidateQueries({ queryKey: ['compliance'] });
-    queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
-    setAuditDialogOpen(false);
-    setAuditForm({ audit_type: 'internal', scope: '', vessel_id: '' });
-  }, [auditForm, queryClient]);
 
   const handleExportCompliance = useCallback(async () => {
     const allData = [...audits.map((a) => ({ tipo: 'Auditoria', ...a })), ...nonConformities.map((nc) => ({ tipo: 'NC', ...nc }))];
@@ -335,6 +317,7 @@ export default function ComplianceMegaHub() {
               <div className="text-center mb-6">
                 <h2 className="text-xl font-bold text-foreground">12 Auditorias Marítimas</h2>
                 <p className="text-sm text-muted-foreground mt-1">IMO, OCIMF, ILO, ANP — Selecione um padrão para iniciar</p>
+                <Button className="mt-4" onClick={handleNewAudit}><Plus className="h-4 w-4 mr-1" />Nova auditoria</Button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {AUDIT_STANDARDS_CARDS.map((std) => (
@@ -360,6 +343,7 @@ export default function ComplianceMegaHub() {
             {/* Risk & Safety (merged: risk-matrix + ncs-capas + loto + jsa) */}
             <TabsContent value="risk-safety" className="mt-0 space-y-4">
               <SubTabSelector options={[{ id: 'risk-matrix', label: '🎯 Risk Matrix' }, { id: 'ncs-capas', label: '⚠️ NCs & CAPAs' }, { id: 'loto', label: '🔒 LOTO' }, { id: 'jsa', label: '📋 JSA' }]} active={riskSafetySubTab} onChange={(id) => setRiskSafetySubTab(id as typeof riskSafetySubTab)} />
+              {riskSafetySubTab === 'risk-matrix' && <RiskAssessmentPanel />}
               {riskSafetySubTab === 'risk-matrix' && <RiskMatrixV2 />}
               {riskSafetySubTab === 'ncs-capas' && <DiagnosticNCsPage />}
               {riskSafetySubTab === 'loto' && <LOTOProceduresManager />}
@@ -386,23 +370,7 @@ export default function ComplianceMegaHub() {
       </Tabs>
 
       {/* New Audit Dialog */}
-      <Dialog open={auditDialogOpen} onOpenChange={setAuditDialogOpen}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader><DialogTitle>Nova Auditoria</DialogTitle></DialogHeader>
-          <div className="space-y-4">
-            <div><Label>Tipo de Auditoria *</Label>
-              <Select value={auditForm.audit_type} onValueChange={v => setAuditForm(p => ({ ...p, audit_type: v }))}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="internal">Interna</SelectItem><SelectItem value="external">Externa</SelectItem><SelectItem value="flag_state">Flag State</SelectItem><SelectItem value="psc">PSC</SelectItem><SelectItem value="class">Sociedade Classificadora</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-            <div><Label>Escopo</Label><Input value={auditForm.scope} onChange={e => setAuditForm(p => ({ ...p, scope: e.target.value }))} placeholder="Ex: ISM Code, ISPS, MLC 2006" /></div>
-            <Button className="w-full" onClick={handleSubmitAudit}>Criar Auditoria</Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <NewAuditDialog open={auditDialogOpen} onOpenChange={setAuditDialogOpen} />
 
       <ModuleLauncherModal open={launcherOpen} onOpenChange={setLauncherOpen} hubName="Arsenal Regulatório" hubIcon={<Shield className="h-5 w-5" />} modules={COMPLIANCE_ABSORBED} onModuleSelect={(moduleId) => setSearchParams({ tab: 'modules', module: moduleId })} />
     </div>

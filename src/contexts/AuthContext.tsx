@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { User, Session } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { isCorruptedStoredSession } from "@/lib/auth/stored-session";
+import { stableUser } from "@/lib/auth/stable-user";
 import { toast } from "sonner";
 import { logger } from "@/lib/utils/production-logger";
 
@@ -143,7 +144,7 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
             
             // Update state synchronously - NEVER async here
             setSession(currentSession);
-            setUser(currentSession?.user ?? null);
+            setUser((prev) => stableUser(prev, currentSession?.user ?? null));
             setIsLoading(false);
             
             // Defer toasts to prevent deadlock
@@ -172,7 +173,7 @@ export function AuthProvider({ children }: AuthProviderProps): JSX.Element {
           }
           
           setSession(sessionData?.session ?? null);
-          setUser(sessionData?.session?.user ?? null);
+          setUser((prev) => stableUser(prev, sessionData?.session?.user ?? null));
         } catch (fetchError) {
           logger.warn("[AuthContext] Failed to fetch session (network issue)");
         } finally {

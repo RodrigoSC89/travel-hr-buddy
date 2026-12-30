@@ -340,11 +340,11 @@ export const WorldClassDocumentCenter: React.FC = () => {
 
             {/* LIST VIEW */}
             {!isLoading && viewMode === "list" && filteredDocs.length > 0 && (
-              <div className="space-y-2">
+              <div className="space-y-2" data-testid="documents-list">
                 {filteredDocs.map(doc => {
                   const cfg = getStatusConfig(doc.status);
                   return (
-                    <Card key={doc.id} className="hover:shadow-md transition-all cursor-pointer" onClick={() => { setSelectedDoc(doc); setIsDetailOpen(true); }}>
+                    <Card key={doc.id} data-testid="document-card" className="hover:shadow-md transition-all cursor-pointer" onClick={() => { setSelectedDoc(doc); setIsDetailOpen(true); }}>
                       <CardContent className="p-4">
                         <div className="flex items-center gap-4">
                           <span className="text-2xl">{getTypeIcon(doc.document_type)}</span>
@@ -391,11 +391,11 @@ export const WorldClassDocumentCenter: React.FC = () => {
 
             {/* GRID VIEW */}
             {!isLoading && viewMode === "grid" && filteredDocs.length > 0 && (
-              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4" data-testid="documents-list">
                 {filteredDocs.map(doc => {
                   const cfg = getStatusConfig(doc.status);
                   return (
-                    <Card key={doc.id} className="hover:shadow-lg transition-all cursor-pointer" onClick={() => { setSelectedDoc(doc); setIsDetailOpen(true); }}>
+                    <Card key={doc.id} data-testid="document-card" className="hover:shadow-lg transition-all cursor-pointer" onClick={() => { setSelectedDoc(doc); setIsDetailOpen(true); }}>
                       <CardHeader className="pb-2">
                         <div className="flex items-center justify-between">
                           <span className="text-2xl">{getTypeIcon(doc.document_type)}</span>
@@ -556,7 +556,7 @@ export const WorldClassDocumentCenter: React.FC = () => {
 
         {/* ===== DETAIL DIALOG ===== */}
         <Dialog open={isDetailOpen} onOpenChange={setIsDetailOpen}>
-          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto" data-testid="document-details">
             {selectedDoc && (
               <>
                 <DialogHeader>

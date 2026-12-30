@@ -134,7 +134,8 @@ test.describe('Functional Parity Suite v8.0', () => {
           await page.goto(`${BASE_URL}${p0.path}`);
           await page.waitForLoadState('networkidle');
           
-          const refreshBtn = page.locator('button:has-text("Atualizar"), button:has-text("Refresh"), [data-testid="refresh"]');
+          // A page can offer several refresh buttons (e.g. data and positions): use the first.
+          const refreshBtn = page.locator('button:has-text("Atualizar"), button:has-text("Refresh"), [data-testid="refresh"]').first();
           if (await refreshBtn.isVisible()) {
             await refreshBtn.click();
             
@@ -202,14 +203,16 @@ test.describe('Functional Parity Suite v8.0', () => {
     });
 
     test('Tracking uses real hook', async ({ page }) => {
-      await page.goto(`${BASE_URL}/tracking`);
+      // The fleet map is the hub's "Mapa ao Vivo" tab; the default tab is the KPI overview.
+      await page.goto(`${BASE_URL}/tracking?tab=live-map`);
       await page.waitForLoadState('networkidle');
       
       // Should have map or data
       const map = page.locator('[data-testid="map"], .leaflet-container, [class*="map"]');
       const emptyState = page.locator('[data-testid="empty-state"]');
       
-      const hasContent = await map.isVisible() || await emptyState.isVisible();
+      // The map renders several matching containers: any visible one counts.
+      const hasContent = await map.first().isVisible() || await emptyState.isVisible();
       expect(hasContent).toBeTruthy();
     });
   });

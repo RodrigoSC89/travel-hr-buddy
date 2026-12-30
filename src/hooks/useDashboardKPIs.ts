@@ -37,7 +37,8 @@ export interface DashboardKPIs {
 
   // Financial (derived)
   fleet_utilization: number;
-  operational_readiness: number;
+  /** Null when an input of the formula is not reported (no value is invented). */
+  operational_readiness: number | null;
 }
 
 const DEFAULT_KPIS: DashboardKPIs = {
@@ -58,40 +59,72 @@ const DEFAULT_KPIS: DashboardKPIs = {
   open_non_conformities: 0,
   safety_score: 0,
   fleet_utilization: 0,
-  operational_readiness: 0,
+  operational_readiness: null,
 };
 
-function normalizeKPIs(raw: Record<string, unknown>): DashboardKPIs {
-  const num = (key: string, fallback = 0) => Number(raw[key]) || fallback;
+/**
+ * Maps the get_dashboard_kpis payload to DashboardKPIs. The RPC returns vessels_total,
+ * vessels_active, crew_total, crew_onboard, maint_pending, incidents_open,
+ * certs_expiring_30/90, compliance_score and safety_score; the names used here before
+ * (total_vessels, active_vessels, ...) are not in that payload, so the strip showed 0 for
+ * every fleet, crew and maintenance count. Legacy names are still read as a fallback.
+ */
+export function normalizeKPIs(raw: Record<string, unknown>): DashboardKPIs {
+  const has = (...keys: string[]) => keys.some((k) => raw[k] !== undefined && raw[k] !== null);
+  const num = (keys: string[], fallback = 0) => {
+    for (const k of keys) {
+      if (raw[k] !== undefined && raw[k] !== null && Number.isFinite(Number(raw[k]))) return Number(raw[k]);
+    }
+    return fallback;
+  };
 
-  const total = num("total_vessels");
-  const active = num("active_vessels");
-  const totalCerts = num("expiring_certificates_90d") + num("expiring_certificates_30d");
+  const total = num(["vessels_total", "total_vessels"]);
+  const active = num(["vessels_active", "active_vessels"]);
+  const compliance = num(["compliance_score"]);
+  const safety = num(["safety_score"], 100);
+  const completionKnown = has("maintenance_completion_rate");
+  const completion = num(["maintenance_completion_rate"]);
 
   return {
     total_vessels: total,
     active_vessels: active,
-    vessels_in_port: num("vessels_in_port"),
-    vessels_in_drydock: num("vessels_in_drydock"),
-    total_crew: num("total_crew"),
-    active_crew: num("active_crew"),
-    crew_on_leave: num("crew_on_leave"),
-    pending_maintenance: num("pending_maintenance"),
-    overdue_maintenance: num("overdue_maintenance"),
-    maintenance_completion_rate: num("maintenance_completion_rate"),
-    expiring_certificates_30d: num("expiring_certificates_30d"),
-    expiring_certificates_90d: num("expiring_certificates_90d"),
-    compliance_score: num("compliance_score"),
-    open_incidents: num("open_incidents"),
-    open_non_conformities: num("open_non_conformities"),
-    safety_score: num("safety_score", 100),
+    vessels_in_port: num(["vessels_in_port"]),
+    vessels_in_drydock: num(["vessels_in_drydock"]),
+    total_crew: num(["crew_total", "total_crew"]),
+    active_crew: num(["crew_onboard", "active_crew"]),
+    crew_on_leave: num(["crew_on_leave"]),
+    pending_maintenance: num(["maint_pending", "pending_maintenance"]),
+    overdue_maintenance: num(["maint_overdue", "overdue_maintenance"]),
+    maintenance_completion_rate: completion,
+    expiring_certificates_30d: num(["certs_expiring_30", "expiring_certificates_30d"]),
+    expiring_certificates_90d: num(["certs_expiring_90", "expiring_certificates_90d"]),
+    compliance_score: compliance,
+    open_incidents: num(["incidents_open", "open_incidents"]),
+    open_non_conformities: num(["open_non_conformities"]),
+    safety_score: safety,
     fleet_utilization: total > 0 ? Math.round((active / total) * 100) : 0,
-    operational_readiness: Math.round(
-      (num("compliance_score") * 0.4 +
-        num("safety_score", 100) * 0.3 +
-        num("maintenance_completion_rate") * 0.3)
-    ),
+    // The readiness formula needs the maintenance completion rate, which the RPC does not
+    // report: without it the figure is unknown, not 70%.
+    operational_readiness:
+      completionKnown && has("compliance_score")
+        ? Math.round(compliance * 0.4 + safety * 0.3 + completion * 0.3)
+        : null,
   };
+}
+
+/** Query key and reader shared by every consumer of the dashboard KPIs (one RPC call). */
+export const DASHBOARD_KPIS_QUERY_KEY = ["dashboard-kpis"] as const;
+
+export async function fetchDashboardKPIs(): Promise<DashboardKPIs> {
+  try {
+    const { data, error } = await supabase.rpc("get_dashboard_kpis");
+    if (error) throw error;
+    if (!data) return DEFAULT_KPIS;
+    return normalizeKPIs(data as Record<string, unknown>);
+  } catch (err) {
+    logger.warn("[useDashboardKPIs] RPC failed, falling back to direct queries", { error: String(err) });
+    return await fallbackDirectQueries();
+  }
 }
 
 export function useDashboardKPIs(options?: { enabled?: boolean }) {
@@ -115,18 +148,8 @@ export function useDashboardKPIs(options?: { enabled?: boolean }) {
   });
 
   const query = useQuery({
-    queryKey: ["dashboard-kpis"],
-    queryFn: async (): Promise<DashboardKPIs> => {
-      try {
-        const { data, error } = await supabase.rpc("get_dashboard_kpis");
-        if (error) throw error;
-        if (!data) return DEFAULT_KPIS;
-        return normalizeKPIs(data as Record<string, unknown>);
-      } catch (err) {
-        logger.warn("[useDashboardKPIs] RPC failed, falling back to direct queries", { error: String(err) });
-        return await fallbackDirectQueries();
-      }
-    },
+    queryKey: DASHBOARD_KPIS_QUERY_KEY,
+    queryFn: fetchDashboardKPIs,
     staleTime: 1000 * 60 * 3, // 3 min
     gcTime: 1000 * 60 * 15,
     refetchOnWindowFocus: false,
@@ -182,6 +205,6 @@ async function fallbackDirectQueries(): Promise<DashboardKPIs> {
     open_non_conformities: ncs.count || 0,
     safety_score: 100,
     fleet_utilization: vesselData.length > 0 ? Math.round((active / vesselData.length) * 100) : 0,
-    operational_readiness: 0,
+    operational_readiness: null,
   };
 }
