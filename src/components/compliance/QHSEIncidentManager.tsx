@@ -206,7 +206,7 @@ export function QHSEIncidentManager() {
         </div>
         <div className="flex gap-2">
           <Button variant="outline" size="sm" onClick={exportCSV}><Download className="h-4 w-4 mr-1" />CSV</Button>
-          <Button onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-1" /> Reportar</Button>
+          <Button onClick={() => setCreateOpen(true)}><Plus className="h-4 w-4 mr-1" /> Novo incidente</Button>
         </div>
       </div>
 
@@ -246,7 +246,7 @@ export function QHSEIncidentManager() {
               <Input placeholder="Buscar incidentes..." value={searchTerm} onChange={e => setSearchTerm(e.target.value)} className="pl-9" />
             </div>
             <Select value={filterSeverity} onValueChange={setFilterSeverity}>
-              <SelectTrigger className="w-[160px]"><SelectValue placeholder="Severidade" /></SelectTrigger>
+              <SelectTrigger className="w-[160px]" aria-label="Filtrar por severidade"><SelectValue placeholder="Severidade" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">Todas</SelectItem>
                 {Object.entries(SEVERITY_CONFIG).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}
@@ -603,48 +603,48 @@ export function QHSEIncidentManager() {
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader><DialogTitle className="flex items-center gap-2"><ShieldAlert className="h-5 w-5" /> Reportar Incidente QHSE</DialogTitle></DialogHeader>
           <div className="space-y-4">
-            <div><Label>Título *</Label><Input value={form.title} onChange={e => setForm(p => ({...p, title: e.target.value}))} placeholder="Breve descrição" /></div>
+            <div><Label htmlFor="qhse-title">Título *</Label><Input id="qhse-title" value={form.title} onChange={e => setForm(p => ({...p, title: e.target.value}))} placeholder="Breve descrição" /></div>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
               <div>
-                <Label>Severidade</Label>
+                <Label htmlFor="qhse-severity">Severidade</Label>
                 <Select value={form.severity} onValueChange={v => setForm(p => ({...p, severity: v as IncidentSeverity}))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="qhse-severity"><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(SEVERITY_CONFIG).map(([k, v]) => <SelectItem key={k} value={k}>{v.label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div>
-                <Label>Categoria</Label>
+                <Label htmlFor="qhse-category">Categoria</Label>
                 <Select value={form.category} onValueChange={v => setForm(p => ({...p, category: v}))}>
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="qhse-category"><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(CATEGORIES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div>
-                <Label>Embarcação</Label>
+                <Label htmlFor="qhse-vessel">Embarcação</Label>
                 <Select value={form.vessel_id} onValueChange={v => setForm(p => ({...p, vessel_id: v}))}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger id="qhse-vessel"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>{vessels.map(v => <SelectItem key={v.id} value={v.id}>{v.name}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Local</Label><Input value={form.location} onChange={e => setForm(p => ({...p, location: e.target.value}))} placeholder="Casa de Máquinas" /></div>
+              <div><Label htmlFor="qhse-location">Local</Label><Input id="qhse-location" value={form.location} onChange={e => setForm(p => ({...p, location: e.target.value}))} placeholder="Casa de Máquinas" /></div>
               <div>
-                <Label>Causa Raiz</Label>
+                <Label htmlFor="qhse-root-cause">Causa Raiz</Label>
                 <Select value={form.root_cause} onValueChange={v => setForm(p => ({...p, root_cause: v}))}>
-                  <SelectTrigger><SelectValue placeholder="Selecionar" /></SelectTrigger>
+                  <SelectTrigger id="qhse-root-cause"><SelectValue placeholder="Selecionar" /></SelectTrigger>
                   <SelectContent>{ROOT_CAUSES.map(k => <SelectItem key={k} value={k}>{ROOT_CAUSE_LABELS[k]}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <div><Label>Equipamento Envolvido</Label><Input value={form.equipment_involved} onChange={e => setForm(p => ({...p, equipment_involved: e.target.value}))} placeholder="Motor principal, guindaste..." /></div>
-            <div><Label>Descrição</Label><Textarea value={form.description} onChange={e => setForm(p => ({...p, description: e.target.value}))} rows={3} /></div>
-            <div><Label>Ação Imediata</Label><Textarea value={form.immediate_action} onChange={e => setForm(p => ({...p, immediate_action: e.target.value}))} rows={2} /></div>
+            <div><Label htmlFor="qhse-equipment">Equipamento Envolvido</Label><Input id="qhse-equipment" value={form.equipment_involved} onChange={e => setForm(p => ({...p, equipment_involved: e.target.value}))} placeholder="Motor principal, guindaste..." /></div>
+            <div><Label htmlFor="qhse-description">Descrição</Label><Textarea id="qhse-description" value={form.description} onChange={e => setForm(p => ({...p, description: e.target.value}))} rows={3} /></div>
+            <div><Label htmlFor="qhse-immediate">Ação Imediata</Label><Textarea id="qhse-immediate" value={form.immediate_action} onChange={e => setForm(p => ({...p, immediate_action: e.target.value}))} rows={2} /></div>
             <div className="grid grid-cols-2 gap-3">
-              <div><Label>Ação Corretiva</Label><Textarea value={form.corrective_action} onChange={e => setForm(p => ({...p, corrective_action: e.target.value}))} rows={2} /></div>
-              <div><Label>Ação Preventiva</Label><Textarea value={form.preventive_action} onChange={e => setForm(p => ({...p, preventive_action: e.target.value}))} rows={2} /></div>
+              <div><Label htmlFor="qhse-corrective">Ação Corretiva</Label><Textarea id="qhse-corrective" value={form.corrective_action} onChange={e => setForm(p => ({...p, corrective_action: e.target.value}))} rows={2} /></div>
+              <div><Label htmlFor="qhse-preventive">Ação Preventiva</Label><Textarea id="qhse-preventive" value={form.preventive_action} onChange={e => setForm(p => ({...p, preventive_action: e.target.value}))} rows={2} /></div>
             </div>
-            <div><Label>Testemunhas</Label><Input value={form.witnesses} onChange={e => setForm(p => ({...p, witnesses: e.target.value}))} placeholder="Nomes" /></div>
+            <div><Label htmlFor="qhse-witnesses">Testemunhas</Label><Input id="qhse-witnesses" value={form.witnesses} onChange={e => setForm(p => ({...p, witnesses: e.target.value}))} placeholder="Nomes" /></div>
             <Button onClick={() => createIncident.mutate()} disabled={!form.title || createIncident.isPending} className="w-full">
               {createIncident.isPending ? 'Registrando...' : 'Registrar Incidente'}
             </Button>

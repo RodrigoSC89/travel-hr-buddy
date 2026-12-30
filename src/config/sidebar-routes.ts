@@ -20,7 +20,7 @@ import {
   Cpu, AlertTriangle,
   DollarSign, Leaf, ClipboardList, Cloud,
   Calendar, Radio, Globe,
-  Lock, Fuel, Layers, LayoutGrid, Repeat, Building2
+  Lock, Fuel, Layers, LayoutGrid, Repeat, Building2, ShieldAlert
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -140,7 +140,8 @@ export const SIDEBAR_ROUTES: SidebarGroup[] = [
       { label: "Indicadores (scorecard)", path: "/compliance?tab=scorecard", icon: BarChart3, emoji: "📊" },
       { label: "Agentes de auditoria", path: "/compliance?tab=audit-agents", icon: Bot, emoji: "🤖", badge: "IA" },
       { label: "Certificados", path: "/compliance?tab=certificates", icon: Award, emoji: "🏆" },
-      { label: "Matriz de risco", path: "/compliance?tab=risk-matrix", icon: Target, emoji: "🎯" },
+      { label: "Matriz e avaliação de riscos", path: "/compliance?tab=risk-matrix", icon: Target, emoji: "🎯" },
+      { label: "Incidentes QHSE", path: "/qhse-incidents", icon: ShieldAlert, emoji: "🚨" },
       { label: "Não conformidades e CAPAs", path: "/compliance?tab=ncs-capas", icon: AlertTriangle, emoji: "⚠️" },
       { label: "Regulamentações", path: "/compliance?tab=regulations", icon: BookOpen, emoji: "📖" },
       { label: "Auditorias marítimas", path: "/compliance?tab=audits", icon: ClipboardList, emoji: "📋", badge: "12" },

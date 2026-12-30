@@ -86,12 +86,14 @@ test.describe("ISM Audit Module", () => {
     await expect(page.getByRole("heading", { name: /ISM Code/i }).first()).toBeVisible({ timeout: 10000 });
   });
 
+  // ISM audits are registered in the Compliance hub (audits tab); the type is a native
+  // select labelled "Tipo de auditoria".
   test("create new audit", async ({ page }) => {
-    await page.goto("/audits/ism");
+    await page.goto("/compliance?tab=audits");
     await page.getByRole("button", { name: /Nova Auditoria|New Audit/i }).click();
-    await page.fill("#tipo", "Interna");
-    await page.click("text=Salvar");
-    await expect(page.getByText(/criada com sucesso|created successfully/i)).toBeVisible({ timeout: 5000 });
+    await page.getByLabel("Tipo de auditoria").selectOption("Interna");
+    await page.getByRole("button", { name: /Registrar auditoria/i }).click();
+    await expect(page.getByText(/registrada com sucesso|created successfully/i)).toBeVisible({ timeout: 5000 });
   });
 
   test("displays findings page", async ({ page }) => {

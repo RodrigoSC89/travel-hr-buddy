@@ -4,6 +4,7 @@
  */
 
 import { test, expect } from '@playwright/test';
+import { openSidebarGroup } from '../helpers/sidebar';
 
 test.describe('Risk Management - Critical Tests', () => {
   test.beforeEach(async ({ page }) => {
@@ -11,6 +12,9 @@ test.describe('Risk Management - Critical Tests', () => {
     // the fictitious account this test used to type in does not exist in any environment.
     await page.goto('/');
     await expect(page.locator('#main-content')).toBeVisible({ timeout: 15000 });
+    // Incidents, risks and audits live in the "Compliance" area of the side menu, which
+    // starts collapsed (one area open at a time).
+    await openSidebarGroup(page, /Expandir .*Compliance/);
   });
 
   test('Criar avaliação de risco', async ({ page }) => {
@@ -27,6 +31,9 @@ test.describe('Risk Management - Critical Tests', () => {
 
   test('Registrar tendência de risco', async ({ page }) => {
     await page.getByRole('link', { name: /riscos/i }).click();
+    // The menu link changes the URL before the lazy Compliance hub renders; wait for the
+    // risk page itself, otherwise tabs of the previous page are found and then unmounted.
+    await expect(page.getByText('Avaliações de risco', { exact: true })).toBeVisible({ timeout: 15000 });
     
     // Navigate to trends section
     const trendsTab = page.getByRole('tab', { name: /tendências/i });
@@ -41,6 +48,9 @@ test.describe('Risk Management - Critical Tests', () => {
 
   test('Listar alertas de risco', async ({ page }) => {
     await page.getByRole('link', { name: /riscos/i }).click();
+    // The menu link changes the URL before the lazy Compliance hub renders; wait for the
+    // risk page itself, otherwise tabs of the previous page are found and then unmounted.
+    await expect(page.getByText('Avaliações de risco', { exact: true })).toBeVisible({ timeout: 15000 });
     
     // Navigate to alerts section
     const alertsTab = page.getByRole('tab', { name: /alertas/i });
@@ -56,6 +66,9 @@ test.describe('Risk Management - Critical Tests', () => {
 
   test('Visualizar heatmap de risco', async ({ page }) => {
     await page.getByRole('link', { name: /riscos/i }).click();
+    // The menu link changes the URL before the lazy Compliance hub renders; wait for the
+    // risk page itself, otherwise tabs of the previous page are found and then unmounted.
+    await expect(page.getByText('Avaliações de risco', { exact: true })).toBeVisible({ timeout: 15000 });
     
     // Navigate to heatmap
     const heatmapTab = page.getByRole('tab', { name: /mapa|heatmap/i });
