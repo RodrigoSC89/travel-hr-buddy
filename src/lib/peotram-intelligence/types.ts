@@ -50,6 +50,8 @@ export interface LvDocument {
   sourceSha256: string;
   elements: LvElement[];
   importedAt: string;
+  /** Set when the file itself is a consultation draft ("Manter, Mudar ou Excluir?" column). */
+  consultationDraft?: boolean;
 }
 
 export type IssueSeverity = "erro" | "alerta" | "info";

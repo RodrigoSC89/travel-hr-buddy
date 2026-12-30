@@ -24,6 +24,10 @@ import { MemoryRunStore, runPreparation, type EvidenceProposal, type RunRecord }
 import { verifyProposal, type VerificationResult } from "@/lib/peotram-intelligence/verifier";
 import { currentDecisions, itemsCitingDocument, proposalHash, recordDecision, supersedeDecisions, DecisionRejectedError, type DecisionAction, type HumanDecision } from "@/lib/peotram-intelligence/decisions";
 import { buildDossier, buildSelfAssessmentWrites, writeCells } from "@/lib/peotram-intelligence/export";
+import { validateRuleSet, RuleSetBlockedError, type ScoringRuleSet } from "@/lib/peotram-intelligence/ruleset";
+import { verifyRuleSetExamples, type AuditScore } from "@/lib/peotram-intelligence/scoring";
+import type { LvDiff } from "@/lib/peotram-intelligence/lv-diff";
+import { PROMOTION_PHRASE, WorkspaceRuleError, allowedRole, buildDecisionTrailCsv, compareWithDraft, humanScore, promoteDraft } from "@/lib/peotram-intelligence/workspace";
 import type { ImportIssue, ItemGrade, LvDocument, LvItem, NcClass } from "@/lib/peotram-intelligence/types";
 
 const STATUS_LABEL: Record<string, string> = {
@@ -38,6 +42,9 @@ const STATUS_LABEL: Record<string, string> = {
 const STATUS_VARIANT: Record<string, "default" | "secondary" | "destructive" | "outline"> = {
   SUPPORTED: "default", PARTIAL: "secondary", NO_EVIDENCE: "outline", CONTRADICTORY: "destructive",
   NOT_APPLICABLE_PROPOSED: "outline", PHYSICAL_VERIFICATION_REQUIRED: "secondary", BLOCKED: "destructive",
+};
+const CHANGE_LABEL: Record<string, string> = {
+  incluido: "Novo", excluido: "Removido", alterado: "Alterado", renumerado: "Renumerado", ambiguo: "Ambíguo (conferir)", inalterado: "Inalterado",
 };
 const KINDS: DocumentKind[] = ["PROCEDIMENTO", "REGISTRO", "POLITICA", "PLANO", "RELATORIO", "CERTIFICADO", "OUTRO"];
 
@@ -93,6 +100,19 @@ export default function PeotramIntelligencePage() {
   const [revoking, setRevoking] = useState<{ id: string; reason: string } | null>(null);
   const [staleNotice, setStaleNotice] = useState<string | null>(null);
 
+  // Comparação com minuta (nunca usada para nota ou dossiê)
+  const [draftLv, setDraftLv] = useState<LvDocument | null>(null);
+  const [draftBytes, setDraftBytes] = useState<ArrayBuffer | null>(null);
+  const [draftIssues, setDraftIssues] = useState<ImportIssue[]>([]);
+  const [diffFilter, setDiffFilter] = useState<string>("MUDANCAS");
+  const [promotion, setPromotion] = useState({ phrase: "", reason: "" });
+  const [promotionMsg, setPromotionMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Regra de cálculo (dados versionados; ativação humana local)
+  const [ruleSet, setRuleSet] = useState<ScoringRuleSet | null>(null);
+  const [ruleSetMsg, setRuleSetMsg] = useState<string | null>(null);
+  const [ruleChecked, setRuleChecked] = useState(false);
+
   const items: LvItem[] = useMemo(() => lv?.elements.flatMap((e) => e.items) ?? [], [lv]);
   const current = useMemo(
     () => currentDecisions(history, Object.fromEntries(Object.entries(hashes).map(([k, h]) => [k, { hash: h }]))),
@@ -111,10 +131,19 @@ export default function PeotramIntelligencePage() {
 
   async function onLvFile(f: File) {
     setBusy(true);
-    setRun(null); setHistory([]); setSelected(null);
     try {
       const bytes = await f.arrayBuffer();
       const r = await importOfficialLv(bytes, f.name, { trustedSources: trusted });
+      if (r.document) {
+        try {
+          allowedRole(r.document, "VIGENTE");
+        } catch (e) {
+          // Refused: the current vigente LV, evidence and decisions stay as they were.
+          setLvIssues([...r.issues, { severity: "erro", code: "MINUTA_NAO_VIGENTE", message: e instanceof Error ? e.message : String(e) }]);
+          return;
+        }
+      }
+      setRun(null); setHistory([]); setSelected(null);
       setLv(r.document); setLvBytes(r.document ? bytes : null); setLvIssues(r.issues);
     } finally {
       setBusy(false);
@@ -146,6 +175,61 @@ export default function PeotramIntelligencePage() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function onDraftFile(f: File) {
+    setBusy(true); setPromotionMsg(null);
+    try {
+      const bytes = await f.arrayBuffer();
+      const r = await importOfficialLv(bytes, f.name, { trustedSources: trusted });
+      setDraftLv(r.document); setDraftBytes(r.document ? bytes : null); setDraftIssues(r.issues);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  /** Human, confirmed promotion of the comparison LV. Supersedes decisions; keeps history. */
+  function promote() {
+    setPromotionMsg(null);
+    if (!draftLv || !draftBytes) return;
+    try {
+      const next = promoteDraft(draftLv, {
+        actor: { id: actorId ?? "", kind: "human", isAuditor: isAuditor && !!actorId },
+        typedPhrase: promotion.phrase,
+        reason: promotion.reason,
+      });
+      const reason = `LV vigente substituída por ${next.sourceFileName}: ${promotion.reason.trim()}`;
+      setHistory((h) => supersedeDecisions(h, h.map((d) => d.item_id), reason));
+      setLv(next); setLvBytes(draftBytes); setLvIssues(draftIssues);
+      setDraftLv(null); setDraftBytes(null); setDraftIssues([]);
+      setRun(null); setProgress(null); setSelected(null); setPromotion({ phrase: "", reason: "" });
+      setStaleNotice("A LV vigente foi substituída. As decisões anteriores foram superadas (o histórico é mantido). Prepare as evidências novamente.");
+      setPromotionMsg({ ok: true, text: `${next.sourceFileName} agora é a LV vigente.` });
+    } catch (e) {
+      setPromotionMsg({ ok: false, text: e instanceof WorkspaceRuleError ? e.message : String(e) });
+    }
+  }
+
+  async function onRuleSetFile(f: File) {
+    setRuleChecked(false); setRuleSetMsg(null);
+    try {
+      const parsed = JSON.parse(await f.text()) as ScoringRuleSet;
+      // Imported rules always start unactivated, whatever the file says.
+      setRuleSet({ ...parsed, status: parsed.status === "RETIRED" ? "RETIRED" : "DRAFT", activation: undefined });
+    } catch {
+      setRuleSet(null);
+      setRuleSetMsg("Arquivo de regra inválido (JSON).");
+    }
+  }
+
+  function activateRuleSet() {
+    if (!ruleSet || !actorId || !isAuditor || !ruleChecked) return;
+    setRuleSet({ ...ruleSet, status: "ACTIVE", activation: { by: actorId, at: new Date().toISOString(), reference: "Ativação local (QA) após conferência dos exemplos" } });
+  }
+
+  function exportTrail() {
+    if (!lv) return;
+    saveAs(new Blob(["\uFEFF" + buildDecisionTrailCsv(lv, history)], { type: "text/csv;charset=utf-8" }), `trilha-decisoes-peotram_${vessel}_RASCUNHO_INTERNO.csv`);
   }
 
   async function startRun() {
@@ -233,6 +317,22 @@ export default function PeotramIntelligencePage() {
   const counts = Object.values(proposals).reduce<Record<string, number>>((a, p) => ({ ...a, [p.status]: (a[p.status] ?? 0) + 1 }), {});
   const docById = new Map(corpus.map((d) => [d.documentVersionId, d]));
 
+  const diff: LvDiff | null = useMemo(() => (lv && draftLv ? compareWithDraft(lv, draftLv) : null), [lv, draftLv]);
+  const diffRows = diff?.changes.filter((c) => diffFilter === "TODOS" || (diffFilter === "MUDANCAS" ? c.kind !== "inalterado" : c.kind === diffFilter)) ?? [];
+  const ruleIssues = ruleSet ? validateRuleSet(ruleSet, lv ?? undefined) : [];
+  const ruleExamples = ruleSet ? verifyRuleSetExamples(ruleSet) : [];
+  const ruleReady = !!ruleSet && ruleExamples.length > 0 && ruleExamples.every((r) => r.pass) && !ruleIssues.some((i) => i.severity === "erro");
+  let score: AuditScore | null = null;
+  let scoreBlocked: string | null = null;
+  if (lv) {
+    try {
+      score = humanScore(lv, "VIGENTE", current, ruleSet);
+    } catch (e) {
+      scoreBlocked = e instanceof RuleSetBlockedError || e instanceof WorkspaceRuleError ? e.message : String(e);
+    }
+  }
+  const pct = (v: number | null) => (v === null ? "—" : `${(v * 100).toFixed(2).replace(".", ",")}%`);
+
   return (
     <div className="container mx-auto max-w-7xl space-y-6 p-4 md:p-6">
       <header className="space-y-2">
@@ -248,9 +348,14 @@ export default function PeotramIntelligencePage() {
         </Alert>
       </header>
 
+      <label className="flex items-center gap-2 rounded-md border p-3 text-sm">
+        <input type="checkbox" checked={isAuditor} onChange={(e) => setIsAuditor(e.target.checked)} data-testid="auditor-checkbox" />
+        Sou o auditor responsável por este escopo e respondo pelas decisões (QA local: o papel ainda não é conferido no servidor).
+      </label>
+
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2"><FileSpreadsheet className="h-5 w-5" />1. Lista de verificação oficial</CardTitle>
+          <CardTitle className="flex items-center gap-2"><FileSpreadsheet className="h-5 w-5" />1. Lista de verificação vigente</CardTitle>
           <CardDescription>Importe a planilha de autoavaliação baixada do Canal do Fornecedor. O texto oficial é preservado sem alteração.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -272,6 +377,89 @@ export default function PeotramIntelligencePage() {
             </p>
           )}
           <IssueList issues={lvIssues} />
+          {lv && (
+            <details className="rounded-md border p-3 text-sm" data-testid="lv-elements">
+              <summary className="cursor-pointer font-medium">Requisitos por elemento ({lv.elements.length})</summary>
+              <ul className="mt-2 space-y-2">
+                {lv.elements.map((el) => (
+                  <li key={el.number}>
+                    <details>
+                      <summary className="cursor-pointer">Elemento {el.number} — {el.name} · {el.items.length} itens</summary>
+                      <ol className="mt-1 space-y-1 pl-4">
+                        {el.items.map((i) => <li key={i.id}><span className="font-mono">{i.id}</span> {i.requirement}</li>)}
+                      </ol>
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
+        </CardContent>
+      </Card>
+
+      <Card data-testid="lv-comparison">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2"><FileSpreadsheet className="h-5 w-5" />Comparar com minuta (não vigente)</CardTitle>
+          <CardDescription>Carregue uma minuta em consulta ou uma nova revisão para ver o que muda. Ela não é usada para evidências, decisões, nota nem dossiê.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-3">
+          <div className="space-y-1">
+            <Label htmlFor="draft-file">Planilha para comparação (.xlsx)</Label>
+            <Input id="draft-file" type="file" accept=".xlsx" disabled={busy} onChange={(e) => e.target.files?.[0] && onDraftFile(e.target.files[0])} />
+          </div>
+          <IssueList issues={draftIssues} />
+          {draftLv && (
+            <div className="space-y-3">
+              <p className="flex flex-wrap items-center gap-2 text-sm">
+                <Badge variant="destructive">Minuta / não vigente</Badge>
+                {draftLv.sourceFileName} · {draftLv.elements.length} elementos · {draftLv.elements.reduce((n, e) => n + e.items.length, 0)} itens
+                {draftLv.consultationDraft && <Badge variant="outline">Minuta em consulta</Badge>}
+              </p>
+              {!lv && <p className="text-sm text-muted-foreground">Importe a LV vigente acima para ver a comparação.</p>}
+              {diff && (
+                <>
+                  <div className="flex flex-wrap gap-2" aria-label="Resumo da comparação">
+                    {(["incluido", "excluido", "alterado", "renumerado", "ambiguo", "inalterado"] as const).map((k) => (
+                      <Badge key={k} variant="secondary" data-testid={`diff-${k}`}>{CHANGE_LABEL[k]}: {diff.summary[k]}</Badge>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {["MUDANCAS", "TODOS", "incluido", "excluido", "alterado", "renumerado", "ambiguo"].map((f) => (
+                      <Button key={f} size="sm" variant={diffFilter === f ? "default" : "outline"} onClick={() => setDiffFilter(f)}>
+                        {f === "MUDANCAS" ? "Só mudanças" : f === "TODOS" ? "Todos" : CHANGE_LABEL[f]}
+                      </Button>
+                    ))}
+                  </div>
+                  <ul className="max-h-80 divide-y overflow-auto rounded-md border text-sm" aria-label="Itens comparados">
+                    {diffRows.map((c) => (
+                      <li key={`${c.kind}-${c.id}`} className="space-y-1 p-2">
+                        <p><Badge variant="outline">{CHANGE_LABEL[c.kind]}</Badge> <span className="font-mono">{c.id}</span>{c.previousIds?.length ? ` (antes: ${c.previousIds.join(", ")})` : ""}</p>
+                        {c.kind === "alterado" || c.kind === "renumerado" ? (
+                          <>
+                            <p className="text-muted-foreground">Vigente: {c.before?.requirement}</p>
+                            <p>Minuta: {c.after?.requirement}</p>
+                          </>
+                        ) : <p className={c.kind === "excluido" ? "text-muted-foreground line-through" : ""}>{(c.after ?? c.before)?.requirement}</p>}
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              <div className="space-y-2 rounded-md border border-destructive/40 p-3" data-testid="lv-promotion">
+                <p className="text-sm font-medium">Definir esta planilha como LV vigente</p>
+                <p className="text-xs text-muted-foreground">
+                  Só o auditor responsável, depois da publicação oficial. As decisões atuais serão superadas e as evidências precisarão ser preparadas de novo.
+                  Minuta em consulta nunca pode ser definida como vigente.
+                </p>
+                <div className="grid gap-2 md:grid-cols-2">
+                  <Input aria-label="Confirmação" placeholder={`Digite ${PROMOTION_PHRASE}`} value={promotion.phrase} onChange={(e) => setPromotion({ ...promotion, phrase: e.target.value })} />
+                  <Input aria-label="Motivo da troca" placeholder="Motivo (ex.: publicação oficial da nova LV)" value={promotion.reason} onChange={(e) => setPromotion({ ...promotion, reason: e.target.value })} />
+                </div>
+                <Button variant="destructive" size="sm" onClick={promote}>Definir como vigente</Button>
+              </div>
+            </div>
+          )}
+          {promotionMsg && <p role="status" className={promotionMsg.ok ? "text-sm text-green-700 dark:text-green-400" : "text-sm text-destructive"}>{promotionMsg.text}</p>}
         </CardContent>
       </Card>
 
@@ -363,10 +551,6 @@ export default function PeotramIntelligencePage() {
             <CardDescription>Requisito oficial à esquerda, proposta e citações à direita. Ausência de evidência não é não conformidade: é lacuna a investigar.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={isAuditor} onChange={(e) => setIsAuditor(e.target.checked)} />
-              Sou o auditor responsável por este escopo e respondo pelas decisões (QA local: o papel ainda não é conferido no servidor).
-            </label>
             <div className="flex flex-wrap gap-2">
               {["TODOS", "PENDENTES", "DECIDIDOS", ...Object.keys(STATUS_LABEL)].map((f) => (
                 <Button key={f} size="sm" variant={filter === f ? "default" : "outline"} onClick={() => setFilter(f)}>{STATUS_LABEL[f] ?? f.charAt(0) + f.slice(1).toLowerCase()}</Button>
@@ -378,7 +562,7 @@ export default function PeotramIntelligencePage() {
                   <li key={i.id}>
                     <button className={`flex w-full items-center justify-between gap-2 px-3 py-2 text-left hover:bg-muted ${selected === i.id ? "bg-muted font-medium" : ""}`} onClick={() => { setSelected(i.id); setDecisionMsg(null); }}>
                       <span>{i.id}</span>
-                      <span className="text-xs text-muted-foreground">{current[i.id] ? "✔ decidido" : STATUS_LABEL[proposals[i.id]?.status] ?? "—"}</span>
+                      <span className="text-xs text-muted-foreground">{current[i.id] ? "✔ decidido" : proposals[i.id] ? `proposto pela IA · ${STATUS_LABEL[proposals[i.id].status] ?? proposals[i.id].status}` : "—"}</span>
                     </button>
                   </li>
                 ))}
@@ -415,15 +599,16 @@ export default function PeotramIntelligencePage() {
                     {selProposal.gaps.length > 0 && <div><h4 className="font-medium">Lacunas</h4><ul className="list-disc pl-5">{selProposal.gaps.map((g, k) => <li key={k}>{g}</li>)}</ul></div>}
 
                     <div className="space-y-2 border-t pt-3">
+                      {!current[sel.id] && <p className="text-xs"><Badge variant="outline">Proposto pela IA</Badge> aguardando decisão humana; não entra na nota.</p>}
                       {current[sel.id] && <p className="text-xs">Decisão vigente: <strong>{current[sel.id].action}</strong>{current[sel.id].grade !== undefined ? ` · nota ${current[sel.id].grade}` : ""}</p>}
                       <div className="grid gap-2 md:grid-cols-3">
                         <select aria-label="Ação" className="h-10 rounded-md border bg-background px-2" value={action} onChange={(e) => setAction(e.target.value as DecisionAction)}>
-                          <option value="APROVAR_PROPOSTA">Aprovar proposta</option>
+                          <option value="APROVAR_PROPOSTA">Aceitar proposta</option>
                           <option value="REJEITAR">Rejeitar</option>
+                          <option value="REPROCESSAR">Pedir ajuste (reprocessar)</option>
                           <option value="SOLICITAR_DOCUMENTO">Solicitar documento</option>
                           <option value="SOLICITAR_VERIFICACAO_FISICA">Solicitar verificação a bordo</option>
                           <option value="CONFIRMAR_NA">Confirmar N/A</option>
-                          <option value="REPROCESSAR">Reprocessar</option>
                         </select>
                         <select aria-label="Nota" className="h-10 rounded-md border bg-background px-2" value={grade} disabled={action !== "APROVAR_PROPOSTA"} onChange={(e) => setGrade(e.target.value)}>
                           <option value="">Nota (opcional)</option>
@@ -434,7 +619,7 @@ export default function PeotramIntelligencePage() {
                           {["CONFORME", "EXCELENCIA", "A", "B", "C", "D"].map((c) => <option key={c} value={c}>{c}</option>)}
                         </select>
                       </div>
-                      <Textarea aria-label="Justificativa" placeholder="Justificativa (obrigatória para rejeitar ou confirmar N/A)" value={justification} onChange={(e) => setJustification(e.target.value)} />
+                      <Textarea aria-label="Justificativa" placeholder="Justificativa (obrigatória para rejeitar, pedir ajuste ou confirmar N/A)" value={justification} onChange={(e) => setJustification(e.target.value)} />
                       <Button onClick={() => decide(selProposal)}>Registrar decisão</Button>
                       {decisionMsg && <p className={decisionMsg.ok ? "text-green-700 dark:text-green-400" : "text-destructive"} role="status">{decisionMsg.text}</p>}
                     </div>
@@ -446,15 +631,67 @@ export default function PeotramIntelligencePage() {
         </Card>
       )}
 
+      {lv && (
+        <Card data-testid="peotram-score">
+          <CardHeader>
+            <CardTitle>5. Nota (aderência ADT) — só decisões humanas</CardTitle>
+            <CardDescription>Calculada sobre a LV vigente com a regra de cálculo importada e ativada por você. Propostas da IA sem decisão não contam; a minuta nunca conta.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 text-sm">
+            <div className="space-y-1">
+              <Label htmlFor="ruleset-file">Regra de cálculo (.json, transcrita da metodologia oficial)</Label>
+              <Input id="ruleset-file" type="file" accept=".json" onChange={(e) => e.target.files?.[0] && onRuleSetFile(e.target.files[0])} />
+              {ruleSetMsg && <p className="text-destructive">{ruleSetMsg}</p>}
+            </div>
+            {ruleSet && (
+              <div className="space-y-2 rounded-md border p-3">
+                <p className="flex flex-wrap items-center gap-2">
+                  <strong>{ruleSet.title}</strong>
+                  <Badge variant={ruleSet.status === "ACTIVE" ? "default" : "secondary"}>{ruleSet.status === "ACTIVE" ? "Ativa" : "Não ativada"}</Badge>
+                  {ruleSet.source.license !== "CONFIRMED" && <Badge variant="outline">Direito de uso pendente</Badge>}
+                </p>
+                {ruleIssues.length > 0 && <ul>{ruleIssues.map((i, k) => <li key={k} className={i.severity === "erro" ? "text-destructive" : "text-amber-600 dark:text-amber-400"}>{i.message}</li>)}</ul>}
+                <p>Exemplos oficiais conferidos: {ruleExamples.filter((r) => r.pass).length} de {ruleExamples.length}</p>
+                {ruleSet.status !== "ACTIVE" && (
+                  <div className="space-y-2">
+                    <label className="flex items-center gap-2">
+                      <input type="checkbox" checked={ruleChecked} onChange={(e) => setRuleChecked(e.target.checked)} />
+                      Conferi a origem da regra e os exemplos oficiais.
+                    </label>
+                    <Button size="sm" onClick={activateRuleSet} disabled={!ruleReady || !ruleChecked || !isAuditor || !actorId}>Ativar regra</Button>
+                    {!isAuditor && <p className="text-xs text-muted-foreground">Só o auditor responsável ativa a regra.</p>}
+                    {ruleSet && !ruleReady && <p className="text-xs text-destructive">A regra só pode ser ativada com todos os exemplos conferidos e sem erros.</p>}
+                  </div>
+                )}
+                {ruleSet.activation && <p className="text-xs text-muted-foreground">Ativada por {ruleSet.activation.by} em {ruleSet.activation.at}.</p>}
+              </div>
+            )}
+            {scoreBlocked && <p className="text-muted-foreground" data-testid="score-blocked">{scoreBlocked}</p>}
+            {score && (
+              <div className="space-y-2">
+                <p className="text-lg" data-testid="score-adt">ADT parcial: <strong>{pct(score.adt)}</strong></p>
+                <p data-testid="score-pending">{score.pendingItems.length} item(ns) aplicáveis sem decisão humana{score.complete ? " — avaliação completa" : " — nota provisória"}.</p>
+                <table className="w-full text-left text-xs">
+                  <thead><tr><th>Elemento</th><th>Peso</th><th>Aplicáveis</th><th>Decididos</th><th>Aderência</th></tr></thead>
+                  <tbody>{score.elements.map((e) => <tr key={e.element}><td>{e.element}</td><td>{e.weight}</td><td>{e.applicableItems}</td><td>{e.gradedItems}</td><td>{pct(e.adherence)}</td></tr>)}</tbody>
+                </table>
+                <p className="text-xs text-muted-foreground">Rascunho interno: não é nota oficial Petrobras.</p>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
       {run && lv && (
         <Card>
           <CardHeader>
-            <CardTitle>5. Exportação (rascunho interno)</CardTitle>
+            <CardTitle>6. Exportação (rascunho interno)</CardTitle>
             <CardDescription>Preenche a sua cópia da planilha oficial só com decisões do auditor (nota, classificação, evidências). As demais células ficam intactas.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-wrap gap-2">
             <Button onClick={exportWorkbook}><FileSpreadsheet className="mr-2 h-4 w-4" />Planilha preenchida ({Object.keys(current).length} decididos)</Button>
             <Button variant="outline" onClick={exportDossier}><FileText className="mr-2 h-4 w-4" />Dossiê de evidências</Button>
+            <Button variant="outline" onClick={exportTrail} disabled={!history.length}><FileText className="mr-2 h-4 w-4" />Trilha de decisões (.csv)</Button>
           </CardContent>
         </Card>
       )}
