@@ -159,26 +159,9 @@ const SECTIONS = [
 ];
 
 export const PeoDpManager: React.FC = () => {
-  const [plans, setPlans] = useState<DPPlan[]>([
-    {
-      id: "plan-1",
-      vessel_name: "PSV Atlantic Explorer",
-      vessel_type: "PSV",
-      dp_class: "DP2",
-      status: "in_review",
-      created_at: new Date("2024-01-15"),
-      updated_at: new Date(),
-      sections: {
-        management: { completed: 12, total: 15, status: "in_progress", last_updated: new Date() },
-        training: { completed: 8, total: 10, status: "in_progress", last_updated: new Date() },
-        procedures: { completed: 15, total: 20, status: "in_progress", last_updated: new Date() },
-        operation: { completed: 18, total: 18, status: "completed", last_updated: new Date() },
-        maintenance: { completed: 10, total: 12, status: "in_progress", last_updated: new Date() },
-        testing: { completed: 0, total: 8, status: "pending", last_updated: new Date() }
-      },
-      overall_compliance: 73
-    }
-  ]);
+  // No PEO-DP plan is loaded from the database on this screen: start empty instead of a
+  // fictitious sample vessel.
+  const [plans] = useState<DPPlan[]>([]);
 
   const [audits, setAudits] = useState<PEODPAudit[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<DPPlan | null>(plans[0] || null);
@@ -198,7 +181,10 @@ export const PeoDpManager: React.FC = () => {
 
   const handleWizardComplete = async (data: Record<string, unknown>) => {
     setIsWizardOpen(false);
-    toast.success("Plano PEO-DP criado com sucesso!");
+    // The wizard result is not persisted anywhere yet: say so instead of claiming creation.
+    toast.warning("Plano PEO-DP não foi salvo", {
+      description: "O cadastro de planos ainda não grava no banco. Nenhum plano foi criado.",
+    });
   };
 
   const handleStartAudit = () => {
@@ -213,7 +199,9 @@ export const PeoDpManager: React.FC = () => {
 
   const handleAuditSave = (items: PEODPAuditItem[], score: number) => {
     logger.debug("Audit saved:", { items, score });
-    toast.success("Auditoria salva como rascunho");
+    toast.warning("Rascunho não salvo no banco", {
+      description: "Esta auditoria fica apenas nesta sessão do navegador.",
+    });
   };
 
   const handleAuditComplete = (items: PEODPAuditItem[], score: number) => {
@@ -236,7 +224,9 @@ export const PeoDpManager: React.FC = () => {
 
     setAudits(prev => [newAudit, ...prev]);
     setActiveAudit(null);
-    toast.success(`Auditoria concluída com score ${score}%`);
+    toast.success(`Auditoria concluída com score ${score}%`, {
+      description: "Registrada apenas nesta sessão do navegador (não gravada no banco).",
+    });
   };
 
   const handleChecklistSave = (version: PEODPChecklistVersion) => {
@@ -265,52 +255,15 @@ export const PeoDpManager: React.FC = () => {
     return (section.completed / section.total) * 100;
   };
 
-  // ASOG Status State
-  const [asogStatus, setAsogStatus] = useState<"green" | "blue" | "yellow" | "red">("green");
-  
-  const handleAsogStatusChange = (status: "green" | "blue" | "yellow" | "red") => {
-    setAsogStatus(status);
-    const statusLabels = {
-      green: "Operações Normais",
-      blue: "Advisory", 
-      yellow: "Degradado",
-      red: "Emergência"
-    };
-    toast.success(`ASOG Status alterado para ${statusLabels[status]}`);
-  };
-
-  const handleAcknowledgeAlert = () => {
-    toast.success("Alerta reconhecido e registrado no logbook");
-  };
-
   return (
     <div className="space-y-6">
-      {/* ASOG Status Display - Always visible at top */}
-      <ASOGStatusDisplay 
-        compact 
-        data={{
-          status: asogStatus,
-          statusLabel: asogStatus.toUpperCase(),
-          statusDescription: asogStatus === "green" ? "Operações Normais" : 
-                            asogStatus === "blue" ? "Advisory" : 
-                            asogStatus === "yellow" ? "Degradado" : "Emergência",
-          environmentalLimits: {
-            windSpeed: { current: 12, limit: 25, unit: "kt" },
-            waveHeight: { current: 1.8, limit: 3.5, unit: "m" },
-            current: { current: 0.8, limit: 2.0, unit: "kt" },
-            visibility: { current: 8, limit: 2, unit: "nm" }
-          },
-          systems: [
-            { id: "dp-1", name: "DP System 1", status: "operational", redundancy: 100 },
-            { id: "dp-2", name: "DP System 2", status: "operational", redundancy: 100 }
-          ],
-          lastUpdate: new Date(),
-          vesselName: selectedPlan?.vessel_name || "PSV Atlantic Explorer",
-          dpClass: selectedPlan?.dp_class || "DP2"
-        }}
-        onStatusChange={handleAsogStatusChange}
-        onAcknowledgeAlert={handleAcknowledgeAlert}
-      />
+      {/* ASOG: no environmental/DP telemetry is connected, so no live values are shown. */}
+      <Card data-testid="asog-no-telemetry">
+        <CardContent className="p-4 text-sm text-muted-foreground">
+          ASOG: sem telemetria ambiental e de sistemas DP conectada. Limites e status não são exibidos
+          sem leitura real.
+        </CardContent>
+      </Card>
       
       {/* Stats Overview */}
       <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
@@ -347,11 +300,15 @@ export const PeoDpManager: React.FC = () => {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <div className={`text-3xl font-bold ${getComplianceColor(
-              plans.reduce((sum, p) => sum + p.overall_compliance, 0) / plans.length
-            )}`}>
-              {Math.round(plans.reduce((sum, p) => sum + p.overall_compliance, 0) / plans.length)}%
-            </div>
+            {plans.length === 0 ? (
+              <div className="text-3xl font-bold">—</div>
+            ) : (
+              <div className={`text-3xl font-bold ${getComplianceColor(
+                plans.reduce((sum, p) => sum + p.overall_compliance, 0) / plans.length
+              )}`}>
+                {Math.round(plans.reduce((sum, p) => sum + p.overall_compliance, 0) / plans.length)}%
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -632,13 +589,21 @@ export const PeoDpManager: React.FC = () => {
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
+                {plans.length === 0 && (
+                  <p data-testid="empty-state" className="text-sm text-muted-foreground py-6 text-center">
+                    Nenhum plano PEO-DP registrado.
+                  </p>
+                )}
                 {plans.map((plan) => (
                   <div
                     key={plan.id}
                     className={`p-4 border rounded-lg cursor-pointer transition-colors ${
                       selectedPlan?.id === plan.id ? "bg-primary/5 border-primary" : "hover:bg-muted/50"
                     }`}
+                    role="button"
+                    tabIndex={0}
                     onClick={() => setSelectedPlan(plan)}
+                    onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setSelectedPlan(plan); } }}
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-3">

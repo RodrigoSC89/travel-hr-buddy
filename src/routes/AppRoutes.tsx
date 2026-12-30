@@ -36,8 +36,11 @@ export const AppRoutes = () => (
     {/* ============================================ */}
     {/* AUTHENTICATED ROUTES */}
     {/* ============================================ */}
+    {/* "/" redirects before the layout mounts: inside the layout the header first painted
+        with no breadcrumbs at "/" and then shifted when /command rendered (CLS ~0.11). */}
+    <Route path="/" element={<ProtectedRoute><Navigate to="/command" replace /></ProtectedRoute>} />
+    <Route path="/dashboard" element={<ProtectedRoute><Navigate to="/command" replace /></ProtectedRoute>} />
     <Route element={<ProtectedRoute><AuthenticatedLayout /></ProtectedRoute>}>
-      <Route path="/" element={<Navigate to="/command" replace />} />
       
       {/* Catálogo "Todos os módulos" — every feature, searchable, grouped by area */}
       <Route path="/modulos" element={<Pages.ModuleCatalogPage />} />
@@ -443,7 +446,6 @@ export const AppRoutes = () => (
       <Route path="/approval-workflow" element={<Navigate to="/workbench?section=approvals" replace />} />
       
       {/* ======== DASHBOARD ALIASES ======== */}
-      <Route path="/dashboard" element={<Navigate to="/command" replace />} />
       <Route path="/executive-dashboard" element={<Navigate to="/command" replace />} />
       <Route path="/system-overview" element={<Navigate to="/command" replace />} />
       <Route path="/analytics" element={<Pages.AnalyticsCommandCenter />} />

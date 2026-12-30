@@ -13,15 +13,35 @@ import { test, expect } from "@playwright/test";
  * the layout itself; the pixel tolerance is unchanged.
  */
 const VOLATILE_STYLE =
-  '[data-testid="proactive-alerts-banner"], [data-sonner-toaster], [aria-label="Abrir Copilot IA"] { display: none !important; }';
+  '[data-testid="proactive-alerts-banner"], [data-sonner-toaster], [aria-label="Abrir Copilot IA"], [aria-label="Abrir assistente AI"] { display: none !important; }' +
+  // Live strip and context chips: contents hidden, size kept. A mask box drawn over them
+  // sat on a fractional y (142.7 px) and its antialiased edge row changed between runs.
+  ' [data-testid="operational-pulse-strip"] *, [data-testid="smart-context-actions"] * { visibility: hidden !important; }';
+/**
+ * Clock and relative times change between runs and so does their width, which moved the
+ * mask box itself. Replace their digits with 0 (same glyph width in tabular figures) so the
+ * masked boxes keep one size. Only these time strings are touched.
+ */
+const normalizeClockText = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => {
+    const patterns = [
+      /Atualizado:?\s*\d{1,2}:\d{2}/,
+      /(há|ha)\s+(cerca de |mais de |quase |menos de )?(um|uma|\d+)\s+(segundo|minuto|hora|dia|mes|mês|ano)/i,
+      /\d+\s*(s|min|h|d)\s+atrás/,
+      /\b\d{1,2}:\d{2}(:\d{2})?\b/,
+    ];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    let n: Node | null;
+    while ((n = walker.nextNode())) {
+      const t = n.nodeValue ?? "";
+      if (patterns.some((re) => re.test(t))) n.nodeValue = t.replace(/\d/g, "0");
+    }
+  });
 const volatileMasks = (page: import("@playwright/test").Page) => [
   page.getByText(/Atualizado:?\s*\d{1,2}:\d{2}/),
   page.getByText(/(há|ha)\s+(cerca de |mais de |quase |menos de )?(um|uma|\d+)\s+(segundo|minuto|hora|dia|mes|mês|ano)/i),
   page.getByText(/\d+\s*(s|min|h|d)\s+atrás/),
-  // Live counts (refetched every 30 s); other specs create records in the same QA database
-  page.getByTestId("operational-pulse-strip"),
-  // Context suggestions are recomputed from live data and re-render after load
-  page.getByTestId("smart-context-actions"),
+  // The live strip and context chips are hidden via VOLATILE_STYLE (contents, not size).
 ];
 
 /** Waits until the document height has not changed for 1 s (at most 10 s), so a full-page
@@ -72,6 +92,7 @@ test.describe("UI Visual Validation", () => {
         // mask boxes and sometimes appeared in the image.
         await page.addStyleTag({ content: VOLATILE_STYLE });
         await waitForStableLayout(page);
+        await normalizeClockText(page);
         
         // Check for horizontal scroll (shouldn't exist)
         const hasHorizontalScroll = await page.evaluate(() => {
@@ -224,6 +245,7 @@ test.describe("UI Visual Validation", () => {
         // mask boxes and sometimes appeared in the image.
         await page.addStyleTag({ content: VOLATILE_STYLE });
         await waitForStableLayout(page);
+        await normalizeClockText(page);
         
         // Check navigation
         const nav = page.locator("nav").first();

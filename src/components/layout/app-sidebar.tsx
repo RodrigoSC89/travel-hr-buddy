@@ -12,13 +12,12 @@
  */
 import React, { useState, useMemo, useCallback } from "react";
 import { useTranslation } from "react-i18next";
-import { useSidebarActions } from "@/hooks/use-sidebar-actions";
 import { 
   ChevronDown, LogOut, Search, Star, Clock, X,
   Sparkles, Wifi, WifiOff
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import nautiLogo from "@/assets/nauti-one-logo.png";
 import { usePermissions } from "@/hooks/use-permissions";
 import { useOrganization } from "@/contexts/OrganizationContext";
@@ -136,7 +135,6 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
   const navigate = useNavigate();
   const location = useLocation();
   const { getRoleDisplayName, userRole } = usePermissions();
-  const { handleNavigation } = useSidebarActions();
   const { currentBranding } = useOrganization();
   const { signOut } = useAuth();
   const { t } = useTranslation();
@@ -177,13 +175,15 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
     if (group) setOpenItems(prev => (prev.includes(group.title) ? prev : [...prev, group.title]));
   }, [activePath]);
 
-  const handleItemClick = (url: string) => {
-    handleNavigation(url);
+  // Bookkeeping after a sidebar link is followed (the <Link> itself navigates, so
+  // middle-click / open-in-new-tab keep working).
+  const handleLinkFollowed = (url: string) => {
     addRecent(url);
     onItemChange?.(url);
     setSearchQuery("");
     if (isMobile) setOpenMobile(false);
   };
+
 
   // All items flat for search
   // (respects group/item role restrictions so admin entries never leak into search)
@@ -264,9 +264,9 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
           />
         )}
         
-        <button
-          type="button"
-          onClick={() => handleItemClick(item.path)}
+        <Link
+          to={item.path.startsWith("/") ? item.path : `/${item.path}`}
+          onClick={() => handleLinkFollowed(item.path)}
           className="flex h-full min-w-0 flex-1 items-center gap-2.5 text-left outline-none cursor-pointer"
           aria-label={t('sidebar.navigateTo', { label: item.label })}
           aria-current={active ? "page" : undefined}
@@ -286,7 +286,7 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
               {item.badge}
             </Badge>
           )}
-        </button>
+        </Link>
         {showPin && (
           <button
             type="button"
@@ -379,6 +379,7 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
 
       {/* Content */}
       <SidebarContent>
+        <nav aria-label={t('sidebar.mainNavigation', { defaultValue: 'Navegação principal' })} className="flex min-h-0 flex-1 flex-col">
         <ScrollArea className="flex-1 overflow-hidden">
           {/* Search results */}
           {filteredItems && !collapsed && (
@@ -486,6 +487,7 @@ export function AppSidebar({ activeItem, onItemChange }: AppSidebarProps) {
           )}
 
         </ScrollArea>
+        </nav>
       </SidebarContent>
 
       {/* Footer - Premium */}

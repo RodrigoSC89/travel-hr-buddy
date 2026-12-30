@@ -2,19 +2,12 @@
  * Auth Page - PATCH v29 Cinematic Deep Ocean Login
  * Login, Signup, Password Recovery + OAuth + System Overview
  */
-import React, { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { shouldRenderDecorative3D } from "@/lib/device-capabilities";
 import { isCorruptedStoredSession } from "@/lib/auth/stored-session";
 
-// Evaluated once per page load: slow/satellite links skip the 3D background
-const renderOcean3D = shouldRenderDecorative3D();
-
-const OceanScene = lazy(() =>
-  import("@/components/3d/OceanScene").then(m => ({ default: m.OceanScene }))
-);
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -389,13 +382,8 @@ const Auth: React.FC = () => {
 
   return (
     <div className="min-h-screen min-h-dvh flex items-center justify-center p-3 sm:p-6 overflow-hidden relative" style={{ background: '#040a18' }}>
-      {/* === 3D OCEAN SCENE BACKGROUND === */}
-      {renderOcean3D && (
-        <Suspense fallback={null}>
-          <OceanScene className="opacity-40" />
-        </Suspense>
-      )}
-
+      {/* Static background only: the sign-in page must stay light on satellite links, so the
+          decorative 3D ocean (three.js) is not loaded here. The gradients below draw it. */}
       {/* === CINEMATIC DEEP OCEAN OVERLAYS === */}
       <div className="absolute inset-0 pointer-events-none overflow-hidden">
         

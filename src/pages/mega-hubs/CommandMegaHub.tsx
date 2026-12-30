@@ -34,7 +34,7 @@ import { toast } from 'sonner';
 import { CrossModulePanel } from '@/components/integration';
 import { HubModulesBrowser } from '@/components/ui/HubModulesBrowser';
 import { COMMAND_ABSORBED, COMMAND_TAB_MODULES } from '@/lib/hub-absorbed-modules';
-import { TabTriggerWithModules } from '@/components/ui/TabTriggerWithModules';
+import { TabTriggerWithModules, ModuleLauncherButton } from '@/components/ui/TabTriggerWithModules';
 import { ModuleLauncherModal } from '@/components/ui/ModuleLauncherModal';
 import { SubTabSelector } from '@/components/ui/SubTabSelector';
 
@@ -272,7 +272,7 @@ export default function CommandMegaHub() {
       {/* Tabs Navigation */}
       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full">
         <div className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-[73px] z-10">
-          <div className="container">
+          <div className="container flex items-start gap-2">
             <TabsList className="h-auto flex-wrap bg-transparent gap-1.5 justify-start py-2">
               {tabConfig.map((tab) => (
                 <TabTriggerWithModules
@@ -282,10 +282,10 @@ export default function CommandMegaHub() {
                   icon={tab.icon}
                   modules={COMMAND_TAB_MODULES[tab.id] || []}
                   onModuleSelect={(moduleId) => setSearchParams({ tab: 'modules', module: moduleId })}
-                  onOpenLauncher={() => setLauncherOpen(true)}
                 />
               ))}
             </TabsList>
+            <ModuleLauncherButton onClick={() => setLauncherOpen(true)} />
           </div>
         </div>
 

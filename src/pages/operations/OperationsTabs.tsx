@@ -7,14 +7,11 @@ import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import { PremiumCard } from "@/components/ui/PremiumCard";
 import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 import {
-  Ship, Users, Activity, BarChart3, Navigation, Gauge, AlertCircle,
-  Brain, CheckCircle2, Bell, Fuel, Anchor, ArrowUpRight, ArrowDownRight,
-  Sparkles, ShieldCheck, Lightbulb, AlertTriangle, DollarSign,
-  PieChart, TrendingUp, Zap, Eye, Play, Loader2
+  Activity, BarChart3, Navigation, Gauge, AlertCircle, Brain, CheckCircle2, Bell, Fuel, Anchor, Sparkles, Lightbulb, AlertTriangle, PieChart, TrendingUp, Zap, Eye, Play, Loader2
 } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
@@ -22,13 +19,14 @@ import {
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend
 } from "recharts";
 import type { OperationsData, Insight } from "./types";
-import { CHART_COLORS, stagger, tabFade, trends } from "./types";
+import { CHART_COLORS, stagger, tabFade } from "./types";
+import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 
 // ─── Overview Tab ────────────────────────────────
 interface OverviewTabProps {
   performanceData: { day: string; efficiency: number; fuel: number; voyages: number }[];
   vesselDistribution: { name: string; value: number; color: string }[];
-  businessKpis: { title: string; value: string; change: string; trend: string; icon: React.ElementType }[];
+  businessKpis: { title: string; icon: React.ElementType }[];
 }
 
 export function OverviewTab({ performanceData, vesselDistribution, businessKpis }: OverviewTabProps) {
@@ -40,6 +38,11 @@ export function OverviewTab({ performanceData, vesselDistribution, businessKpis 
             <BarChart3 className="h-5 w-5 text-primary" />
             <h3 className="font-semibold">Performance Semanal</h3>
           </div>
+          {performanceData.length === 0 ? (
+            <div data-testid="empty-state" className="h-72 flex items-center justify-center text-sm text-muted-foreground text-center px-6">
+              Sem série semanal registrada de eficiência e viagens.
+            </div>
+          ) : (
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={performanceData}>
@@ -63,6 +66,7 @@ export function OverviewTab({ performanceData, vesselDistribution, businessKpis 
               </AreaChart>
             </ResponsiveContainer>
           </div>
+          )}
         </PremiumCard>
 
         <PremiumCard glowColor="primary" delay={1}>
@@ -70,6 +74,11 @@ export function OverviewTab({ performanceData, vesselDistribution, businessKpis 
             <PieChart className="h-5 w-5 text-primary" />
             <h3 className="font-semibold">Distribuição da Frota</h3>
           </div>
+          {vesselDistribution.length === 0 ? (
+            <div data-testid="empty-state" className="h-72 flex items-center justify-center text-sm text-muted-foreground">
+              Nenhuma embarcação registrada.
+            </div>
+          ) : (
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <RechartsPie>
@@ -83,6 +92,7 @@ export function OverviewTab({ performanceData, vesselDistribution, businessKpis 
               </RechartsPie>
             </ResponsiveContainer>
           </div>
+          )}
         </PremiumCard>
       </div>
 
@@ -97,11 +107,8 @@ export function OverviewTab({ performanceData, vesselDistribution, businessKpis 
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider">{kpi.title}</p>
-                  <p className="text-2xl font-bold mt-1">{kpi.value}</p>
-                  <div className="flex items-center gap-1 mt-1">
-                    {kpi.trend === "up" ? <ArrowUpRight className="h-3.5 w-3.5 text-success" /> : <ArrowDownRight className="h-3.5 w-3.5 text-destructive" />}
-                    <span className={`text-xs font-medium ${kpi.trend === "up" ? "text-success" : "text-destructive"}`}>{kpi.change}</span>
-                  </div>
+                  <p className="text-2xl font-bold mt-1">—</p>
+                  <p className="text-xs text-muted-foreground mt-1">Sem fonte de dados</p>
                 </div>
                 <div className="p-2.5 rounded-xl bg-primary/5"><kpi.icon className="h-5 w-5 text-primary/70" /></div>
               </div>
@@ -125,7 +132,7 @@ export function OperationsTab({ data }: OperationsTabProps) {
   const statusItems = [
     { label: "Alertas Ativos", value: data.activeAlerts, icon: Bell, bg: "bg-destructive/5 border-destructive/10" },
     { label: "Manutenções Pendentes", value: data.maintenancePending, icon: Gauge, bg: "bg-warning/5 border-warning/10" },
-    { label: "Consumo Combustível", value: data.fuelConsumption, icon: Fuel, bg: "bg-primary/5 border-primary/10", suffix: "L" },
+    { label: "Consumo Combustível", value: data.fuelConsumption, icon: Fuel, bg: "bg-primary/5 border-primary/10", suffix: "L" as string | undefined },
   ];
 
   return (
@@ -148,7 +155,10 @@ export function OperationsTab({ data }: OperationsTabProps) {
           {statusItems.map(item => (
             <motion.div key={item.label} whileHover={{ scale: 1.02 }} className={`p-4 rounded-xl border ${item.bg} transition-all`}>
               <div className="flex items-center gap-2 mb-2"><item.icon className="h-4 w-4 text-muted-foreground" /><span className="text-xs font-medium text-muted-foreground">{item.label}</span></div>
-              <p className="text-2xl font-bold"><AnimatedCounter value={item.value} />{"suffix" in item && <span className="text-sm text-muted-foreground ml-0.5">{(item as { suffix: string }).suffix}</span>}</p>
+              <p className="text-2xl font-bold">
+                {item.value === null ? "—" : <AnimatedCounter value={item.value} />}
+                {item.value !== null && "suffix" in item && <span className="text-sm text-muted-foreground ml-0.5">{(item as { suffix?: string }).suffix}</span>}
+              </p>
             </motion.div>
           ))}
         </div>
@@ -183,6 +193,10 @@ export function InsightsTab({ insights, onAnalyze, onImplement }: InsightsTabPro
 
   return (
     <motion.div {...tabFade} className="space-y-3">
+      <div className="flex items-center gap-2 text-xs text-muted-foreground">
+        <SampleDataBadge />
+        <span>Insights ilustrativos: não há fonte de insights registrada. Valores e confiança não são medidos.</span>
+      </div>
       {insights.map((insight, idx) => (
         <motion.div key={insight.id} initial={{ opacity: 0, x: -12 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.06, duration: 0.35 }}>
           <PremiumCard glowColor={insight.type === "opportunity" ? "warning" : insight.type === "warning" ? "destructive" : "success"} delay={idx} className="p-0">
@@ -222,23 +236,12 @@ export function TrendsTab({ insights }: TrendsTabProps) {
     <motion.div {...tabFade} className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <PremiumCard glowColor="primary" delay={0}>
         <div className="flex items-center gap-2 mb-5"><BarChart3 className="h-5 w-5 text-primary" /><h3 className="font-semibold">Performance por Área</h3></div>
-        <div className="space-y-4">
-          {trends.map((trend, idx) => (
-            <motion.div key={trend.category} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: idx * 0.08 }} className="space-y-1.5">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">{trend.category}</span>
-                <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold"><AnimatedCounter value={trend.score} suffix="%" /></span>
-                  <span className={`text-xs font-medium ${trend.change >= 0 ? "text-success" : "text-destructive"}`}>{trend.change >= 0 ? "+" : ""}{trend.change}%</span>
-                </div>
-              </div>
-              <Progress value={trend.score} className="h-2" />
-            </motion.div>
-          ))}
-        </div>
+        <p data-testid="empty-state" className="text-sm text-muted-foreground py-6 text-center">
+          Sem indicador de performance por área registrado.
+        </p>
       </PremiumCard>
       <PremiumCard glowColor="success" delay={1}>
-        <div className="flex items-center gap-2 mb-5"><PieChart className="h-5 w-5 text-primary" /><h3 className="font-semibold">Distribuição de Insights</h3></div>
+        <div className="flex items-center gap-2 mb-5"><PieChart className="h-5 w-5 text-primary" /><h3 className="font-semibold">Distribuição de Insights</h3><SampleDataBadge className="ml-auto" /></div>
         <div className="space-y-3">
           {[
             { label: "Oportunidades", icon: Lightbulb, count: insights.filter(i => i.type === "opportunity").length, bg: "bg-warning/5 border-warning/15", iconColor: "text-warning" },
@@ -258,27 +261,15 @@ export function TrendsTab({ insights }: TrendsTabProps) {
 
 // ─── Predictions Tab ────────────────────────────────
 export function PredictionsTab() {
-  const predictions = [
-    { title: "Previsão de Receita", value: "R$ 4.8M", sub: "Próximo trimestre", change: "+22% vs atual", confidence: 78, icon: DollarSign, glow: "success" as const },
-    { title: "Demanda de Frota", value: "+3 embarcações", sub: "Necessidade estimada", change: "Em 6 meses", confidence: 85, icon: Ship, glow: "cyan" as const },
-    { title: "Necessidade de Pessoal", value: "+45 tripulantes", sub: "Contratação prevista", change: "Expansão Q2", confidence: 72, icon: Users, glow: "primary" as const },
-  ];
   return (
     <motion.div {...tabFade}>
-      <motion.div variants={stagger.container} initial="hidden" animate="show" className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        {predictions.map((pred, idx) => (
-          <motion.div key={pred.title} variants={stagger.item}>
-            <PremiumCard glowColor={pred.glow} delay={idx}>
-              <div className="flex items-center gap-2 mb-3"><pred.icon className="h-5 w-5 text-primary" /><h3 className="font-semibold text-sm">{pred.title}</h3></div>
-              <p className="text-3xl font-bold tracking-tight">{pred.value}</p>
-              <p className="text-xs text-muted-foreground mt-1">{pred.sub}</p>
-              <div className="flex items-center gap-1.5 mt-2"><ArrowUpRight className="h-3.5 w-3.5 text-success" /><span className="text-xs text-success font-medium">{pred.change}</span></div>
-              <Progress value={pred.confidence} className="h-1.5 mt-4" />
-              <p className="text-xs text-muted-foreground mt-1.5">{pred.confidence}% de confiança</p>
-            </PremiumCard>
-          </motion.div>
-        ))}
-      </motion.div>
+      <PremiumCard glowColor="primary" delay={0}>
+        <div className="flex items-center gap-2 mb-3"><TrendingUp className="h-5 w-5 text-primary" /><h3 className="font-semibold">Previsões</h3></div>
+        <p data-testid="empty-state" className="text-sm text-muted-foreground">
+          Previsões de receita, demanda de frota e pessoal não estão disponíveis: não há modelo
+          de previsão validado nem série histórica suficiente. Nenhum valor estimado é exibido.
+        </p>
+      </PremiumCard>
     </motion.div>
   );
 }

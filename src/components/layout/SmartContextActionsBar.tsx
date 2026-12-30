@@ -19,7 +19,9 @@ function ActionChip({ action, onClick }: { action: ContextAction; onClick: () =>
 
   return (
     <motion.button
-      initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+      // No fade-in: the chips are part of every page's first layout, and a fade from
+      // opacity 0 left them unreadable (contrast ~1:1) for the first frames.
+      initial={false}
       animate={{ opacity: 1, scale: 1 }}
       exit={reduceMotion ? undefined : { opacity: 0, scale: 0.9 }}
       whileHover={reduceMotion ? undefined : { scale: 1.03 }}
