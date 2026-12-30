@@ -3,7 +3,7 @@
  * Uses streaming via audit-agent-chat edge function with 'nauti-brain' agent
  */
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import ReactMarkdown from "react-markdown";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,6 +28,8 @@ const CHAT_URL = getEdgeFunctionUrl("audit-agent-chat");
 
 export function GlobalAIAssistant() {
   const [isOpen, setIsOpen] = useState(false);
+  // Honour "reduce motion" (WCAG 2.3.3): no pop-in and no endless pulse on the launcher
+  const reduceMotion = useReducedMotion();
   const [isMinimized, setIsMinimized] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -158,16 +160,16 @@ Como posso ajudar?`,
   if (!isOpen) {
     return (
       <motion.button
-        initial={{ scale: 0 }}
+        initial={reduceMotion ? false : { scale: 0 }}
         animate={{ scale: 1 }}
-        whileHover={{ scale: 1.1 }}
-        whileTap={{ scale: 0.9 }}
+        whileHover={reduceMotion ? undefined : { scale: 1.1 }}
+        whileTap={reduceMotion ? undefined : { scale: 0.9 }}
         onClick={() => setIsOpen(true)}
         className="fixed bottom-24 md:bottom-6 right-4 z-50 p-3.5 rounded-full bg-primary text-primary-foreground shadow-2xl hover:shadow-primary/30 transition-shadow"
         aria-label="Abrir assistente AI"
       >
         <Brain className="h-6 w-6" />
-        <span className="absolute -top-1 -right-1 h-3 w-3 bg-success rounded-full border-2 border-background animate-pulse" />
+        <span className="absolute -top-1 -right-1 h-3 w-3 bg-success rounded-full border-2 border-background motion-safe:animate-pulse" />
       </motion.button>
     );
   }
