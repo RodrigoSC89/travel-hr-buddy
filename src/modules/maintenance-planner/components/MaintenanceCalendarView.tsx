@@ -84,7 +84,7 @@ export const MaintenanceCalendarView: React.FC = () => {
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" data-testid="maintenance-calendar">
       <Card className="lg:col-span-2">
         <CardHeader>
           <CardTitle>Maintenance Calendar</CardTitle>
