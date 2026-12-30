@@ -10,7 +10,9 @@ import { toast } from "sonner";
 import { History, CheckCircle, Clock, Calendar, Download, RefreshCw, Ship, AlertTriangle } from "lucide-react";
 
 export default function MaintenanceHistory() {
-  const { history, isLoading, refetch, stats } = useMaintenanceHistoryRealData();
+  const { history, isLoading, isError, refetch, stats } = useMaintenanceHistoryRealData();
+  const TYPE_LABEL = { preventiva: "Preventiva", corretiva: "Corretiva", preditiva: "Preditiva", nao_classificada: "Não classificada" } as const;
+  const dash = (v: string | number | null | undefined) => (v === null || v === undefined || v === "" ? "—" : v);
 
   const handleExport = () => {
     if (!history.length) {
@@ -20,8 +22,8 @@ export default function MaintenanceHistory() {
     const csv = [
       ['Equipamento', 'Embarcação', 'Tipo', 'Técnico', 'Horas', 'Custo', 'Data'].join(','),
       ...history.map(r => [
-        `"${r.title}"`, `"${r.vesselName}"`, r.type, `"${r.technician}"`,
-        r.hours, r.cost, r.completedAt.toLocaleDateString('pt-BR')
+        `"${r.title}"`, `"${r.vesselName ?? ""}"`, r.type, `"${r.technician ?? ""}"`,
+        r.hours ?? "", r.cost ?? "", r.completedAt ? r.completedAt.toLocaleDateString('pt-BR') : ""
       ].join(','))
     ].join('\n');
 
@@ -85,7 +87,7 @@ export default function MaintenanceHistory() {
               <div className="text-center p-4 border rounded-lg">
                 {isLoading ? <Skeleton className="h-10 w-16 mx-auto" /> : (
                   <div className="text-3xl font-bold text-success">
-                    {stats.totalRecords > 0 ? Math.round((stats.completedCount / stats.totalRecords) * 100) : 0}%
+                    {stats.completionRate === null ? "—" : `${stats.completionRate}%`}
                   </div>
                 )}
                 <div className="text-sm text-muted-foreground">Taxa de Conclusão</div>
@@ -93,7 +95,7 @@ export default function MaintenanceHistory() {
               <div className="text-center p-4 border rounded-lg">
                 {isLoading ? <Skeleton className="h-10 w-16 mx-auto" /> : (
                   <div className="text-3xl font-bold text-primary">
-                    {stats.totalRecords > 0 ? (stats.totalHours / stats.totalRecords).toFixed(1) : 0}h
+                    {stats.averageHours === null ? "—" : `${stats.averageHours.toFixed(1)}h`}
                   </div>
                 )}
                 <div className="text-sm text-muted-foreground">Tempo Médio</div>
@@ -101,7 +103,7 @@ export default function MaintenanceHistory() {
               <div className="text-center p-4 border rounded-lg">
                 {isLoading ? <Skeleton className="h-10 w-16 mx-auto" /> : (
                   <div className="text-3xl font-bold text-warning">
-                    R$ {(stats.totalCost / 1000).toFixed(1)}k
+                    {stats.recordedCost === null ? "—" : `R$ ${(stats.recordedCost / 1000).toFixed(1)}k`}
                   </div>
                 )}
                 <div className="text-sm text-muted-foreground">Custo Total</div>
@@ -109,7 +111,7 @@ export default function MaintenanceHistory() {
             </div>
 
             {/* By Type */}
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div className="text-center p-3 border rounded-lg">
                 <div className="text-xl font-bold">{stats.byType.preventiva}</div>
                 <div className="text-xs text-muted-foreground">Preventiva</div>
@@ -121,6 +123,10 @@ export default function MaintenanceHistory() {
               <div className="text-center p-3 border rounded-lg">
                 <div className="text-xl font-bold">{stats.byType.preditiva}</div>
                 <div className="text-xs text-muted-foreground">Preditiva</div>
+              </div>
+              <div className="text-center p-3 border rounded-lg">
+                <div className="text-xl font-bold">{stats.byType.nao_classificada}</div>
+                <div className="text-xs text-muted-foreground">Não classificada</div>
               </div>
             </div>
           </CardContent>
@@ -144,6 +150,8 @@ export default function MaintenanceHistory() {
                   </div>
                 ))}
               </div>
+            ) : isError ? (
+              <p className="text-sm text-destructive py-8 text-center" role="alert">Não foi possível carregar o histórico de manutenção.</p>
             ) : history.length === 0 ? (
               <div className="text-center py-8">
                 <Ship className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
@@ -157,21 +165,21 @@ export default function MaintenanceHistory() {
                       <div>
                         <h3 className="font-semibold">{item.title}</h3>
                         <p className="text-xs text-muted-foreground">
-                          <Ship className="inline h-3 w-3 mr-1" />{item.vesselName}
+                          <Ship className="inline h-3 w-3 mr-1" />{dash(item.vesselName)}
                         </p>
                         <div className="flex items-center gap-2 mt-1">
-                          <Badge variant="outline">{item.type}</Badge>
+                          <Badge variant="outline">{TYPE_LABEL[item.type]}</Badge>
                           <Badge variant="secondary">{item.status}</Badge>
                         </div>
                       </div>
                       <div className="text-right text-sm">
-                        <div className="font-medium">{item.completedAt.toLocaleDateString('pt-BR')}</div>
-                        <div className="text-muted-foreground">{item.hours}h</div>
+                        <div className="font-medium">{item.completedAt ? item.completedAt.toLocaleDateString('pt-BR') : "—"}</div>
+                        <div className="text-muted-foreground">{item.hours === null ? "—" : `${item.hours}h`}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                      <span>Técnico: {item.technician}</span>
-                      {item.cost > 0 && <span>Custo: R$ {item.cost.toLocaleString('pt-BR')}</span>}
+                      <span>Técnico: {dash(item.technician)}</span>
+                      {item.cost !== null && <span>Custo: R$ {item.cost.toLocaleString('pt-BR')}</span>}
                     </div>
                   </div>
                 ))}

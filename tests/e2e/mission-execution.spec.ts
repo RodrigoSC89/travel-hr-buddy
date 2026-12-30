@@ -7,15 +7,12 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Mission Execution Flow", () => {
   test.beforeEach(async ({ page }) => {
-    // Navigate to mission control
-    await page.goto("/");
-    
-    // Try to navigate to mission control or control page
-    const missionLink = page.getByRole("link", { name: /mission|control|missão/i }).first();
-    if (await missionLink.count() > 0) {
-      await missionLink.click();
-      await page.waitForLoadState("networkidle");
-    }
+    // Mission control lives at /mission-command (/missions redirects there). Going through
+    // "/" and clicking the first link that matched /mission|control/ checked the home page
+    // whenever no such link was rendered yet, so the assertions below never saw the screen.
+    await page.goto("/mission-command");
+    await expect(page.getByRole("heading", { name: /mission|control|missões/i }).first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
   });
 
   test("should display mission control dashboard", async ({ page }) => {
@@ -62,9 +59,12 @@ test.describe("Mission Execution Flow", () => {
   });
 
   test("should filter missions by status", async ({ page }) => {
-    // Look for status filter
-    const statusFilter = page.locator("[data-testid*=\"status-filter\"]").first();
-    const filterButton = page.getByRole("button", { name: /filter|filtrar|status/i }).first();
+    // Look for the status filter of the missions list. Searched page-wide, /status/ also
+    // matched the global sync-status pill ("Expandir status de sincronização"), which opens
+    // no menu and has nothing to do with missions.
+    const missions = page.locator("[data-testid*=\"missions-list\"]").first();
+    const statusFilter = missions.locator("[data-testid*=\"status-filter\"]").first();
+    const filterButton = missions.getByRole("button", { name: /filter|filtrar|status/i }).first();
     
     if (await filterButton.count() > 0) {
       await filterButton.click();

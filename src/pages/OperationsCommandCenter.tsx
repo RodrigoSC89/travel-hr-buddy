@@ -28,6 +28,7 @@ import { logger } from '@/lib/logger';
 import type { OperationsData, Insight, OperationsSettings, VesselRecord, CrewRecord } from "./operations/types";
 import { sampleInsights, stagger, computeOperationsData, computeVesselDistribution } from "./operations/types";
 import { OverviewTab, OperationsTab, InsightsTab, TrendsTab, PredictionsTab, AITab, InsightDialogs } from "./operations/OperationsTabs";
+import { MissionsPanel } from "@/components/operations/MissionsPanel";
 
 export default function OperationsCommandCenter() {
   const [activeTab, setActiveTab] = useState("overview");
@@ -204,6 +205,9 @@ export default function OperationsCommandCenter() {
           </motion.div>
         ))}
       </motion.div>
+
+      {/* Missions recorded in the database (this page also serves /mission-command) */}
+      <MissionsPanel />
 
       {/* Tabs */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">

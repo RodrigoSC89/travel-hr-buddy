@@ -38,6 +38,8 @@ export const FleetCommandCenter = lazy(() => import("@/pages/FleetCommandCenter"
 export const VoyageCommandCenter = lazy(() => import("@/pages/VoyageCommandCenter"));
 // MissionCommandCenter maps to OperationsCommandCenter (missions are a subset of operations)
 export const MissionCommandCenter = lazy(() => import("@/pages/OperationsCommandCenter"));
+// Completed maintenance records (maintenance_records); the hub catch-all /maintenance/* hid it
+export const MaintenanceHistoryPage = lazy(() => import("@/pages/maintenance/history"));
 // BridgeLink maps to FleetCommandCenter (bridge link is fleet-level monitoring)
 export const BridgeLink = lazy(() => import("@/pages/FleetCommandCenter"));
 
