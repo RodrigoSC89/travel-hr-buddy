@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { normalizePhone, OPERATOR_ROLES, parseList, restrictRecipients } from "../_shared/request-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -109,9 +111,30 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Internal calls (service role) or operators/administrators only.
+  const auth = await authorizeRequest(req, { allowInternal: true, roles: OPERATOR_ROLES, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
     const payload: AlertRequest = await req.json();
-    const { operation, to, message, alertType = "info", metadata } = payload;
+    const { operation, alertType = "info", metadata } = payload;
+    const message = typeof payload.message === "string" ? payload.message.slice(0, 1200) : "";
+    let to: string | string[] = payload.to;
+
+    // Signed-in callers may only message numbers on the configured list.
+    if (operation !== "verify-number" && !auth.caller.internal) {
+      const decision = restrictRecipients(payload.to, {
+        allowed: parseList(Deno.env.get("SMS_ALLOWED_RECIPIENTS")),
+        normalize: normalizePhone,
+      });
+      if (decision.recipients.length === 0) {
+        return new Response(
+          JSON.stringify({ error: "No permitted recipients", rejected: decision.rejected.length }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      to = operation === "send-batch" ? decision.recipients : decision.recipients[0];
+    }
 
     console.log(`[twilio-alerts] Operation: ${operation}, Type: ${alertType}`);
 

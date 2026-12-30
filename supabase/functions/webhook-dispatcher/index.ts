@@ -1,5 +1,20 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { ADMIN_ROLES, parseList } from "../_shared/request-policy.ts";
+import { validateOutboundUrl } from "../_shared/outbound-url.ts";
+
+/** Webhook destinations must be on the configured host list (OUTBOUND_WEBHOOK_HOSTS). */
+function checkWebhookUrl(url: unknown) {
+  return validateOutboundUrl(url, parseList(Deno.env.get("OUTBOUND_WEBHOOK_HOSTS")));
+}
+
+function badRequest(error: string) {
+  return new Response(JSON.stringify({ error }), {
+    status: 400,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
+}
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -23,6 +38,10 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Internal calls (other functions) or administrators only.
+  const auth = await authorizeRequest(req, { allowInternal: true, roles: ADMIN_ROLES, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -34,6 +53,8 @@ serve(async (req) => {
     switch (action) {
       case "create": {
         const { name, url, event_types, headers } = payload;
+        const urlCheck = checkWebhookUrl(url);
+        if (!urlCheck.ok) return badRequest(`Webhook URL not permitted (${urlCheck.reason})`);
 
         const { data, error } = await supabase
           .from("webhook_configurations")
@@ -64,6 +85,10 @@ serve(async (req) => {
       case "update": {
         const { webhook_id, name, url, event_types, headers, is_active } = payload;
 
+        if (url !== undefined) {
+          const urlCheck = checkWebhookUrl(url);
+          if (!urlCheck.ok) return badRequest(`Webhook URL not permitted (${urlCheck.reason})`);
+        }
         const updateData: Record<string, unknown> = { updated_at: new Date().toISOString() };
         if (name !== undefined) updateData.name = name;
         if (url !== undefined) updateData.url = url;
@@ -129,6 +154,8 @@ serve(async (req) => {
           .single();
 
         if (fetchError) throw fetchError;
+        const testCheck = checkWebhookUrl(webhook.url);
+        if (!testCheck.ok) return badRequest(`Webhook URL not permitted (${testCheck.reason})`);
 
         try {
           const testPayload = {
@@ -137,8 +164,9 @@ serve(async (req) => {
             timestamp: new Date().toISOString(),
           };
 
-          const response = await fetch(webhook.url, {
+          const response = await fetch(testCheck.url, {
             method: "POST",
+            redirect: "manual",
             headers: {
               "Content-Type": "application/json",
               ...webhook.headers,
@@ -195,6 +223,11 @@ serve(async (req) => {
         const results = [];
 
         for (const webhook of webhooks || []) {
+          const dispatchCheck = checkWebhookUrl(webhook.url);
+          if (!dispatchCheck.ok) {
+            results.push({ webhook_id: webhook.id, name: webhook.name, success: false, error: `not permitted (${dispatchCheck.reason})` });
+            continue;
+          }
           try {
             const webhookPayload = {
               event: event_type,
@@ -202,8 +235,9 @@ serve(async (req) => {
               timestamp: new Date().toISOString(),
             };
 
-            const response = await fetch(webhook.url, {
+            const response = await fetch(dispatchCheck.url, {
               method: "POST",
+              redirect: "manual",
               headers: {
                 "Content-Type": "application/json",
                 ...webhook.headers,

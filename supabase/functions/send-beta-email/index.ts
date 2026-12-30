@@ -4,6 +4,8 @@
 import { Resend } from "https://esm.sh/resend@4.0.0";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { edgeLogger } from "../_shared/edge-logger.ts";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { ADMIN_ROLES } from "../_shared/request-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -222,6 +224,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
+
+  // Beta invitations are sent by administrators (or internal jobs) only.
+  const auth = await authorizeRequest(req, { allowInternal: true, roles: ADMIN_ROLES, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
 
   try {
     const resendApiKey = Deno.env.get("RESEND_API_KEY");

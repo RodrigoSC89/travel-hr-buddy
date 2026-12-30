@@ -1,6 +1,10 @@
 // @ts-nocheck
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { base64Size, parseList, restrictRecipients } from "../_shared/request-policy.ts";
+
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -20,11 +24,32 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Signed-in users only; the report goes to the caller (or the configured list).
+  const auth = await authorizeRequest(req, { headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
     const { imageBase64, toEmail, subject, chartType }: EmailRequest = await req.json();
     
     if (!imageBase64) {
       throw new Error("imageBase64 is required");
+    }
+    if (base64Size(imageBase64) > MAX_IMAGE_BYTES) {
+      return new Response(JSON.stringify({ error: "Image too large" }), {
+        status: 413,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    const target = restrictRecipients(toEmail, {
+      allowed: parseList(Deno.env.get("EMAIL_ALLOWED_RECIPIENTS")),
+      self: auth.caller.email,
+      fallback: auth.caller.email ? [auth.caller.email] : [],
+    });
+    if (target.recipients.length === 0) {
+      return new Response(JSON.stringify({ error: "No permitted recipients" }), {
+        status: 400,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // Get email configuration from environment
@@ -33,13 +58,12 @@ serve(async (req) => {
     const emailUser = Deno.env.get("EMAIL_USER");
     const emailPass = Deno.env.get("EMAIL_PASS");
     const emailFrom = Deno.env.get("EMAIL_FROM") || "noreply@nautione.com";
-    const defaultEmailTo = Deno.env.get("EMAIL_TO") || "admin@empresa.com";
 
     if (!emailUser || !emailPass) {
       throw new Error("EMAIL_USER and EMAIL_PASS must be configured");
     }
 
-    const recipientEmail = toEmail || defaultEmailTo;
+    const recipientEmail = target.recipients[0];
     const emailSubject = subject || `📊 ${chartType || "Chart"} Report - Nauti One`;
 
     // Clean base64 string (remove data:image/png;base64, prefix if present)

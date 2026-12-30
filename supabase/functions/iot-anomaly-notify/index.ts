@@ -5,6 +5,8 @@
 
 import { edgeLogger } from "../_shared/edge-logger.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { ADMIN_ROLES, parseList, restrictRecipients } from "../_shared/request-policy.ts";
 
 const TAG = "IOT-ANOMALY-NOTIFY";
 
@@ -173,6 +175,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Internal calls (service role, scheduled job) or administrators only.
+  const auth = await authorizeRequest(req, { allowInternal: true, roles: ADMIN_ROLES, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -199,8 +205,13 @@ Deno.serve(async (req: Request): Promise<Response> => {
         channels.push("discord");
       }
 
-      if (resendApiKey && body.email_recipients?.length > 0) {
-        notifications.push(sendEmailNotification(resendApiKey, anomaly, body.email_recipients));
+      // E-mail only to the configured alert list; other addresses in the request are ignored.
+      const { recipients: emailRecipients } = restrictRecipients(body.email_recipients, {
+        allowed: parseList(Deno.env.get("ALERT_EMAIL_RECIPIENTS")),
+        self: auth.caller.email,
+      });
+      if (resendApiKey && emailRecipients.length > 0) {
+        notifications.push(sendEmailNotification(resendApiKey, anomaly, emailRecipients));
         channels.push("email");
       }
 

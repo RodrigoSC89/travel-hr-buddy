@@ -92,8 +92,9 @@ function useDashboardStats() {
         certs_expired: Number(k.certs_expired) || 0,
         incidents_open: Number(k.incidents_open) || 0,
         total_expenses: Number(k.expenses_30d) || 0,
-        compliance_score: Number(k.compliance_score) || 100,
-        safety_score: Number(k.safety_score) || 100,
+        // Scores are null when there is nothing to compute them from (no default score).
+        compliance_score: k.compliance_score === null || k.compliance_score === undefined ? null : Number(k.compliance_score),
+        safety_score: k.safety_score === null || k.safety_score === undefined ? null : Number(k.safety_score),
         audits_count: Number(k.audits_total) || 0,
         docs_count: Number(k.docs_total) || 0,
         voyages_active: Number(k.voyages_active) || 0,
