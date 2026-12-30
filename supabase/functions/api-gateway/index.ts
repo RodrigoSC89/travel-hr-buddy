@@ -1,6 +1,11 @@
 import "https://deno.land/x/xhr@0.1.0/mod.ts";
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { validateApiKey } from "../_shared/auth.ts";
+import { bearerToken, isKnownPath } from "../_shared/request-policy.ts";
+
+const KNOWN_PATHS = ["/weather", "/satellite", "/ais", "/logistics", "/status"];
+const MAX_PARAM_LENGTH = 120;
 
 interface WeatherData {
   temp: number;
@@ -55,10 +60,10 @@ serve(async (req: Request) => {
       );
     }
 
-    // Validate token
+    // Validate credentials: a user session, or an API key registered in api_keys (hashed).
     let userId = null;
     if (authHeader) {
-      const token = authHeader.replace('Bearer ', '');
+      const token = bearerToken(authHeader) ?? '';
       const { data: { user }, error: authError } = await supabase.auth.getUser(token);
       if (authError || !user) {
         return new Response(
@@ -67,11 +72,34 @@ serve(async (req: Request) => {
         );
       }
       userId = user.id;
+    } else {
+      const key = await validateApiKey(nautilusToken ?? '');
+      if (!key.valid) {
+        return new Response(
+          JSON.stringify({ error: 'Invalid API key' }),
+          { status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
     }
 
     const url = new URL(req.url);
-    const path = url.pathname.replace('/api-gateway', '');
+    const path = url.pathname.replace('/api-gateway', '').replace(/\/+$/, '') || '/';
     const method = req.method;
+
+    if (!isKnownPath(path, KNOWN_PATHS)) {
+      return new Response(
+        JSON.stringify({ error: 'Endpoint not found', available: KNOWN_PATHS.map((p) => p.slice(1)) }),
+        { status: 404, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+      );
+    }
+    for (const [, value] of url.searchParams) {
+      if (value.length > MAX_PARAM_LENGTH) {
+        return new Response(
+          JSON.stringify({ error: 'Query parameter too long' }),
+          { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
 
     console.log(`[API Gateway] ${method} ${path} - User: ${userId || 'service'}`);
 

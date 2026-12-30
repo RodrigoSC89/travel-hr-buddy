@@ -88,8 +88,8 @@ export async function recordDecision(history: HumanDecision[], input: DecisionIn
   if (input.verification.verdict !== "PASS" && action === "APROVAR_PROPOSTA") {
     throw new DecisionRejectedError("A verificação da proposta não passou: não é possível aprovar. Reprocesse ou rejeite.", "VERIFICACAO_NAO_PASSOU");
   }
-  if ((action === "REJEITAR" || action === "CONFIRMAR_NA") && !input.justification?.trim()) {
-    throw new DecisionRejectedError("Justificativa obrigatória para rejeitar ou confirmar N/A.", "JUSTIFICATIVA_OBRIGATORIA");
+  if ((action === "REJEITAR" || action === "CONFIRMAR_NA" || action === "REPROCESSAR") && !input.justification?.trim()) {
+    throw new DecisionRejectedError("Justificativa obrigatória para rejeitar, pedir ajuste ou confirmar N/A.", "JUSTIFICATIVA_OBRIGATORIA");
   }
   if (action === "CONFIRMAR_NA" && input.grade !== undefined && input.grade !== "NA") {
     throw new DecisionRejectedError("Confirmação de N/A não admite nota.", "NOTA_INCOERENTE");

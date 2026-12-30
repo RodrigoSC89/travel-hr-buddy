@@ -1,4 +1,10 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { parseList } from "../_shared/request-policy.ts";
+import { validateOutboundUrl } from "../_shared/outbound-url.ts";
+
+// Destinations the dispatcher may call (comma separated host list; default: Zapier hooks).
+const DEFAULT_WEBHOOK_HOSTS = ["hooks.zapier.com"];
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -10,22 +16,37 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Signed-in users or internal calls only.
+  const auth = await authorizeRequest(req, { allowInternal: true, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
-    const { 
-      action_item,
-      assigned_to,
-      notification_channels,
-      webhook_url
-    } = await req.json();
+    const body = await req.json();
+    const action_item = body?.action_item ?? {};
+    const assigned_to = body?.assigned_to ?? {};
+    const notification_channels: string[] = Array.isArray(body?.notification_channels) ? body.notification_channels : [];
+
+    // The configured webhook wins; a URL from the request is used only when its host is
+    // on the list of permitted destinations.
+    const permittedHosts = parseList(Deno.env.get("OUTBOUND_WEBHOOK_HOSTS"));
+    const candidate = Deno.env.get("ACTION_WEBHOOK_URL") || body?.webhook_url;
+    const checked = candidate
+      ? validateOutboundUrl(candidate, permittedHosts.length ? permittedHosts : DEFAULT_WEBHOOK_HOSTS)
+      : null;
+    const webhook_url = checked && checked.ok ? checked.url.toString() : null;
 
     const notifications_sent: string[] = [];
     const errors: string[] = [];
 
     // Enviar via Zapier webhook (para SMS/WhatsApp via Twilio, Email, etc)
+    if (checked && !checked.ok && notification_channels.includes("zapier")) {
+      errors.push(`Webhook not permitted (${checked.reason})`);
+    }
     if (webhook_url && notification_channels.includes("zapier")) {
       try {
         const response = await fetch(webhook_url, {
           method: "POST",
+          redirect: "manual",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             action_type: "new_action_item",

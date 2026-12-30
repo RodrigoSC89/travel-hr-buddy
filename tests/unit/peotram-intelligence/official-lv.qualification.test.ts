@@ -76,3 +76,17 @@ describe.skipIf(!DIR || sources.length === 0)("qualificação com a LV oficial (
     });
   }
 });
+
+/**
+ * Consultation draft for the next cycle (private file, if present): must be detected as
+ * a draft from the file itself, so it can only be compared, never scored.
+ */
+const DRAFT = DIR ? join(DIR, "2027-proposta", "LV-2027-proposta.xlsx") : "";
+describe.skipIf(!DIR || !existsSync(DRAFT))("minuta em consulta (arquivo privado)", () => {
+  it("é reconhecida como minuta pela própria planilha", async () => {
+    const r = await importOfficialLv(ab(readFileSync(DRAFT)), "LV-2027-proposta.xlsx");
+    expect(r.document?.consultationDraft).toBe(true);
+    expect(r.issues.some((i) => i.code === "MINUTA_CONSULTA")).toBe(true);
+    expect(r.matchesKnownOfficialFile).toBe(false);
+  });
+});

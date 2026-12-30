@@ -4,7 +4,7 @@
  * Fixed version with proper async Mapbox loading
  */
 
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { getMapboxGLAsync, type MapboxGLInterface } from '@/lib/mapbox-shim';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -14,6 +14,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import { logger } from '@/lib/logger';
+import { filterVesselsByMotion, isVesselMoving, type VesselMotionFilter } from './vessel-motion-filter';
 
 interface VesselPosition {
   mmsi: string;
@@ -56,6 +57,8 @@ export function VesselTrackingMap({
   const [selectedVessel, setSelectedVessel] = useState<VesselPosition | null>(null);
   const [source, setSource] = useState<'database' | 'mock'>('mock');
   const [error, setError] = useState<string | null>(null);
+  const [motionFilter, setMotionFilter] = useState<VesselMotionFilter>('all');
+  const visibleVessels = useMemo(() => filterVesselsByMotion(vessels, motionFilter), [vessels, motionFilter]);
   const { toast } = useToast();
 
   // Fetch Mapbox token
@@ -204,24 +207,25 @@ export function VesselTrackingMap({
     };
   }, [mapboxToken]);
 
-  // Update markers when vessels change
+  // Update markers when the visible vessels change
   useEffect(() => {
     const mapInstance = mapRef.current;
     const mapboxgl = mapboxRef.current;
-    if (!mapInstance || !mapboxgl || !mapReady || vessels.length === 0) return;
+    if (!mapInstance || !mapboxgl || !mapReady) return;
 
-    // Clear existing markers
+    // Clear existing markers (also when the filter leaves no vessel visible)
     markersRef.current.forEach(marker => marker.remove());
     markersRef.current = [];
+    if (visibleVessels.length === 0) return;
 
     // Add new markers
-    vessels.forEach(vessel => {
+    visibleVessels.forEach(vessel => {
       if (!vessel.lat || !vessel.lon) return;
       
       const el = document.createElement('div');
       el.className = 'vessel-marker';
       
-      const isMoving = vessel.speed > 0.5;
+      const isMoving = isVesselMoving(vessel.speed);
       const isSelected = selectedVessel?.mmsi === vessel.mmsi;
       const color = isSelected ? 'hsl(24, 95%, 53%)' : isMoving ? 'hsl(217, 91%, 60%)' : 'hsl(160, 84%, 39%)';
       
@@ -275,19 +279,19 @@ export function VesselTrackingMap({
       markersRef.current.push(marker);
     });
 
-    // Fit bounds to show all vessels
-    if (vessels.length > 1) {
+    // Fit bounds to show all visibleVessels
+    if (visibleVessels.length > 1) {
       const bounds = new mapboxgl.LngLatBounds();
-      vessels.forEach(v => {
+      visibleVessels.forEach(v => {
         if (v.lat && v.lon) {
           bounds.extend([v.lon, v.lat]);
         }
       });
       mapInstance.fitBounds(bounds, { padding: 60, maxZoom: 10 });
-    } else if (vessels.length === 1 && vessels[0].lat && vessels[0].lon) {
-      mapInstance.flyTo({ center: [vessels[0].lon, vessels[0].lat], zoom: 8 });
+    } else if (visibleVessels.length === 1 && visibleVessels[0].lat && visibleVessels[0].lon) {
+      mapInstance.flyTo({ center: [visibleVessels[0].lon, visibleVessels[0].lat], zoom: 8 });
     }
-  }, [vessels, selectedVessel, onVesselSelect, mapReady]);
+  }, [visibleVessels, selectedVessel, onVesselSelect, mapReady]);
 
   // Loading state
   if (loading && !mapboxToken) {
@@ -345,8 +349,25 @@ export function VesselTrackingMap({
               <Badge variant="outline" className="text-xs">
                 {source === 'database' ? '📡 Dados Reais' : '🔧 Mock'}
               </Badge>
-              <Badge variant="secondary" className="text-xs">
-                {vessels.length} embarcações
+              <div role="group" aria-label="Filtrar embarcações por movimento" className="flex items-center gap-1">
+                {([
+                  ['all', 'Todas'],
+                  ['moving', 'Em viagem'],
+                  ['stopped', 'Paradas'],
+                ] as const).map(([value, label]) => (
+                  <Button
+                    key={value}
+                    size="sm"
+                    variant={motionFilter === value ? 'default' : 'ghost'}
+                    aria-pressed={motionFilter === value}
+                    onClick={() => setMotionFilter(value)}
+                  >
+                    {label}
+                  </Button>
+                ))}
+              </div>
+              <Badge variant="secondary" className="text-xs" data-testid="vessel-map-count">
+                {motionFilter === 'all' ? `${vessels.length} embarcações` : `${visibleVessels.length} de ${vessels.length} embarcações`}
               </Badge>
               <Button 
                 size="sm" 
@@ -372,7 +393,7 @@ export function VesselTrackingMap({
 
       {/* Vessel List */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {vessels.map(vessel => (
+        {visibleVessels.map(vessel => (
           <Card 
             key={vessel.mmsi}
             className={cn(
@@ -393,8 +414,8 @@ export function VesselTrackingMap({
                   <h4 className="font-semibold text-sm">{vessel.name}</h4>
                   <p className="text-xs text-muted-foreground">{vessel.mmsi}</p>
                 </div>
-                <Badge variant={vessel.speed > 0.5 ? 'default' : 'secondary'} className="text-xs">
-                  {vessel.speed > 0.5 ? 'Em viagem' : 'Parado'}
+                <Badge variant={isVesselMoving(vessel.speed) ? 'default' : 'secondary'} className="text-xs">
+                  {isVesselMoving(vessel.speed) ? 'Em viagem' : 'Parado'}
                 </Badge>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">

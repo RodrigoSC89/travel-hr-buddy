@@ -146,11 +146,13 @@ export async function importOfficialLv(
 
   const elements: LvElement[] = [];
   const seen = new Map<string, string>();
+  let consultationDraft = false;
   for (const sheetName of wb.SheetNames) {
     const m = ELEMENT_SHEET.exec(sheetName.trim());
     if (!m) continue;
     const number = Number(m[1]);
     const ws = wb.Sheets[sheetName];
+    if (!consultationDraft && isConsultationHeader(ws)) consultationDraft = true;
     const heading = cell(ws, "A1");
     const name = heading.replace(/^ELEMENTO\s+\d+\s*-\s*/i, "").trim();
     const items: LvItem[] = [];
@@ -252,6 +254,14 @@ export async function importOfficialLv(
     issues.push({ severity: "alerta", code: "FONTE_NAO_REGISTRADA", message: "Arquivo não corresponde a nenhuma fonte oficial registrada (revisão nova, editada ou não cadastrada). Estrutura validada; a ativação exige conferência humana da origem." });
   }
 
+  if (consultationDraft) {
+    issues.push({
+      severity: "alerta",
+      code: "MINUTA_CONSULTA",
+      message: "A planilha tem a coluna \"Manter, Mudar ou Excluir?\": é uma minuta em consulta, não uma LV vigente. Só pode ser usada para comparação.",
+    });
+  }
+
   const document: LvDocument = {
     cycle: cover.cycle,
     version: cover.version,
@@ -263,6 +273,7 @@ export async function importOfficialLv(
     sourceSha256: sha,
     elements,
     importedAt: new Date().toISOString(),
+    ...(consultationDraft ? { consultationDraft: true } : {}),
   };
   return {
     document: issues.some((i) => i.severity === "erro") ? null : document,
@@ -270,6 +281,19 @@ export async function importOfficialLv(
     matchesKnownOfficialFile: !!known,
     knownFileLabel: known?.label ?? null,
   };
+}
+
+/**
+ * A consultation draft carries a "Manter, Mudar ou Excluir?" column in the header rows
+ * (where the self-assessment has "Nota"). Detected from the file itself, never assumed.
+ */
+function isConsultationHeader(ws: XLSX.WorkSheet): boolean {
+  for (let r = 1; r <= 6; r++) {
+    for (const col of ["C", "D", "E", "F", "G"]) {
+      if (/manter\W+mudar\W+ou\W+excluir/i.test(cell(ws, `${col}${r}`))) return true;
+    }
+  }
+  return false;
 }
 
 export function countItems(lv: LvDocument): number {

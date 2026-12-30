@@ -11,7 +11,6 @@ import { toast } from "sonner";
 import {
   Shield,
   FileCheck,
-  Download,
   Eye,
   Clock,
   CheckCircle,
@@ -363,9 +362,6 @@ export const RegulatorPortal: React.FC = () => {
                     <Button variant="outline" size="sm" className="flex-1" onClick={() => setSelectedPackage(pkg)}>
                       <Eye className="w-4 h-4 mr-1" />
                       Ver
-                    </Button>
-                    <Button variant="outline" size="sm">
-                      <Download className="w-4 h-4" />
                     </Button>
                     {pkg.status === "draft" && (
                       <Button size="sm" onClick={() => handleSubmitToRegulator(pkg.id)}>

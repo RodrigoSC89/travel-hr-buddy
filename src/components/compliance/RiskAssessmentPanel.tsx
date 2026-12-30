@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
+import { useOrganization } from "@/contexts/OrganizationContext";
 import { cn } from "@/lib/utils";
 import { IMPACT_LEVELS, PROBABILITY_LEVELS, buildRiskInsert, levelLabel, matrixCounts } from "./risk-assessment";
 
@@ -30,6 +31,7 @@ const EMPTY_FORM = { title: "", probability: "", impact: "", description: "" };
 /** Risk assessments (compliance_risks): register, list and place them on the 5×5 matrix. */
 export function RiskAssessmentPanel() {
   const queryClient = useQueryClient();
+  const { currentOrganization } = useOrganization();
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState(EMPTY_FORM);
 
@@ -49,17 +51,7 @@ export function RiskAssessmentPanel() {
   const create = useMutation({
     mutationFn: async () => {
       const { data: auth } = await supabase.auth.getUser();
-      let organizationId: string | null = null;
-      if (auth.user) {
-        const { data: membership } = await supabase
-          .from("organization_users")
-          .select("organization_id")
-          .eq("user_id", auth.user.id)
-          .eq("status", "active")
-          .limit(1)
-          .maybeSingle();
-        organizationId = membership?.organization_id ?? null;
-      }
+      const organizationId = currentOrganization?.id ?? null;
       const built = buildRiskInsert(
         { title: form.title, probability: Number(form.probability), impact: Number(form.impact), description: form.description },
         organizationId,

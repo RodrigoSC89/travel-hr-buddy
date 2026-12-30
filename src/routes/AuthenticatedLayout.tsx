@@ -6,6 +6,7 @@ import { Suspense, lazy } from "react";
 import { Outlet, useLocation } from "react-router-dom";
 import { SmoothPageTransition } from "@/components/ui/SmoothPageTransition";
 import { SidebarProvider } from "@/components/ui/sidebar";
+import { OrganizationProvider } from "@/contexts/OrganizationContext";
 import { AppSidebar } from "@/components/layout/app-sidebar";
 import { Header } from "@/components/layout/header";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
@@ -72,6 +73,7 @@ export const AuthenticatedLayout = () => {
   const isPeotramRoute = pathname.startsWith("/peotram");
 
   return (
+    <OrganizationProvider>
     <SidebarProvider defaultOpen={true}>
       <div className="min-h-screen flex w-full bg-background">
         <AppSidebar />
@@ -121,5 +123,6 @@ export const AuthenticatedLayout = () => {
             FAB actions (search, notifications, settings) are accessible via header/sidebar */}
       </div>
     </SidebarProvider>
+    </OrganizationProvider>
   );
 };

@@ -7,6 +7,7 @@
 import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchHomeSummaryCached } from "@/lib/queries/home-summary";
 import { fetchVesselsBasic } from "@/lib/queries/vessels-basic";
 import { fromUntyped } from "@/integrations/supabase/untyped-client";
 import { logger } from "@/lib/logger";
@@ -146,7 +147,7 @@ export function useVesselRiskScores() {
 
       // Parallel data fetch: open items for the formulas, plus which vessels have any
       // record at all in each dimension (to tell "no open items" from "no data").
-      const [maintRes, ncRes, incidentRes, maintAnyRes, ncAnyRes, auditAnyRes, incidentAnyRes] = await Promise.all([
+      const [maintRes, ncRes, incidentRes, summary] = await Promise.all([
         supabase.from("maintenance_tasks")
           .select("vessel_id, status, priority, due_date")
           .in("status", ["pending", "in_progress", "overdue"]),
@@ -156,18 +157,35 @@ export function useVesselRiskScores() {
         supabase.from("incidents")
           .select("vessel_id, severity")
           .is("resolved_at", null),
-        supabase.from("maintenance_tasks").select("vessel_id").not("vessel_id", "is", null).limit(10000),
-        supabase.from("non_conformities").select("vessel_id").not("vessel_id", "is", null).limit(10000),
-        supabase.from("internal_audits").select("vessel_id").not("vessel_id", "is", null).limit(10000),
-        supabase.from("incidents").select("vessel_id").not("vessel_id", "is", null).limit(10000),
+        fetchHomeSummaryCached(queryClient),
       ]);
 
+      // Which vessels have any record per dimension: from the shared home summary, or
+      // per-table reads while get_home_summary is not deployed.
       const idsOf = (res: { data: { vessel_id: string | null }[] | null; error: unknown }) =>
         res.error ? null : new Set((res.data || []).map(r => r.vessel_id));
-      const maintAny = idsOf(maintAnyRes);
-      const ncAny = idsOf(ncAnyRes);
-      const auditAny = idsOf(auditAnyRes);
-      const incidentAny = idsOf(incidentAnyRes);
+      let maintAny: Set<string | null> | null;
+      let ncAny: Set<string | null> | null;
+      let auditAny: Set<string | null> | null;
+      let incidentAny: Set<string | null> | null;
+      if (summary) {
+        const vwr = summary.vessels_with_records;
+        maintAny = new Set(vwr.maintenance);
+        ncAny = new Set(vwr.ncs);
+        auditAny = new Set(vwr.audits);
+        incidentAny = new Set(vwr.incidents);
+      } else {
+        const [maintAnyRes, ncAnyRes, auditAnyRes, incidentAnyRes] = await Promise.all([
+          supabase.from("maintenance_tasks").select("vessel_id").not("vessel_id", "is", null).limit(10000),
+          supabase.from("non_conformities").select("vessel_id").not("vessel_id", "is", null).limit(10000),
+          supabase.from("internal_audits").select("vessel_id").not("vessel_id", "is", null).limit(10000),
+          supabase.from("incidents").select("vessel_id").not("vessel_id", "is", null).limit(10000),
+        ]);
+        maintAny = idsOf(maintAnyRes);
+        ncAny = idsOf(ncAnyRes);
+        auditAny = idsOf(auditAnyRes);
+        incidentAny = idsOf(incidentAnyRes);
+      }
 
       return vessels.map(vessel => {
         const scores = computeVesselRisk({

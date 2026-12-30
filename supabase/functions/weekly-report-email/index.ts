@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { ADMIN_ROLES, parseList, restrictRecipients } from "../_shared/request-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -11,8 +12,21 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Scheduled job (service role) or administrators only.
+  const auth = await authorizeRequest(req, { allowInternal: true, roles: ADMIN_ROLES, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
-    const { recipients, reportData } = await req.json();
+    const body = await req.json();
+    const reportData = body?.reportData;
+    // Recipients come from the configured report list (plus the signed-in administrator);
+    // addresses in the request that are not on that list are ignored.
+    const configured = parseList(Deno.env.get("REPORT_RECIPIENTS"));
+    const { recipients } = restrictRecipients(body?.recipients, {
+      allowed: configured,
+      self: auth.caller.email,
+      fallback: configured,
+    });
     const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 
     if (!RESEND_API_KEY) {

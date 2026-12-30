@@ -40,6 +40,13 @@ const config: Config = {
       },
     },
     extend: {
+      // Text in the primary colour uses its own token: on the dark theme the fill colour
+      // (--primary, white text on it) is too dark to be read as text (3.4:1 on cards).
+      textColor: {
+        primary: {
+          DEFAULT: "hsl(var(--primary-text))",
+        },
+      },
       fontFamily: {
         sans: ["Inter", "system-ui", "sans-serif"],
         heading: ["Space Grotesk", "system-ui", "sans-serif"],

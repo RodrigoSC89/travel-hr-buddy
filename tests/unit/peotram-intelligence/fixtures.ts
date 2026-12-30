@@ -14,6 +14,8 @@ export function buildLvWorkbook(opts: {
   cycle?: number;
   elements?: Array<{ n: number; name: string; items: FixtureItem[] }>;
   hideSheet?: string;
+  /** Consultation-draft layout: "Manter, Mudar ou Excluir?" where the self-assessment has "Nota". */
+  consultationDraft?: boolean;
 } = {}): ArrayBuffer {
   const elements = opts.elements ?? [
     { n: 1, name: "LIDERANÇA FICTÍCIA", items: [
@@ -34,7 +36,9 @@ export function buildLvWorkbook(opts: {
     const rows: unknown[][] = [
       [`ELEMENTO ${String(el.n).padStart(2, "0")} - ${el.name}`],
       [],
-      ["Item", "Descrição do Requisito", "Evidências", "Nota", "Classificação", "Informações da Empresa", "Complemento"],
+      opts.consultationDraft
+        ? ["Requisito", "Descrição do Requisito", "Evidências", "Manter, Mudar ou Excluir?", "Comentários da Empresa"]
+        : ["Item", "Descrição do Requisito", "Evidências", "Nota", "Classificação", "Informações da Empresa", "Complemento"],
       [`${el.n}.1 SEÇÃO`],
       ...el.items.map((i) => [i.id, i.req, i.evid, null, null, null, "Orientação fictícia"]),
     ];

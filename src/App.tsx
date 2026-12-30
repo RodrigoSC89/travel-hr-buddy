@@ -9,7 +9,6 @@
 import * as React from "react";
 import { Suspense, useEffect } from "react";
 import { BrowserRouter as Router } from "react-router-dom";
-import { SkipToContent } from "@/components/ui/SkipToContent";
 import { QueryClientProvider, QueryClient } from "@tanstack/react-query";
 import { Toaster, toast } from "sonner";
 // shadcn toaster: renders toasts fired via useToast() (hooks/use-toast), used by ~200 files
@@ -100,7 +99,6 @@ function App() {
               <Router future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
                 <TooltipProvider>
                   <LazyLoadErrorBoundary>
-                    <SkipToContent />
                     <main id="main-content" role="main">
                       <Suspense fallback={<AppLoader />}>
                         <AppRoutes />

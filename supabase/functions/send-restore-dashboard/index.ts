@@ -6,6 +6,8 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.4";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { ADMIN_ROLES } from "../_shared/request-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -187,6 +189,10 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Administrators only; the report is always sent to the caller's own address.
+  const auth = await authorizeRequest(req, { roles: ADMIN_ROLES, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
     console.log("🚀 Starting send-restore-dashboard...");
 
@@ -200,28 +206,8 @@ serve(async (req) => {
       Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
     );
 
-    // If no email provided, try to get from authenticated user
-    let recipientEmail = emailInput;
-    
-    if (!recipientEmail) {
-      const authHeader = req.headers.get("Authorization");
-      if (authHeader) {
-        const supabaseAuth = createClient(
-          Deno.env.get("SUPABASE_URL")!,
-          Deno.env.get("SUPABASE_ANON_KEY")!,
-          {
-            global: {
-              headers: { Authorization: authHeader },
-            },
-          }
-        );
-        
-        const { data: { user }, error: authError } = await supabaseAuth.auth.getUser();
-        if (!authError && user?.email) {
-          recipientEmail = user.email;
-        }
-      }
-    }
+    // `email` in the body only filters the data; the recipient is the authenticated caller.
+    const recipientEmail = auth.caller.email;
 
     if (!recipientEmail) {
       return new Response(

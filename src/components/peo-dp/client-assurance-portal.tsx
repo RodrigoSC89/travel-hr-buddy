@@ -7,8 +7,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { SampleDataBadge } from "@/components/ui/sample-data-badge";
 import {
-  Shield, Ship, CheckCircle, AlertTriangle, Clock, FileText, Download, Eye,
-  Activity, Anchor, Users, Calendar, TrendingUp, Lock, Globe, BarChart3, RefreshCw
+  Shield,
+  Ship,
+  CheckCircle,
+  AlertTriangle,
+  Clock,
+  FileText,
+  Download,
+  Activity,
+  Anchor,
+  Users,
+  Calendar,
+  TrendingUp,
+  Lock,
+  Globe,
+  BarChart3,
+  RefreshCw
 } from "lucide-react";
 
 // Interfaces
@@ -322,10 +336,6 @@ export const ClientAssurancePortal: React.FC = () => {
                         <p className="font-medium text-sm">{doc.name}</p>
                         <p className="text-xs text-muted-foreground">Atualizado: {doc.date} • {doc.type}</p>
                       </div>
-                    </div>
-                    <div className="flex gap-2">
-                      <Button variant="ghost" size="sm"><Eye className="h-4 w-4" /></Button>
-                      <Button variant="ghost" size="sm"><Download className="h-4 w-4" /></Button>
                     </div>
                   </div>
                 ))}

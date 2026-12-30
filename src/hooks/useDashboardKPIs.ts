@@ -28,12 +28,14 @@ export interface DashboardKPIs {
   // Compliance
   expiring_certificates_30d: number;
   expiring_certificates_90d: number;
-  compliance_score: number;
+  /** Null when there are no records to compute it from. */
+  compliance_score: number | null;
 
   // Safety
   open_incidents: number;
   open_non_conformities: number;
-  safety_score: number;
+  /** Null when there are no records to compute it from. */
+  safety_score: number | null;
 
   // Financial (derived)
   fleet_utilization: number;
@@ -54,10 +56,10 @@ const DEFAULT_KPIS: DashboardKPIs = {
   maintenance_completion_rate: 0,
   expiring_certificates_30d: 0,
   expiring_certificates_90d: 0,
-  compliance_score: 0,
+  compliance_score: null,
   open_incidents: 0,
   open_non_conformities: 0,
-  safety_score: 0,
+  safety_score: null,
   fleet_utilization: 0,
   operational_readiness: null,
 };
@@ -80,8 +82,9 @@ export function normalizeKPIs(raw: Record<string, unknown>): DashboardKPIs {
 
   const total = num(["vessels_total", "total_vessels"]);
   const active = num(["vessels_active", "active_vessels"]);
-  const compliance = num(["compliance_score"]);
-  const safety = num(["safety_score"], 100);
+  // Scores stay null when the RPC reports none (no records): no default score is shown.
+  const compliance = has("compliance_score") ? num(["compliance_score"]) : null;
+  const safety = has("safety_score") ? num(["safety_score"]) : null;
   const completionKnown = has("maintenance_completion_rate");
   const completion = num(["maintenance_completion_rate"]);
 
@@ -106,7 +109,7 @@ export function normalizeKPIs(raw: Record<string, unknown>): DashboardKPIs {
     // The readiness formula needs the maintenance completion rate, which the RPC does not
     // report: without it the figure is unknown, not 70%.
     operational_readiness:
-      completionKnown && has("compliance_score")
+      completionKnown && compliance !== null && safety !== null
         ? Math.round(compliance * 0.4 + safety * 0.3 + completion * 0.3)
         : null,
   };
@@ -200,10 +203,10 @@ async function fallbackDirectQueries(): Promise<DashboardKPIs> {
     maintenance_completion_rate: 0,
     expiring_certificates_30d: cert30,
     expiring_certificates_90d: certData.length,
-    compliance_score: 0,
+    compliance_score: null,
     open_incidents: incidents.count || 0,
     open_non_conformities: ncs.count || 0,
-    safety_score: 100,
+    safety_score: null,
     fleet_utilization: vesselData.length > 0 ? Math.round((active / vesselData.length) * 100) : 0,
     operational_readiness: null,
   };

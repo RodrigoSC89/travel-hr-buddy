@@ -145,6 +145,7 @@ export const SIDEBAR_ROUTES: SidebarGroup[] = [
       { label: "Não conformidades e CAPAs", path: "/compliance?tab=ncs-capas", icon: AlertTriangle, emoji: "⚠️" },
       { label: "Regulamentações", path: "/compliance?tab=regulations", icon: BookOpen, emoji: "📖" },
       { label: "Auditorias marítimas", path: "/compliance?tab=audits", icon: ClipboardList, emoji: "📋", badge: "12" },
+      { label: "PEOTRAM: preparação de evidências", path: "/inteligencia-peotram", icon: ClipboardList, emoji: "🧾", badge: "IA" },
     ],
   },
   {

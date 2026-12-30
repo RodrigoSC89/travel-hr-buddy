@@ -1,4 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { ADMIN_ROLES, parseList, restrictRecipients } from "../_shared/request-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,6 +30,10 @@ serve(async (req) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Internal calls (service role) or administrators only.
+  const auth = await authorizeRequest(req, { allowInternal: true, roles: ADMIN_ROLES, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
     const payload: EmailRequest = await req.json();
     const { operation, to, subject, body, html, templateId, templateData, attachments, sendAt, category } = payload;
@@ -36,7 +42,21 @@ serve(async (req) => {
     
     console.log(`[sendgrid] Operation: ${operation}, To: ${Array.isArray(to) ? to.length + " recipients" : to}`);
 
-    const recipients = Array.isArray(to) ? to : [to];
+    // Signed-in callers may address only themselves or the configured recipient list.
+    let recipients: string[] = Array.isArray(to) ? to : [to];
+    if (!auth.caller.internal) {
+      const decision = restrictRecipients(to, {
+        allowed: parseList(Deno.env.get("EMAIL_ALLOWED_RECIPIENTS")),
+        self: auth.caller.email,
+      });
+      if (decision.recipients.length === 0) {
+        return new Response(
+          JSON.stringify({ error: "No permitted recipients", rejected: decision.rejected.length }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+      recipients = decision.recipients;
+    }
 
     switch (operation) {
       case "send": {

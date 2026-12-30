@@ -1,6 +1,6 @@
 # Migrações pendentes para produção
 
-Branch `claude/dead-code-cleanup`. As três migrações abaixo foram validadas **somente** no Supabase local isolado (`scripts/qa-local`). Nenhuma delas foi aplicada à produção.
+Branch `claude/dead-code-cleanup`. As migrações abaixo foram validadas **somente** no Supabase local isolado (`scripts/qa-local`). Nenhuma delas foi aplicada à produção.
 
 **Por que não entram sozinhas.** A produção foi montada a partir das migrações geradas pelo Lovable (`<14 dígitos>_<uuid>.sql`). Arquivos com outro formato, como os destas correções, nunca foram aplicados automaticamente: das 417 tabelas criadas só por arquivos assim, apenas 77 existem nos tipos gerados da produção. Por isso a aplicação precisa ser pedida ao Lovable, com aprovação humana.
 
@@ -9,8 +9,16 @@ Branch `claude/dead-code-cleanup`. As três migrações abaixo foram validadas *
 | 1 | `20261213020000_fix_signup_triggers.sql` | Cadastro de novos usuários falha | Sem a migração, criar usuário dá erro 500. Com ela, cadastro e login funcionam, com papel `employee` |
 | 2 | `20261213030000_peotram_evidence_private.sql` | Evidências PEOTRAM públicas por URL | URL pública passa a retornar 400; anônimo não assina; URL assinada de usuário logado retorna 200 |
 | 3 | `20261213040000_restrict_open_policies.sql` | Anônimos liam e alteravam checklists e versões de documentos e criavam notificações | Anônimo: leitura vazia e inserção 401. Logado: mesmo acesso de antes |
+| 4 | `20261230140000_home_summary_rpc.sql` | Página inicial fazia 21 leituras separadas para os contadores dos painéis (sala de situação, radar operacional, risco por embarcação) | Requisições na página inicial: 114 → 94. Contagens conferidas contra as leituras antigas no mesmo banco local |
 
 Detalhes da migração 1: `handle_new_user_role()` insere o papel `'user'`, que não existe no enum `user_role` (os tipos gerados da produção não o listam), e não trata erro. Por isso todo cadastro posterior a 25/02/2026 deve estar falhando. É uma hipótese de alta probabilidade, ainda não verificada na produção.
+
+## Migração 4 (rodada 11)
+
+- **O que faz:** cria a função `public.get_home_summary()`, que devolve num único JSON as contagens dos painéis da página inicial. É `SECURITY INVOKER`: cada contagem respeita as permissões de quem chama, como as leituras separadas faziam. Sem valores padrão: fonte vazia devolve total 0 e o app mostra "—".
+- **Ordem:** independente. O app usa a função quando ela existe e volta às leituras separadas quando não existe; pode ser aplicada antes ou depois da publicação.
+- **Conferência depois de aplicar:** a página inicial abre com os mesmos números; no navegador, aparece uma chamada `rpc/get_home_summary` no lugar das leituras de `soc_alerts`, `compliance_items` e similares.
+- **Reversão:** `DROP FUNCTION IF EXISTS public.get_home_summary();` (o app volta sozinho às leituras separadas).
 
 ## Situação em 13/12/2026
 

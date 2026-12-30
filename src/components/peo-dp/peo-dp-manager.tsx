@@ -49,8 +49,6 @@ import {
   Settings,
   TestTube,
   Plus,
-  Edit,
-  Eye,
   Download,
   CheckCircle,
   AlertTriangle,
@@ -515,14 +513,6 @@ export const PeoDpManager: React.FC = () => {
                             {sectionData.status === "in_progress" && "Em Andamento"}
                             {sectionData.status === "completed" && "Concluído"}
                           </Badge>
-                          <div className="flex gap-1">
-                            <Button size="sm" variant="ghost" aria-label={`Ver ${section.name}`} title={`Ver ${section.name}`}>
-                              <Eye className="h-3 w-3" aria-hidden="true" />
-                            </Button>
-                            <Button size="sm" variant="ghost" aria-label={`Editar ${section.name}`} title={`Editar ${section.name}`}>
-                              <Edit className="h-3 w-3" aria-hidden="true" />
-                            </Button>
-                          </div>
                         </div>
                       </CardContent>
                     </Card>

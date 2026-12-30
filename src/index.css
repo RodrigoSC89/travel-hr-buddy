@@ -45,6 +45,7 @@
     /* Paleta Principal Azul - VALORES HSL DIRETOS */
     --primary: 214 84% 46%;                  /* #0EA5E9 - Azul oceânico */
     --primary-foreground: 0 0% 100%;         /* #FFFFFF - Branco sobre azul */
+    --primary-text: 214 84% 46%;             /* Texto em azul: 5,2:1 sobre branco */
     --primary-light: 214 84% 46%;            /* Azul médio */
     --primary-dark: 214 100% 32%;            /* Azul escuro */
     --primary-glow: 214 71% 59%;             /* Azul brilhante */
@@ -252,6 +253,7 @@
     /* Paleta primária azul com alto brilho */
     --primary: 214 84% 46%;                  /* #0EA5E9 - Azul oceânico vibrante */
     --primary-foreground: 0 0% 100%;         /* #FFFFFF - Texto branco */
+    --primary-text: 214 90% 64%;             /* Texto em azul no tema escuro: 6,1:1 sobre card, 6,6:1 sobre fundo */
     --primary-light: var(--azure-400);       /* #38BDF8 - Azul brilhante */
     --primary-dark: var(--azure-600);        /* #0284C7 - Azul forte */
     

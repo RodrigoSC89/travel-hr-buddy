@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams, useNavigate } from 'react-router-dom';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
-import { Satellite, Activity, Ship, Radio, Cloud, AlertTriangle, Map, RefreshCw, Download, Filter, Wifi, Bell, Brain, MapPin } from 'lucide-react';
+import { Satellite, Activity, Ship, Radio, Cloud, AlertTriangle, Map, RefreshCw, Download, Wifi, Bell, Brain, MapPin } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { EnhancedActionBar } from '@/components/ui/world-class/EnhancedActionBar';
 import { HubEmptyState } from '@/components/ui/HubEmptyState';
@@ -217,7 +217,7 @@ export default function TrackingMegaHub() {
               <EnhancedActionBar title={t('megaHubs.tracking.liveFleetMap')} subtitle={`${trackingMetrics.activeVessels} ${t('common.active').toLowerCase()}`}
                 actions={[
                   { id: 'refresh-map', label: t('common.refresh'), icon: <RefreshCw className="h-4 w-4" />, onClick: handleRefresh, variant: 'default', tooltip: t('common.refresh') },
-                  { id: 'filter', label: t('megaHubs.tracking.actions.filters'), icon: <Filter className="h-4 w-4" />, onClick: () => {}, variant: 'outline', tooltip: t('megaHubs.tracking.actions.filters') }
+                  // The map filters itself (Todas / Em viagem / Paradas) next to its vessel count.
                 ]}
                 onRefresh={handleRefresh} isRefreshing={vesselsLoading}
                 secondaryActions={[{ id: 'export-map-data', label: 'Exportar Dados do Mapa', icon: <Download className="h-4 w-4" />, onClick: handleExportPositions }]}

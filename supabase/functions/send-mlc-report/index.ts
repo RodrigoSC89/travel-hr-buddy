@@ -7,6 +7,10 @@
 
 import { Resend } from "npm:resend@4.0.0";
 import { edgeLogger } from "../_shared/edge-logger.ts";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { sanitizeRecipients } from "../_shared/request-policy.ts";
+
+const MAX_RECIPIENTS = 5;
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
@@ -62,6 +66,10 @@ Deno.serve(async (req: Request): Promise<Response> => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Signed-in users only; the sender is recorded as reply-to.
+  const auth = await authorizeRequest(req, { headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
     const data: MLCReportEmailRequest = await req.json();
     edgeLogger.info("MLC-EMAIL", "Processing MLC report email", { vessel: data.vesselName });
@@ -75,12 +83,15 @@ Deno.serve(async (req: Request): Promise<Response> => {
     }
 
     // Build recipients list
-    const recipients: string[] = [data.shipownerEmail];
-    if (data.flagStateEmail) {
-      recipients.push(data.flagStateEmail);
-    }
-    if (data.additionalRecipients?.length) {
-      recipients.push(...data.additionalRecipients);
+    const { recipients, rejected } = sanitizeRecipients(
+      [data.shipownerEmail, data.flagStateEmail, ...(data.additionalRecipients ?? [])].filter(Boolean),
+      MAX_RECIPIENTS,
+    );
+    if (recipients.length === 0 || rejected.length > 0) {
+      return new Response(
+        JSON.stringify({ error: `Invalid recipients (max ${MAX_RECIPIENTS} valid addresses)`, rejected: rejected.length }),
+        { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
     }
 
     // Determine compliance status color
@@ -232,6 +243,7 @@ Deno.serve(async (req: Request): Promise<Response> => {
       subject: data.subject || `MLC Inspection Report - ${data.vesselName} (${data.imoNumber}) - ${statusText}`,
       html: emailHtml,
       attachments,
+      ...(auth.caller.email ? { reply_to: auth.caller.email } : {}),
     });
 
     edgeLogger.success("MLC-EMAIL", "Email sent successfully", { messageId: emailResponse.id, recipients });

@@ -1,4 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { authorizeRequest } from "../_shared/caller.ts";
+import { parseList, restrictRecipients } from "../_shared/request-policy.ts";
+import { validateOutboundUrl } from "../_shared/outbound-url.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -60,6 +63,10 @@ serve(async (req: Request) => {
     return new Response(null, { headers: corsHeaders });
   }
 
+  // Signed-in users or internal calls only.
+  const auth = await authorizeRequest(req, { allowInternal: true, headers: corsHeaders });
+  if (!auth.ok) return auth.response;
+
   try {
     const payload: NotificationPayload = await req.json();
     const { 
@@ -70,7 +77,6 @@ serve(async (req: Request) => {
       source, 
       errorType, 
       stackTrace, 
-      emailTo,
       alertType = "system",
       vesselId,
       vesselName,
@@ -94,7 +100,21 @@ serve(async (req: Request) => {
     let anyChannelConfigured = false;
 
     const baseUrl = "https://ead06aad-a7d4-45d3-bdf7-e23796c6ac50.lovableproject.com";
-    const alertUrl = actionUrl || `${baseUrl}/central-comando/alertas`;
+    // Links only to the application itself (relative path or a configured app host).
+    const appHosts = [new URL(baseUrl).hostname, ...parseList(Deno.env.get("APP_HOSTS"))];
+    const alertUrl =
+      typeof actionUrl === "string" && /^\/(?!\/)/.test(actionUrl)
+        ? `${baseUrl}${actionUrl}`
+        : validateOutboundUrl(actionUrl, appHosts).ok
+          ? (actionUrl as string)
+          : `${baseUrl}/central-comando/alertas`;
+    // E-mail goes to the configured alert list (or the caller); other addresses are ignored.
+    const configuredAlertEmails = parseList(Deno.env.get("ALERT_EMAIL_RECIPIENTS"));
+    const emailTo = restrictRecipients(payload.emailTo, {
+      allowed: configuredAlertEmails,
+      self: auth.caller.email,
+      fallback: configuredAlertEmails,
+    }).recipients;
 
     console.log(`[Notify] Processing: severity=${severity}, type=${alertType}, title=${title}, source=${source}`);
 
@@ -309,7 +329,7 @@ serve(async (req: Request) => {
     }
 
     // ========== EMAIL (Resend) ==========
-    if (resendApiKey && resendApiKey.length > 10) {
+    if (resendApiKey && resendApiKey.length > 10 && emailTo.length > 0) {
       anyChannelConfigured = true;
       try {
         const htmlContent = `
@@ -344,7 +364,7 @@ serve(async (req: Request) => {
           },
           body: JSON.stringify({
             from: "Nautilus One <onboarding@resend.dev>",
-            to: [emailTo || "admin@nautilus.one"],
+            to: emailTo,
             subject: `${severityEmoji[severity]} ${title || "Alerta Nautilus"} - ${severity.toUpperCase()}`,
             html: htmlContent,
           }),
