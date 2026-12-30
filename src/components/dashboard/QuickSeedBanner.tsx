@@ -6,7 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Database, Rocket, X, CheckCircle, Ship, Users, Wrench } from "lucide-react";
-import { seedDemoData, type SeedProgress } from "@/lib/seed/demo-data-seeder";
+// The seeder is only needed when the user asks to load sample data: loaded on that click.
+import type { SeedProgress } from "@/lib/seed/demo-data-seeder";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePermissions } from "@/hooks/use-permissions";
 import { supabase } from "@/integrations/supabase/client";
@@ -60,6 +61,7 @@ export function QuickSeedBanner() {
     setIsSeeding(true);
     setSeedDone(false);
     try {
+      const { seedDemoData } = await import("@/lib/seed/demo-data-seeder");
       const result = await seedDemoData(orgId, (p) => setSeedProgress(p));
       if (result.success) {
         setSeedDone(true);

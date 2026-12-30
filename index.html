@@ -24,13 +24,11 @@
     <link rel="dns-prefetch" href="https://vnbptmixvwropvanyhdb.supabase.co">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
-    <!-- Critical: Only Inter 400,500,600,700 initially. Others deferred. -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" crossorigin="anonymous">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"></noscript>
-    
-    <!-- Deferred fonts: loaded after paint -->
-    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;800;900&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" crossorigin="anonymous">
-    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+    <!-- One non-blocking stylesheet for all weights (font-display: swap). Inter is served as
+         one variable font file, so splitting the weights over two stylesheets only added a
+         request; font files are downloaded only for the faces a page actually uses. -->
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'" crossorigin="anonymous">
+    <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
     
     <title>Nauti One - Sistema de Gestão Marítima</title>
     <meta name="description" content="Nauti One - Plataforma de gestão marítima com IA. Tripulação, compliance MLC 2006, STCW, operações e documentos." />

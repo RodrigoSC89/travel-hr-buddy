@@ -39,6 +39,18 @@ import { ModuleLauncherModal } from '@/components/ui/ModuleLauncherModal';
 import { SubTabSelector } from '@/components/ui/SubTabSelector';
 
 // Lazy load sub-components
+// Overview widgets render on the home page at once: imported directly so they ship in this
+// hub's chunk instead of nine separate requests (each a round trip on satellite links).
+import OperationalRadar from '@/components/dashboard/OperationalRadar';
+import SituationRoom from '@/components/dashboard/SituationRoom';
+import { FleetKPISummaryCards } from '@/components/dashboard/FleetKPISummaryCards';
+import { FleetUtilizationKPI } from '@/components/dashboard/FleetUtilizationKPI';
+import { EventActivityFeed } from '@/components/integration/EventActivityFeed';
+import { ExpiringCertsWidget } from '@/components/dashboard/ExpiringCertsWidget';
+import { FleetRiskIntelligenceWidget } from '@/components/dashboard/FleetRiskIntelligenceWidget';
+import { CrossModuleRiskPanel } from '@/components/dashboard/CrossModuleRiskPanel';
+import { UnifiedKPIStrip } from '@/components/dashboard/UnifiedKPIStrip';
+
 const EnhancedUnifiedDashboard = lazy(() => import('@/components/dashboard/enhanced-unified-dashboard'));
 const OperationsOverviewPage = lazy(() => import('@/pages/command/OperationsOverviewPage'));
 const ExecutiveDashboardPage = lazy(() => import('@/pages/command/ExecutiveDashboardPage'));
@@ -53,8 +65,6 @@ const DashboardIntelligencePanel = lazy(() => import('@/components/dashboard/Das
 const VesselDigitalTwin = lazy(() => import('@/components/three/VesselDigitalTwin').then(m => ({ default: m.VesselDigitalTwin })));
 const PerformanceMetrics = lazy(() => import('@/components/performance/PerformanceMetrics').then(m => ({ default: m.PerformanceMetrics })));
 const EnhancedPresence = lazy(() => import('@/components/collaboration/EnhancedPresence').then(m => ({ default: m.EnhancedPresence })));
-const OperationalRadar = lazy(() => import('@/components/dashboard/OperationalRadar'));
-const SituationRoom = lazy(() => import('@/components/dashboard/SituationRoom'));
 const FleetDigitalTwinMap = lazy(() => import('@/components/dashboard/FleetDigitalTwinMap'));
 const AIDecisionEngine = lazy(() => import('@/components/dashboard/AIDecisionEngine'));
 const PredictiveCommandCenter = lazy(() => import('@/components/dashboard/PredictiveCommandCenter'));
@@ -70,19 +80,12 @@ const PredictiveCrewTurnover = lazy(() => import('@/components/dashboard/Predict
 const ContractExpiryRadar = lazy(() => import('@/components/dashboard/ContractExpiryRadar'));
 const FleetRiskHeatmap = lazy(() => import('@/components/dashboard/FleetRiskHeatmap'));
 const SystemEventsPanel = lazy(() => import('@/components/dashboard/SystemEventsPanel'));
-const FleetKPISummaryCards = lazy(() => import('@/components/dashboard/FleetKPISummaryCards').then(m => ({ default: m.FleetKPISummaryCards })));
 const FleetStatusGrid = lazy(() => import('@/components/dashboard/FleetStatusGrid').then(m => ({ default: m.FleetStatusGrid })));
 const VoyagePnLQuickView = lazy(() => import('@/components/dashboard/VoyagePnLQuickView').then(m => ({ default: m.VoyagePnLQuickView })));
-const FleetUtilizationKPI = lazy(() => import('@/components/dashboard/FleetUtilizationKPI').then(m => ({ default: m.FleetUtilizationKPI })));
 const LiveIncidentFeed = lazy(() => import('@/components/dashboard/LiveIncidentFeed').then(m => ({ default: m.LiveIncidentFeed })));
 const CrewCertificationRadar = lazy(() => import('@/components/dashboard/CrewCertificationRadar').then(m => ({ default: m.CrewCertificationRadar })));
 const PIClaimsIntelligence = lazy(() => import('@/components/dashboard/PIClaimsIntelligence').then(m => ({ default: m.PIClaimsIntelligence })));
 const IntegrationHealthWidget = lazy(() => import('@/components/integration/IntegrationHealthWidget').then(m => ({ default: m.IntegrationHealthWidget })));
-const EventActivityFeed = lazy(() => import('@/components/integration/EventActivityFeed').then(m => ({ default: m.EventActivityFeed })));
-const ExpiringCertsWidget = lazy(() => import('@/components/dashboard/ExpiringCertsWidget').then(m => ({ default: m.ExpiringCertsWidget })));
-const FleetRiskIntelligenceWidget = lazy(() => import('@/components/dashboard/FleetRiskIntelligenceWidget').then(m => ({ default: m.FleetRiskIntelligenceWidget })));
-const CrossModuleRiskPanel = lazy(() => import('@/components/dashboard/CrossModuleRiskPanel').then(m => ({ default: m.CrossModuleRiskPanel })));
-const UnifiedKPIStrip = lazy(() => import('@/components/dashboard/UnifiedKPIStrip').then(m => ({ default: m.UnifiedKPIStrip })));
 
 const LoadingSkeleton = () => (
   <div className="space-y-4 p-6">

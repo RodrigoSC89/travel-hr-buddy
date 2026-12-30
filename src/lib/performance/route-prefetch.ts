@@ -42,16 +42,32 @@ export function prefetchCriticalRoutes() {
 
   if ('requestIdleCallback' in window) {
     requestIdleCallback(() => loadCritical(), { timeout: criticalDelay });
-    // Only prefetch secondary on fast connections
-    if (quality === 'fast') {
-      requestIdleCallback(() => {
-        SECONDARY_ROUTES.reduce<Promise<void>>((chain, loader) => 
-          chain.then(() => { loader().catch(() => {}); }), 
-          Promise.resolve()
-        );
-      }, { timeout: 15000 });
-    }
   } else {
     setTimeout(loadCritical, criticalDelay);
+  }
+
+  // Secondary hubs: only on fast connections, and only once the user shows navigation
+  // intent (pointer over or focus on a navigation link). Fetching all five on every first
+  // visit added ~14 requests to a page that may never open them.
+  if (quality === 'fast') {
+    const loadSecondary = () => {
+      document.removeEventListener('pointerover', onIntent, true);
+      document.removeEventListener('focusin', onIntent, true);
+      const run = () => SECONDARY_ROUTES.reduce<Promise<void>>((chain, loader) =>
+        chain.then(() => { loader().catch(() => {}); }),
+        Promise.resolve()
+      );
+      // Off the interaction itself: parsing the hubs must not delay the click being made.
+      if ('requestIdleCallback' in window) requestIdleCallback(run, { timeout: 3000 });
+      else setTimeout(run, 500);
+    };
+    const onIntent = (event: Event) => {
+      const target = event.target as Element | null;
+      if (target && typeof target.closest === 'function' && target.closest('nav a, [role="navigation"] a, [role="tab"]')) {
+        loadSecondary();
+      }
+    };
+    document.addEventListener('pointerover', onIntent, true);
+    document.addEventListener('focusin', onIntent, true);
   }
 }

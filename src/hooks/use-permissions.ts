@@ -1,6 +1,12 @@
-import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  ROLE_STALE_TIME,
+  fetchRolePermissions,
+  fetchUserRoleRow,
+  rolePermissionsQueryKey,
+  userRoleQueryKey,
+} from "@/lib/queries/user-role";
 import type { UserRole } from "./use-users";
 
 export type { UserRole };
@@ -19,55 +25,33 @@ interface RolePermission {
 
 export const usePermissions = () => {
   const { user } = useAuth();
-  const [userRole, setUserRole] = useState<UserRole | null>(null);
-  const [permissions, setPermissions] = useState<RolePermission[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const userId = user?.id;
 
-  useEffect(() => {
-    const fetchUserRoleAndPermissions = async () => {
-      if (!user) {
-        setUserRole(null);
-        setPermissions([]);
-        setIsLoading(false);
-        return;
-      }
+  // Shared cache entries (see src/lib/queries/user-role.ts): every mounted consumer reads
+  // the same role row and permission list instead of fetching them again.
+  const roleQuery = useQuery({
+    queryKey: userRoleQueryKey(userId),
+    queryFn: () => fetchUserRoleRow(userId as string),
+    enabled: !!userId,
+    staleTime: ROLE_STALE_TIME,
+  });
+  const roleRow = roleQuery.data ?? null;
 
-      try {
-        // Buscar role do usuário
-        const { data: roleData, error: roleError } = await supabase
-          .from("user_roles")
-          .select("role")
-          .eq("user_id", user.id)
-          .maybeSingle();
+  // Permissions are read only for a role that is actually assigned (as before).
+  const permissionsQuery = useQuery({
+    queryKey: rolePermissionsQueryKey(roleRow),
+    queryFn: () => fetchRolePermissions<RolePermission>(roleRow as string),
+    enabled: !!userId && !!roleRow,
+    staleTime: ROLE_STALE_TIME,
+  });
 
-        if (roleError) {
-          setUserRole("employee"); // default
-        } else {
-          setUserRole(roleData?.role || "employee");
-        }
-
-        // Buscar permissões baseadas no role
-        if (roleData?.role) {
-          const { data: permissionsData, error: permissionsError } = await supabase
-            .from("role_permissions")
-            .select("*")
-            .eq("role", roleData.role);
-
-          if (permissionsError) {
-            // Error fetching permissions, will use empty array
-          } else {
-            setPermissions(permissionsData as RolePermission[] || []);
-          }
-        }
-      } catch (error) {
-        // Error fetching user role and permissions
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchUserRoleAndPermissions();
-  }, [user]);
+  const userRole: UserRole | null = !userId
+    ? null
+    : roleQuery.isSuccess
+      ? ((roleRow ?? "employee") as UserRole)
+      : null;
+  const permissions: RolePermission[] = (userId && roleRow ? permissionsQuery.data : undefined) ?? [];
+  const isLoading = !!userId && (roleQuery.isLoading || (!!roleRow && permissionsQuery.isLoading));
 
   const hasPermission = (permission: Permission, type: PermissionType = "read"): boolean => {
     if (!userRole) return false;

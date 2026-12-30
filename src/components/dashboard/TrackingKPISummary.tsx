@@ -89,7 +89,7 @@ export function TrackingKPISummary() {
   return (
     <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
       {kpis.map((kpi) => (
-        <Card key={kpi.label} className="border-border/50">
+        <Card key={kpi.label} data-testid="card" className="border-border/50">
           <CardContent className="p-4">
             <div className="flex items-start justify-between">
               <div>

@@ -17,6 +17,10 @@ test.describe("Document Upload Flow", () => {
     // home page lands on the sidebar group, not on the hub.
     await page.goto("/documents");
     await page.waitForLoadState("networkidle");
+    // The hub is lazy-loaded and lists documents after its query resolves; the checks below
+    // count elements once, so wait for the hub and for the document query to finish first.
+    await expect(page.getByRole("heading", { name: /Gestão Eletrônica de Documentos/i })).toBeVisible();
+    await expect(page.getByText("Carregando documentos...")).toHaveCount(0);
   });
 
   test("should display document upload interface", async ({ page }) => {

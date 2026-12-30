@@ -102,6 +102,12 @@ export default defineConfig(({ mode }) => ({
           // Tiny class-name helpers used by every component: keep them out of the charts
           // chunk (recharts also depends on clsx), or every page would load recharts.
           if (/node_modules\/(clsx|tailwind-merge|class-variance-authority)\//.test(id)) return 'ui-vendor';
+          // Light shadcn primitives (only Radix + cn, no other imports). Left alone, Rollup
+          // emitted each one as its own ~1-5 KB chunk and the home page fetched 13 of them
+          // separately; on high-latency satellite links every extra request costs a round trip.
+          if (/\/src\/components\/ui\/(card|label|select|popover|separator|scroll-area|sheet|textarea|progress|avatar|alert|checkbox|collapsible)\.tsx$/.test(id)) {
+            return 'ui-primitives';
+          }
           // Charts - separate chunk, loaded on dashboard routes
           if (id.includes('recharts')) return 'charts-vendor';
           // PDF generation - lazy loaded on export actions (~600KB)

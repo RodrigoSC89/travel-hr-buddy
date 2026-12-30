@@ -1,6 +1,6 @@
-/* PERFORMANCE PATCH: Otimização de fontes para 4G instável */
-/* Carrega apenas pesos essenciais com font-display: swap */
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap");
+/* Fonts: index.html loads Inter 400-700 (and the deferred weights) with font-display: swap.
+   A second @import of the same stylesheet here fetched it again, without CORS, so the
+   browser kept two copies and downloaded the font files twice. */
 
 /* Content-visibility optimization for off-screen sections */
 

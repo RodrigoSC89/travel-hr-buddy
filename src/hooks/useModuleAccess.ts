@@ -5,8 +5,8 @@
  */
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/integrations/supabase/client';
 import { fromUntyped } from '@/integrations/supabase/untyped-client';
+import { ROLE_STALE_TIME, fetchUserRoleRow, userRoleQueryKey } from '@/lib/queries/user-role';
 import { useAuth } from '@/contexts/AuthContext';
 import { useDemoMode } from '@/contexts/DemoContext';
 import { logger } from '@/lib/logger';
@@ -33,7 +33,8 @@ export interface ModuleAccessState {
   isAdmin: boolean;
   hasAccess: (moduleSlug: string) => boolean;
   canUpgrade: (moduleSlug: string) => boolean;
-  requestAccess: (moduleSlug: string, reason?: string) => Promise<void>;
+  /** True only when the request was recorded. */
+  requestAccess: (moduleSlug: string, reason?: string) => Promise<boolean>;
   trackUsage: (moduleSlug: string, action: string) => Promise<void>;
 }
 
@@ -205,6 +206,33 @@ export const ROUTE_MODULE_MAP: Record<string, string> = {
 };
 
 /**
+ * Other names a module slug can have in system_modules. The catalog migration seeds
+ * Telemetria & IoT as "telemetry" while routes (and a later pricing migration) use
+ * "iot-telemetry"; without this, /tracking and the telemetry pages are locked for every
+ * non-admin user, since no grant can exist for a slug the catalog does not have.
+ */
+export const MODULE_SLUG_ALIASES: Record<string, string[]> = {
+  'iot-telemetry': ['telemetry'],
+};
+
+/**
+ * The catalog entry for a slug: the slug itself when registered, otherwise its first
+ * registered alias. Undefined when neither exists.
+ */
+export function findCatalogModule<T extends { slug: string }>(
+  modules: T[],
+  moduleSlug: string,
+): T | undefined {
+  const direct = modules.find((m) => m.slug === moduleSlug);
+  if (direct) return direct;
+  for (const alias of MODULE_SLUG_ALIASES[moduleSlug] ?? []) {
+    const hit = modules.find((m) => m.slug === alias);
+    if (hit) return hit;
+  }
+  return undefined;
+}
+
+/**
  * Get module slug for a given route path
  */
 export function getModuleForRoute(path: string): string | null {
@@ -225,21 +253,14 @@ export function useModuleAccess(): ModuleAccessState {
   const { isDemoMode } = useDemoMode();
   const queryClient = useQueryClient();
 
-  // Check if user is admin
-  const { data: userRole, isLoading: loadingRole } = useQuery({
-    queryKey: ['user-role', user?.id],
-    queryFn: async () => {
-      if (!user?.id) return null;
-      const { data } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', user.id)
-        .maybeSingle();
-      return data?.role || 'employee';
-    },
+  // Check if user is admin (shared cache entry with usePermissions: one read per user)
+  const { data: roleRow, isLoading: loadingRole } = useQuery({
+    queryKey: userRoleQueryKey(user?.id),
+    queryFn: () => fetchUserRoleRow(user!.id),
     enabled: !!user?.id,
-    staleTime: 10 * 60 * 1000,
+    staleTime: ROLE_STALE_TIME,
   });
+  const userRole = user?.id ? (roleRow ?? 'employee') : null;
 
   const isAdmin = userRole === 'admin';
 
@@ -284,21 +305,21 @@ export function useModuleAccess(): ModuleAccessState {
     if (isDemoMode || isAdmin) return true;
     
     // Core modules always accessible
-    const mod = allModules.find(m => m.slug === moduleSlug);
+    const mod = findCatalogModule(allModules, moduleSlug);
     if (mod?.is_core) return true;
     
-    return enabledModules.includes(moduleSlug);
+    return !!mod && enabledModules.includes(mod.slug);
   };
 
   const canUpgrade = (moduleSlug: string): boolean => {
-    const mod = allModules.find(m => m.slug === moduleSlug);
+    const mod = findCatalogModule(allModules, moduleSlug);
     return !!mod && !hasAccess(moduleSlug);
   };
 
-  const requestAccess = async (moduleSlug: string, reason?: string): Promise<void> => {
-    if (!user?.id) return;
-    const mod = allModules.find(m => m.slug === moduleSlug);
-    if (!mod) return;
+  const requestAccess = async (moduleSlug: string, reason?: string): Promise<boolean> => {
+    if (!user?.id) return false;
+    const mod = findCatalogModule(allModules, moduleSlug);
+    if (!mod) return false;
 
     try {
       const { error } = await fromUntyped('module_access_requests').insert({
@@ -310,16 +331,18 @@ export function useModuleAccess(): ModuleAccessState {
       if (error) throw error;
       toast.success('Solicitação enviada! O administrador será notificado.');
       queryClient.invalidateQueries({ queryKey: ['user-module-grants'] });
+      return true;
     } catch (error) {
       logger.error('Failed to request module access:', error);
       toast.error('Erro ao solicitar acesso');
+      return false;
     }
   };
 
   const trackUsage = async (moduleSlug: string, action: string): Promise<void> => {
     // Lightweight tracking - fire and forget
     if (!user?.id) return;
-    const mod = allModules.find(m => m.slug === moduleSlug);
+    const mod = findCatalogModule(allModules, moduleSlug);
     if (!mod) return;
     try {
       await fromUntyped('module_usage').insert({

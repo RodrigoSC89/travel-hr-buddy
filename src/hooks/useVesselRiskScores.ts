@@ -7,6 +7,7 @@
 import { useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { fetchVesselsBasic } from "@/lib/queries/vessels-basic";
 import { fromUntyped } from "@/integrations/supabase/untyped-client";
 import { logger } from "@/lib/logger";
 
@@ -140,9 +141,7 @@ export function useVesselRiskScores() {
     queryKey: ["vessel-risk-scores"],
     queryFn: async (): Promise<VesselRisk[]> => {
       // Fetch all vessels
-      const { data: vessels } = await supabase
-        .from("vessels")
-        .select("id, name, status");
+      const vessels = await fetchVesselsBasic(queryClient);
       if (!vessels || vessels.length === 0) return [];
 
       // Parallel data fetch: open items for the formulas, plus which vessels have any

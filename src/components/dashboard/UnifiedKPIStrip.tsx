@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 interface KPIChip {
   label: string;
-  value: number;
+  value: number | null;
   suffix?: string;
   icon: typeof Ship;
   color: string;
@@ -31,7 +31,7 @@ function KPIItem({ chip, index }: { chip: KPIChip; index: number }) {
       <Icon className={cn("h-4 w-4 shrink-0", chip.color)} />
       <div className="flex flex-col">
         <span className="text-sm font-bold font-mono tabular-nums leading-none">
-          {chip.value}{chip.suffix}
+          {chip.value === null ? "—" : <>{chip.value}{chip.suffix}</>}
         </span>
         <span className="text-[10px] text-muted-foreground leading-tight mt-0.5">{chip.label}</span>
       </div>
@@ -58,7 +58,7 @@ export function UnifiedKPIStrip() {
     { label: "Manutenções", value: kpis.pending_maintenance, icon: Wrench, color: "text-warning", alert: kpis.overdue_maintenance > 0 },
     { label: "Certs Expirando", value: kpis.expiring_certificates_30d, icon: Shield, color: "text-accent-foreground", alert: kpis.expiring_certificates_30d > 3 },
     { label: "Incidentes", value: kpis.open_incidents, icon: AlertTriangle, color: "text-destructive", alert: kpis.open_incidents > 0 },
-    { label: "Prontidão", value: kpis.operational_readiness, suffix: "%", icon: Activity, color: kpis.operational_readiness >= 80 ? "text-success" : "text-warning" },
+    { label: "Prontidão", value: kpis.operational_readiness, suffix: "%", icon: Activity, color: kpis.operational_readiness !== null && kpis.operational_readiness >= 80 ? "text-success" : "text-warning" },
   ];
 
   return (
