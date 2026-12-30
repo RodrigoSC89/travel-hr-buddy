@@ -3,7 +3,8 @@
  * Military-grade operational awareness panel
  */
 import React, { memo, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchHomeSummaryCached, type HomeSummary } from '@/lib/queries/home-summary';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -111,45 +112,71 @@ const ReadinessGauge = memo(({ value, label }: { value: number | null; label: st
 });
 ReadinessGauge.displayName = 'ReadinessGauge';
 
+/** Counts from the shared home summary (same rules as the per-table reads below). */
+export function situationFromSummary(s: HomeSummary['situation']): SituationCounts {
+  return {
+    totalAlerts: s.open_alerts,
+    criticalAlerts: s.open_alerts_critical,
+    highAlerts: s.open_alerts_high,
+    totalNCs: s.open_ncs,
+    criticalNCs: s.open_ncs_critical,
+    pendingMaint: s.pending_mmi,
+    expiringCerts: s.expiring_certs_30d,
+    overdueTasks: s.overdue_tasks,
+    activeVoyages: s.active_voyages,
+    hasAlertHistory: s.any_alerts,
+    hasNCHistory: s.any_ncs,
+    hasCertificates: s.any_certs,
+    hasMaintenanceHistory: s.any_mmi || s.any_tasks,
+  };
+}
+
+/** Per-table reads, used while get_home_summary is not deployed. */
+async function fetchSituationPerTable(): Promise<SituationCounts> {
+  const anyRows = (table: 'soc_alerts' | 'non_conformities' | 'certificates' | 'mmi_maintenance_jobs' | 'maintenance_tasks') =>
+    supabase.from(table).select('id', { count: 'exact', head: true });
+  const [openAlerts, openNCs, pendingMaint, expiringCerts, overdueTasks, activeVoyages,
+    alertsAny, ncsAny, certsAny, mmiAny, tasksAny] = await Promise.all([
+    supabase.from('soc_alerts').select('id, severity', { count: 'exact' }).is('resolved_at', null),
+    supabase.from('non_conformities').select('id, severity', { count: 'exact' }).in('status', ['open', 'in_progress']),
+    supabase.from('mmi_maintenance_jobs').select('id', { count: 'exact' }).eq('status', 'pending'),
+    supabase.from('certificates').select('id').lt('expiry_date', new Date(Date.now() + 30 * 86400000).toISOString()).gt('expiry_date', new Date().toISOString()),
+    supabase.from('maintenance_tasks').select('id', { count: 'exact' }).eq('status', 'overdue'),
+    supabase.from('voyage_plans').select('id', { count: 'exact' }).eq('status', 'active'),
+    anyRows('soc_alerts'), anyRows('non_conformities'), anyRows('certificates'),
+    anyRows('mmi_maintenance_jobs'), anyRows('maintenance_tasks'),
+  ]);
+
+  const criticalAlerts = openAlerts.data?.filter(a => a.severity === 'critical').length ?? 0;
+  const highAlerts = openAlerts.data?.filter(a => a.severity === 'high').length ?? 0;
+  const criticalNCs = openNCs.data?.filter(n => n.severity === 'critical').length ?? 0;
+  const has = (r: { count: number | null; error: unknown }) => !r.error && (r.count ?? 0) > 0;
+
+  const counts: SituationCounts = {
+    totalAlerts: openAlerts.error ? null : openAlerts.count ?? 0,
+    criticalAlerts,
+    highAlerts,
+    totalNCs: openNCs.error ? null : openNCs.count ?? 0,
+    criticalNCs,
+    pendingMaint: pendingMaint.error ? null : pendingMaint.count ?? 0,
+    expiringCerts: expiringCerts.error ? null : expiringCerts.data?.length ?? 0,
+    overdueTasks: overdueTasks.error ? null : overdueTasks.count ?? 0,
+    activeVoyages: activeVoyages.error ? null : activeVoyages.count ?? 0,
+    hasAlertHistory: has(alertsAny),
+    hasNCHistory: has(ncsAny),
+    hasCertificates: has(certsAny),
+    hasMaintenanceHistory: has(mmiAny) || has(tasksAny),
+  };
+  return counts;
+}
+
 export const SituationRoom = memo(() => {
+  const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ['situation-room'],
     queryFn: async () => {
-      const anyRows = (table: 'soc_alerts' | 'non_conformities' | 'certificates' | 'mmi_maintenance_jobs' | 'maintenance_tasks') =>
-        supabase.from(table).select('id', { count: 'exact', head: true });
-      const [openAlerts, openNCs, pendingMaint, expiringCerts, overdueTasks, activeVoyages,
-        alertsAny, ncsAny, certsAny, mmiAny, tasksAny] = await Promise.all([
-        supabase.from('soc_alerts').select('id, severity', { count: 'exact' }).is('resolved_at', null),
-        supabase.from('non_conformities').select('id, severity', { count: 'exact' }).in('status', ['open', 'in_progress']),
-        supabase.from('mmi_maintenance_jobs').select('id', { count: 'exact' }).eq('status', 'pending'),
-        supabase.from('certificates').select('id').lt('expiry_date', new Date(Date.now() + 30 * 86400000).toISOString()).gt('expiry_date', new Date().toISOString()),
-        supabase.from('maintenance_tasks').select('id', { count: 'exact' }).eq('status', 'overdue'),
-        supabase.from('voyage_plans').select('id', { count: 'exact' }).eq('status', 'active'),
-        anyRows('soc_alerts'), anyRows('non_conformities'), anyRows('certificates'),
-        anyRows('mmi_maintenance_jobs'), anyRows('maintenance_tasks'),
-      ]);
-
-      const criticalAlerts = openAlerts.data?.filter(a => a.severity === 'critical').length ?? 0;
-      const highAlerts = openAlerts.data?.filter(a => a.severity === 'high').length ?? 0;
-      const criticalNCs = openNCs.data?.filter(n => n.severity === 'critical').length ?? 0;
-      const has = (r: { count: number | null; error: unknown }) => !r.error && (r.count ?? 0) > 0;
-
-      const counts: SituationCounts = {
-        totalAlerts: openAlerts.error ? null : openAlerts.count ?? 0,
-        criticalAlerts,
-        highAlerts,
-        totalNCs: openNCs.error ? null : openNCs.count ?? 0,
-        criticalNCs,
-        pendingMaint: pendingMaint.error ? null : pendingMaint.count ?? 0,
-        expiringCerts: expiringCerts.error ? null : expiringCerts.data?.length ?? 0,
-        overdueTasks: overdueTasks.error ? null : overdueTasks.count ?? 0,
-        activeVoyages: activeVoyages.error ? null : activeVoyages.count ?? 0,
-        hasAlertHistory: has(alertsAny),
-        hasNCHistory: has(ncsAny),
-        hasCertificates: has(certsAny),
-        hasMaintenanceHistory: has(mmiAny) || has(tasksAny),
-      };
-      return counts;
+      const summary = await fetchHomeSummaryCached(queryClient);
+      return summary ? situationFromSummary(summary.situation) : fetchSituationPerTable();
     },
     staleTime: 30000,
     refetchInterval: 60000,

@@ -83,7 +83,7 @@
       </svg>
       <p style="color:#94a3b8;margin-top:12px;font-family:system-ui,sans-serif;font-size:14px;">Carregando...</p>
     </div>
-    <style>@keyframes spin{to{transform:rotate(360deg)}}#initial-loader{will-change:opacity;}body{overflow-x:hidden;}</style>
+    <style>@keyframes spin{to{transform:rotate(360deg)}}#initial-loader{will-change:opacity;}body{overflow-x:hidden;}.skip-link{position:absolute;left:-9999px;top:8px;z-index:10000;padding:8px 16px;border-radius:6px;background:#0b5ed7;color:#fff;font:500 14px/1.4 system-ui,sans-serif;text-decoration:none}.skip-link:focus{left:8px;outline:2px solid #fff;outline-offset:2px}</style>
     
     <!-- Cleanup stale SW on first load -->
     <script>
@@ -102,9 +102,7 @@
     </script>
     
     <!-- Skip to content link for accessibility -->
-    <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:z-[10000] focus:top-2 focus:left-2 focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-md focus:text-sm" style="position:absolute;left:-9999px;">
-      Pular para o conteúdo principal
-    </a>
+    <a href="#main-content" class="skip-link">Pular para o conteúdo principal</a>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     

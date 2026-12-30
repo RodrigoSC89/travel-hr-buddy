@@ -23,9 +23,7 @@ import {
   Ship,
   Settings,
   TrendingUp,
-  AlertCircle,
-  Download,
-  Eye
+  AlertCircle
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -347,14 +345,6 @@ export const FMEADPTrialsIntegration: React.FC = () => {
                                report.overallRisk === "medium" ? "Médio" :
                                report.overallRisk === "high" ? "Alto" : "Crítico"}
                       </Badge>
-                      <div className="flex gap-1">
-                        <Button size="sm" variant="ghost">
-                          <Eye className="h-4 w-4" />
-                        </Button>
-                        <Button size="sm" variant="ghost">
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </div>
                     </div>
                   </div>
                 </div>

@@ -160,8 +160,9 @@ Como posso ajudar?`,
   if (!isOpen) {
     return (
       <motion.button
-        initial={reduceMotion ? false : { scale: 0 }}
-        animate={{ scale: 1 }}
+        // Fades in at full size: a scale-in left a 25–35 px target for its first ~300 ms
+        initial={reduceMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
         whileHover={reduceMotion ? undefined : { scale: 1.1 }}
         whileTap={reduceMotion ? undefined : { scale: 0.9 }}
         onClick={() => setIsOpen(true)}

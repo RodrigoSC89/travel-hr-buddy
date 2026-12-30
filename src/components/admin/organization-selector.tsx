@@ -1,7 +1,11 @@
 import React from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useOrganization } from "@/contexts/OrganizationContext";
-import { supabase } from "@/integrations/supabase/client";
+import {
+  fetchUserOrganizations,
+  USER_ORGANIZATIONS_STALE_TIME,
+  userOrganizationsQueryKey,
+} from "@/lib/queries/organizations";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Select,
@@ -11,71 +15,27 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Building2 } from "lucide-react";
-
-interface Organization {
-  id: string;
-  name: string;
-  role: string;
-}
-
-interface OrganizationUser {
-  role: string;
-  organization: {
-    id: string;
-    name: string;
-  };
-}
+import { toast } from "sonner";
 
 export const OrganizationSelector: React.FC = () => {
   const { user } = useAuth();
   const { currentOrganization, switchOrganization } = useOrganization();
   const userId = user?.id;
 
-  // Cached per user id: the auth context hands out a new user object when the session is
-  // refreshed, which used to re-run this read (twice per page load).
-  const { data: organizations = [], isLoading } = useQuery({
-    queryKey: ["user-organizations", userId],
+  // Shared with OrganizationProvider (one cached read per user).
+  const { data: memberships = [], isLoading } = useQuery({
+    queryKey: userOrganizationsQueryKey(userId),
+    queryFn: () => fetchUserOrganizations(userId as string),
     enabled: !!userId,
-    staleTime: 5 * 60 * 1000,
-    queryFn: async (): Promise<Organization[]> => {
-      // Try organization_members first, fallback to organization_users
-      let { data, error } = await supabase
-        .from("organization_members")
-        .select(`
-          role,
-          organization:organizations(id, name)
-        `)
-        .eq("user_id", userId as string)
-        .eq("status", "active");
-
-      if (!data || data.length === 0) {
-        const { data: legacyData, error: legacyError } = await supabase
-          .from("organization_users")
-          .select(`
-            role,
-            organization:organizations(id, name)
-          `)
-          .eq("user_id", userId as string)
-          .eq("status", "active");
-        data = legacyData;
-        error = legacyError;
-      }
-
-      if (error) return [];
-
-      return ((data || []) as unknown as OrganizationUser[]).map((item) => ({
-        id: item.organization.id,
-        name: item.organization.name,
-        role: item.role,
-      }));
-    },
+    staleTime: USER_ORGANIZATIONS_STALE_TIME,
   });
+  const organizations = memberships.map((m) => ({ id: m.organization.id, name: m.organization.name, role: m.role }));
 
   const handleOrganizationChange = async (orgId: string) => {
     try {
       await switchOrganization(orgId);
     } catch (error) {
-      // Error switching organization
+      toast.error(error instanceof Error ? error.message : "Não foi possível trocar de organização");
     }
   };
 

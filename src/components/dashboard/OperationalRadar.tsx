@@ -3,7 +3,8 @@
  * SVG animated radar showing real-time system dimensions
  */
 import React, { memo, useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { fetchHomeSummaryCached, shareOf, type HomeSummary } from '@/lib/queries/home-summary';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -200,10 +201,26 @@ const RadarChart = memo(({ dimensions }: { dimensions: Dimension[] }) => {
 });
 RadarChart.displayName = 'RadarChart';
 
+/** Radar scores from the shared home summary (same rules, computed over all records). */
+export function radarScoresFromSummary(r: HomeSummary['radar']): RadarScores {
+  return {
+    fleetScore: shareOf(r.vessels),
+    crewScore: shareOf(r.crew),
+    maintScore: shareOf(r.maintenance),
+    certScore: shareOf(r.certs),
+    ncScore: shareOf(r.ncs),
+    compScore: shareOf(r.compliance),
+  };
+}
+
 export const OperationalRadar = memo(() => {
+  const queryClient = useQueryClient();
   const { data } = useQuery({
     queryKey: ['operational-radar'],
     queryFn: async () => {
+      const summary = await fetchHomeSummaryCached(queryClient);
+      if (summary) return radarScoresFromSummary(summary.radar);
+      // Per-table reads while get_home_summary is not deployed
       const [vessels, crew, maintenance, certs, ncs, compliance] = await Promise.all([
         supabase.from('vessels').select('id, status').limit(500),
         supabase.from('crew_members').select('id, status').limit(500),

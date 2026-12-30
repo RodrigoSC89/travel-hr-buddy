@@ -18,8 +18,7 @@ import {
   Star,
   Award,
   Clock,
-  RefreshCw,
-  ExternalLink
+  RefreshCw
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -443,9 +442,6 @@ export const MLValidationIMCA: React.FC = () => {
                         Seção: {rec.sectionName}
                       </p>
                     </div>
-                    <Button size="sm" variant="ghost">
-                      <ExternalLink className="h-4 w-4" />
-                    </Button>
                   </div>
                 </div>
               ))}

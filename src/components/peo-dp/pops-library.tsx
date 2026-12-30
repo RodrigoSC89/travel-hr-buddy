@@ -15,9 +15,6 @@ import {
   Plus,
   Star,
   StarOff,
-  Download,
-  Eye,
-  Edit,
   Clock,
   Tag,
   Folder,
@@ -444,22 +441,6 @@ export const POPsLibrary: React.FC = () => {
                       <Tag className="h-3 w-3 mr-1" />{tag}
                     </Badge>
                   ))}
-                </div>
-
-                {/* Actions */}
-                <div className="flex gap-2 pt-4 border-t">
-                  <Button variant="outline">
-                    <Eye className="w-4 h-4 mr-2" />
-                    Visualizar Completo
-                  </Button>
-                  <Button variant="outline">
-                    <Edit className="w-4 h-4 mr-2" />
-                    Editar
-                  </Button>
-                  <Button variant="outline">
-                    <Download className="w-4 h-4 mr-2" />
-                    Exportar PDF
-                  </Button>
                 </div>
               </div>
             </>
